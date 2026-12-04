@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horilla HR Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a one-glance reference for developers
+   IDEA an engineering wiring sheet with a parts list beside it
+   PICTURE the request path from browser to database
+   COLOUR white and black, mint marks the login/security step
+   TYPE Space Grotesk 700 + Inter, JetBrains Mono for folder names
+   LAYOUT diagram left, folder table in a sidebar on the right; stacks on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--soft:light-dark(#5b5b5b,#a8a8a8);--line:light-dark(#dcdcdc,#2c2c2c);--panel:light-dark(#f5f5f5,#161616);--mintbg:light-dark(#b8f5d0,#173a27)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.page{max-width:1400px;margin:0 auto;padding:clamp(20px,3vw,40px) max(3vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:1000px){.page{grid-template-columns:minmax(0,1fr)}}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0 0 8px}
+h1{font-size:clamp(28px,3.4vw,40px)}
+h2{font-size:20px}
+p{margin:0 0 16px;color:var(--soft);max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em}
+.scroll{overflow-x:auto}
+.diag{display:block;width:100%;height:auto;min-width:720px;color:var(--ink)}
+.diag text{font-family:Inter,sans-serif;fill:currentColor}
+.diag .t{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:15px}
+.diag .s{font-family:"JetBrains Mono",monospace;font-size:11px;fill:var(--soft)}
+.diag .l{font-size:11.5px;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.diag .box{fill:var(--bg);stroke:currentColor;stroke-width:1.4}
+.diag .auth{fill:var(--mintbg);stroke:currentColor;stroke-width:1.4}
+.diag .opt{fill:var(--panel);stroke:var(--soft);stroke-width:1.2;stroke-dasharray:5 4}
+.diag .w{stroke:currentColor;stroke-width:1.5;fill:none}
+.diag .d{stroke:var(--soft);stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+.diag .zone{fill:var(--panel)}
+aside{border-left:1px solid var(--line);padding-left:clamp(16px,2vw,28px)}
+@media(max-width:1000px){aside{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:20px}}
+@media(min-width:1001px){aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Space Grotesk",sans-serif;font-size:14px}
+td:first-child{white-space:nowrap;font-weight:500}
+tr.k td{background:var(--mintbg)}
+tr.k td:first-child{padding-left:6px}
+</style>
+</head>
+<body>
+<div class="page">
+<main>
+<h1>How Horilla HR handles a request</h1>
+<p>Starts from <code>manage.py</code> (local) or Gunicorn loading <code>horilla/wsgi.py</code> (Docker). Login is in <code>base/views.py</code>, shown in mint.</p>
+<div class="scroll">
+<svg class="diag" viewBox="0 0 1000 440" role="img" aria-label="A request goes from the browser through nginx, Gunicorn and wsgi.py, then the middleware chain including login checks, then the URL router, an app view, and either a template back to the browser or the ORM down to PostgreSQL.">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="zone" x="5" y="20" width="990" height="125" rx="6"/>
+<text class="s" x="16" y="38">Infrastructure (docker-compose.yml)</text>
+<rect class="zone" x="5" y="175" width="990" height="245" rx="6"/>
+<text class="s" x="16" y="193">Django app</text>
+<rect class="box" x="20" y="55" width="150" height="70" rx="5"/><text class="t" x="95" y="84" text-anchor="middle">Browser</text><text class="s" x="95" y="104" text-anchor="middle">HTML + HTMX</text>
+<rect class="box" x="220" y="55" width="150" height="70" rx="5"/><text class="t" x="295" y="84" text-anchor="middle">nginx</text><text class="s" x="295" y="104" text-anchor="middle">docker/nginx.conf</text>
+<rect class="box" x="420" y="55" width="150" height="70" rx="5"/><text class="t" x="495" y="84" text-anchor="middle">Gunicorn</text><text class="s" x="495" y="104" text-anchor="middle">gunicorn.conf.py</text>
+<rect class="box" x="620" y="55" width="150" height="70" rx="5"/><text class="t" x="695" y="84" text-anchor="middle">wsgi.py</text><text class="s" x="695" y="104" text-anchor="middle">horilla/wsgi.py</text>
+<rect class="auth" x="820" y="55" width="160" height="70" rx="5"/><text class="t" x="900" y="84" text-anchor="middle">Middleware</text><text class="s" x="900" y="104" text-anchor="middle">login, company, 2FA</text>
+<rect class="box" x="820" y="215" width="160" height="70" rx="5"/><text class="t" x="900" y="244" text-anchor="middle">URL router</text><text class="s" x="900" y="264" text-anchor="middle">horilla/urls.py</text>
+<rect class="box" x="620" y="215" width="150" height="70" rx="5"/><text class="t" x="695" y="244" text-anchor="middle">App view</text><text class="s" x="695" y="264" text-anchor="middle">&lt;app&gt;/views.py</text>
+<rect class="box" x="420" y="215" width="150" height="70" rx="5"/><text class="t" x="495" y="244" text-anchor="middle">Template</text><text class="s" x="495" y="264" text-anchor="middle">&lt;app&gt;/templates</text>
+<rect class="box" x="620" y="335" width="150" height="70" rx="5"/><text class="t" x="695" y="364" text-anchor="middle">Models · ORM</text><text class="s" x="695" y="384" text-anchor="middle">&lt;app&gt;/models.py</text>
+<rect class="box" x="420" y="335" width="150" height="70" rx="5"/><text class="t" x="495" y="364" text-anchor="middle">PostgreSQL</text><text class="s" x="495" y="384" text-anchor="middle">SQLite in dev</text>
+<rect class="opt" x="820" y="335" width="160" height="70" rx="5"/><text class="t" x="900" y="364" text-anchor="middle">Redis</text><text class="s" x="900" y="384" text-anchor="middle">cache, optional</text>
+<rect class="box" x="220" y="335" width="150" height="70" rx="5"/><text class="t" x="295" y="364" text-anchor="middle">Scheduler</text><text class="s" x="295" y="384" text-anchor="middle">run_scheduler</text>
+<g class="w" marker-end="url(#a1)">
+<line x1="170" y1="90" x2="218" y2="90"/><line x1="370" y1="90" x2="418" y2="90"/><line x1="570" y1="90" x2="618" y2="90"/><line x1="770" y1="90" x2="818" y2="90"/>
+<line x1="900" y1="125" x2="900" y2="213"/><line x1="820" y1="250" x2="772" y2="250"/><line x1="620" y1="250" x2="572" y2="250"/>
+<line x1="695" y1="285" x2="695" y2="333"/><line x1="620" y1="370" x2="572" y2="370"/><line x1="370" y1="370" x2="418" y2="370"/>
+<polyline points="420,250 95,250 95,127"/>
+</g>
+<line class="d" x1="770" y1="370" x2="818" y2="370"/>
+<text class="l" x="194" y="80" text-anchor="middle">HTTPS</text>
+<text class="l" x="394" y="80" text-anchor="middle">proxy</text>
+<text class="l" x="594" y="80" text-anchor="middle">loads</text>
+<text class="l" x="794" y="80" text-anchor="middle">request</text>
+<text class="l" x="908" y="172">find the view</text>
+<text class="l" x="796" y="240" text-anchor="middle">calls</text>
+<text class="l" x="596" y="240" text-anchor="middle">render</text>
+<text class="l" x="703" y="314">query</text>
+<text class="l" x="596" y="360" text-anchor="middle">SQL</text>
+<text class="l" x="394" y="360" text-anchor="middle">jobs</text>
+<text class="l" x="794" y="360" text-anchor="middle">cache</text>
+<text class="l" x="250" y="240" text-anchor="middle">HTML page back to browser</text>
+</svg>
+</div>
+</main>
+<aside>
+<h2>Folders and what they do</h2>
+<table>
+<thead><tr><th>Folder</th><th>What it does</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</aside>
+</div>
+<script>
+{
+const R=[
+["horilla","Project settings, main URLs, wsgi.py (the starting point)"],
+["horilla_auth","User model (HorillaUser)",1],
+["base","Login, logout, 2FA, companies, departments, shifts",1],
+["employee","Employee profiles"],
+["recruitment","Hiring: jobs, candidates, interviews"],
+["onboarding","New hire onboarding tasks"],
+["attendance","Clock in/out, overtime"],
+["leave","Leave requests, holidays"],
+["payroll","Contracts, payslips, allowances, tax"],
+["pms","Performance: goals and feedback"],
+["asset","Company assets and allocation"],
+["offboarding","Exit and resignation process"],
+["helpdesk","Employee support tickets"],
+["project","Projects, tasks, timesheets"],
+["report","Reports across modules"],
+["accessibility","Who can see which feature"],
+["notifications","In-app notifications"],
+["horilla_audit","Change history of records"],
+["horilla_automations","Automatic emails and actions"],
+["horilla_backup","Database backups"],
+["master_import","Bulk data import"],
+["horilla_views","Shared list, kanban and form screens"],
+["horilla_widgets","Shared form widgets"],
+["horilla_theme","Theme and branding"],
+["horilla_crumbs","Breadcrumbs"],
+["horilla_tour","Guided product tours"],
+["horilla_documents","Employee document requests"],
+["horilla_dbtemplate","Templates stored in the database"],
+["horilla_api","REST API for the mobile app (JWT login)",1],
+["horilla_ldap","LDAP user sync"],
+["biometric","Biometric attendance devices"],
+["horilla_meet","Google Meet scheduling"],
+["whatsapp","WhatsApp messages"],
+["templates, static","Page layout, login page, CSS, JS"],
+["docker","Docker start script, nginx, Gunicorn"]
+];
+const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("rows").innerHTML=R.map(([f,d,k])=>`<tr${k?' class="k"':""}><td><code>${e(f)}</code></td><td>${e(d)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# secrets and local environments
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.idea/
+.vscode/
+.pytest_cache/
+.ruff_cache/
+# Horilla runtime files
+horilla-hr/media/
+horilla-hr/staticfiles/

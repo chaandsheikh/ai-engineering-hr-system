@@ -7,7 +7,9 @@ system, Horilla, and add an AI assistant to it step by step: first rules, then C
 .
 ├── horilla-hr/      Horilla HR 2.4.0 (Django) in Docker, port 8000, plus northwind_seed.py
 ├── hr-assistant/    FastAPI service behind Horilla's AI button, port 8100
-└── docs/            architecture page and the prompts for each phase
+├── docs/            architecture page and prompts.md (the source)
+├── prompts.html     the phase prompts with Copy buttons: open in a browser
+└── prompts.pdf      the same prompts as a PDF
 ```
 
 ## 1. Run Horilla
@@ -43,7 +45,7 @@ uv sync
 uv run uvicorn app.main:app --reload --port 8100
 ```
 
-http://localhost:8100/health shows `{"status":"ok"}`. Then follow `docs/hr-assistant/prompts.md`.
+http://localhost:8100/health shows `{"status":"ok"}`. Then open `prompts.html` and copy each prompt into Claude Code, in order.
 
 ## About the Horilla copy
 

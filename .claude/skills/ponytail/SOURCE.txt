@@ -1,0 +1,2 @@
+Source: https://github.com/DietrichGebert/ponytail (skills/), commit ebd8654c2c62, MIT licence (LICENSE).
+Installed as project skills only: the plugin's Node hooks, status line and band are not installed.

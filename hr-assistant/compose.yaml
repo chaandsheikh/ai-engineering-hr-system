@@ -1,0 +1,100 @@
+# hr-assistant: its own Compose project with its own PostgreSQL. Nothing here changes Horilla.
+#   cd ../horilla-hr && docker compose up -d          (creates the network horilla-hr_default)
+#   cd ../hr-assistant && docker compose up -d --build
+#
+# Networks:
+#   assistant  private to this project: the app and its database. Horilla cannot reach it.
+#   horilla    Horilla's network, joined by the app only, to call web:8000 and to be called
+#              by the bridge as http://hr-assistant:8100. The database never joins it.
+services:
+  assistant-db:
+    image: postgres:16
+    environment:
+      # Admin of this instance only; the app logs in as ai_assistant (db/bootstrap.sql).
+      POSTGRES_USER: assistant_admin
+      POSTGRES_PASSWORD: ${ASSISTANT_DB_ADMIN_PASSWORD:?set ASSISTANT_DB_ADMIN_PASSWORD in .env}
+      POSTGRES_DB: postgres
+      AI_ASSISTANT_DB_PASSWORD: ${ASSISTANT_DB_PASSWORD:?set ASSISTANT_DB_PASSWORD in .env}
+    volumes:
+      - assistant-pgdata:/var/lib/postgresql/data
+      # Runs once, on an empty volume: creates role ai_assistant and database ai_assistant_db.
+      - ./db/bootstrap.sql:/docker-entrypoint-initdb.d/10-bootstrap.sql:ro
+    networks: [assistant]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U assistant_admin -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    mem_limit: 256m
+
+  migrate:
+    # One-shot: Alembic migrations, ai_assistant_db only. Exits when done.
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment: &db_env
+      ASSISTANT_DATABASE_URL: postgresql+psycopg://ai_assistant:${ASSISTANT_DB_PASSWORD}@assistant-db:5432/ai_assistant_db
+      ASSISTANT_SHARED_SECRET: ${ASSISTANT_SHARED_SECRET:?set ASSISTANT_SHARED_SECRET in .env}
+    networks: [assistant]
+    depends_on:
+      assistant-db:
+        condition: service_healthy
+    restart: "no"
+
+  hr-assistant:
+    build: .
+    environment:
+      <<: *db_env
+      HORILLA_BASE_URL: ${HORILLA_BASE_URL:-http://web:8000}
+      HORILLA_HOST_HEADER: ${HORILLA_HOST_HEADER:-localhost:8000}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-sonnet-5-5}
+      # Phase 2: Claude tool calling. Without ANTHROPIC_API_KEY the rules answer alone.
+      CLAUDE_ENABLED: ${CLAUDE_ENABLED:-true}
+      CLAUDE_EFFORT: ${CLAUDE_EFFORT:-low}
+      CLAUDE_MAX_TOKENS: ${CLAUDE_MAX_TOKENS:-1024}
+      CLAUDE_MAX_ROUNDS: ${CLAUDE_MAX_ROUNDS:-4}
+      CLAUDE_DEADLINE_SECONDS: ${CLAUDE_DEADLINE_SECONDS:-6.5}
+      REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-10}
+      RETENTION_DAYS: ${RETENTION_DAYS:-30}
+      # Voice: local faster-whisper on the CPU. Audio never leaves this container.
+      VOICE_ENABLED: ${VOICE_ENABLED:-true}
+      WHISPER_MODEL: ${WHISPER_MODEL:-base.en}
+      WHISPER_CPU_THREADS: ${WHISPER_CPU_THREADS:-2}
+      WHISPER_PRELOAD: ${WHISPER_PRELOAD:-true}
+      # Empty = the built-in domain prompt (app/core/config.py); set a value to replace it.
+      WHISPER_INITIAL_PROMPT: ${WHISPER_INITIAL_PROMPT:-}
+      VOICE_MAX_BYTES: ${VOICE_MAX_BYTES:-1000000}
+      VOICE_MAX_SECONDS: ${VOICE_MAX_SECONDS:-30}
+      VOICE_TIMEOUT_SECONDS: ${VOICE_TIMEOUT_SECONDS:-20}
+    volumes:
+      # Model files only (about 150 MB for base.en). Never audio: clips stay in memory.
+      - whisper-models:/models
+    ports:
+      # Loopback only, for local tests. The browser never calls FastAPI (bridge, Option B);
+      # remove this line in production.
+      - "127.0.0.1:8100:8100"
+    networks:
+      assistant: {}
+      horilla:
+        aliases: [hr-assistant]
+    depends_on:
+      assistant-db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    # Unchanged by voice: with base.en loaded (int8) the service measured 307 MiB idle and
+    # 401 MiB peak while transcribing (6 Dec 2026). small.en would need this raised.
+    mem_limit: 512m
+
+volumes:
+  assistant-pgdata:
+  whisper-models:
+
+networks:
+  assistant:
+    internal: true
+  horilla:
+    name: horilla-hr_default
+    external: true

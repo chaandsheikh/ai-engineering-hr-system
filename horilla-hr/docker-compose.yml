@@ -25,6 +25,10 @@ services:
       - DATABASE_URL=postgres://horilla_user:horilla_pass@db:5432/horilla_db
       - DB_INIT_PASSWORD=dev-init-password-change-in-production
       - REDIS_URL=redis://:horilla_pass@redis:6379/0
+      # AI assistant bridge: hr-assistant runs as its own Compose project on this
+      # network. The secret comes from horilla-hr/.env (gitignored); never hard-code it.
+      - AI_ASSISTANT_URL=http://hr-assistant:8100
+      - ASSISTANT_SHARED_SECRET=${ASSISTANT_SHARED_SECRET:-}
     depends_on:
       db:
         condition: service_healthy

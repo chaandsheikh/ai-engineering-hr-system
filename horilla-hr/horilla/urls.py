@@ -155,6 +155,7 @@ urlpatterns = [
     path("employee/", include("employee.urls")),
     path("master-import/", include("master_import.urls")),
     path("horilla-widget/", include("horilla_widgets.urls")),
+    path("ai-assistant/", include("ai_assistant.urls")),
     re_path(
         "^inbox/notifications/", include(notifications.urls, namespace="notifications")
     ),

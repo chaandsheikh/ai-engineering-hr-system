@@ -1,0 +1,896 @@
+[2026-12-06 08:19:09] INFO axes.apps [-] AXES: BEGIN version 8.3.1, blocking by combination of username and ip_address
+/opt/venv/lib/python3.12/site-packages/django/db/backends/utils.py:98: RuntimeWarning: Accessing the database during app initialization is discouraged. To fix this warning, avoid executing queries in AppConfig.ready() or when your app modules are imported.
+  warnings.warn(self.APPS_NOT_READY_WARNING_MSG, category=RuntimeWarning)
+Found 344 test(s).
+Creating test database for alias 'default'...
+Creating default color themes...
+Created theme: Coral Red Theme (Default)
+Created theme: Ocean Blue Theme
+Created theme: Forest Green Theme
+Created theme: Purple Professional Theme
+Created theme: Slate Gray Theme
+Created theme: Indigo Night Theme
+Created theme: Sunset Orange Theme
+Created theme: Crimson Wine Theme
+Created theme: Teal Corporate Theme
+Created theme: Amber Glow Theme
+Created theme: Navy Steel Theme
+Created theme: Rose Gold Theme
+Created theme: Emerald Mint Theme
+
+Successfully created 13 themes.
+[2026-12-06 08:27:30] INFO payroll.apps [-] Created 11 standard payroll component(s)
+System check identified no issues (0 silenced).
+[2026-12-06 08:27:35] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:27:35] INFO axes.handlers.database [-] AXES: Reset all 0 access logs from database.
+[2026-12-06 08:27:40] INFO axes.handlers.database [e63f2722e81e4e3382396e0b1a426928] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:40] INFO axes.handlers.database [e63f2722e81e4e3382396e0b1a426928] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:36.459450+00:00
+[2026-12-06 08:27:40] WARNING axes.handlers.database [e63f2722e81e4e3382396e0b1a426928] AXES: New login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Created new record in the database.
+[2026-12-06 08:27:40] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:40] INFO axes.handlers.database [48ce833da549494faec51a7a2e5b3075] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:40] INFO axes.handlers.database [48ce833da549494faec51a7a2e5b3075] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:40.668617+00:00
+[2026-12-06 08:27:40] WARNING axes.handlers.database [48ce833da549494faec51a7a2e5b3075] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:40] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:41] INFO axes.handlers.database [37c14e19d3c6493486d7d48be10eb45a] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:41] INFO axes.handlers.database [37c14e19d3c6493486d7d48be10eb45a] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:40.891136+00:00
+[2026-12-06 08:27:41] WARNING axes.handlers.database [37c14e19d3c6493486d7d48be10eb45a] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:41] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:41] INFO axes.handlers.database [-] AXES: Reset 1 access attempts from database.
+[2026-12-06 08:27:41] INFO axes.handlers.database [-] AXES: Reset all 0 access logs from database.
+.[2026-12-06 08:27:41] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:27:41] INFO axes.handlers.database [-] AXES: Reset all 0 access logs from database.
+[2026-12-06 08:27:41] INFO axes.handlers.database [23fef063a58e4db181f6576a4b157440] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:41] INFO axes.handlers.database [23fef063a58e4db181f6576a4b157440] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:41.468452+00:00
+[2026-12-06 08:27:41] WARNING axes.handlers.database [23fef063a58e4db181f6576a4b157440] AXES: New login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Created new record in the database.
+[2026-12-06 08:27:41] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:41] INFO axes.handlers.database [81ec3d2dc8be4f668a379795852f42fe] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:41] INFO axes.handlers.database [81ec3d2dc8be4f668a379795852f42fe] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:41.654748+00:00
+[2026-12-06 08:27:41] WARNING axes.handlers.database [81ec3d2dc8be4f668a379795852f42fe] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:41] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:42] INFO axes.handlers.database [019db23c95ba4017b28c3d8998aaff37] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:42] INFO axes.handlers.database [019db23c95ba4017b28c3d8998aaff37] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:41.840259+00:00
+[2026-12-06 08:27:42] WARNING axes.handlers.database [019db23c95ba4017b28c3d8998aaff37] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:42] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:42] INFO axes.handlers.database [215c3413ee364c88abdfe10846777b90] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:42] INFO axes.handlers.database [215c3413ee364c88abdfe10846777b90] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:42.026020+00:00
+[2026-12-06 08:27:42] WARNING axes.handlers.database [215c3413ee364c88abdfe10846777b90] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:42] WARNING axes.handlers.database [215c3413ee364c88abdfe10846777b90] AXES: Locking out {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"} after repeated login failures.
+[2026-12-06 08:27:42] WARNING django.request [-] Too Many Requests: /api/v1/auth/login/
+[2026-12-06 08:27:42] INFO axes.handlers.database [6f051e52c42049d4b66914fbc7a62378] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:42] INFO axes.handlers.database [6f051e52c42049d4b66914fbc7a62378] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:42.188651+00:00
+[2026-12-06 08:27:42] WARNING axes.handlers.database [6f051e52c42049d4b66914fbc7a62378] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:42] WARNING axes.handlers.database [6f051e52c42049d4b66914fbc7a62378] AXES: Locking out {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"} after repeated login failures.
+[2026-12-06 08:27:42] WARNING django.request [-] Too Many Requests: /api/v1/auth/login/
+[2026-12-06 08:27:42] INFO axes.handlers.database [5ba5c546c8a74af98a05b3f637743a96] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:42] INFO axes.handlers.database [5ba5c546c8a74af98a05b3f637743a96] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:42.207173+00:00
+[2026-12-06 08:27:42] WARNING axes.handlers.database [5ba5c546c8a74af98a05b3f637743a96] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:42] WARNING axes.handlers.database [5ba5c546c8a74af98a05b3f637743a96] AXES: Locking out {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"} after repeated login failures.
+[2026-12-06 08:27:42] WARNING django.request [-] Too Many Requests: /api/v1/auth/login/
+[2026-12-06 08:27:42] INFO axes.handlers.database [-] AXES: Reset 1 access attempts from database.
+[2026-12-06 08:27:42] INFO axes.handlers.database [-] AXES: Reset all 0 access logs from database.
+.[2026-12-06 08:27:42] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:27:42] INFO axes.handlers.database [-] AXES: Reset all 0 access logs from database.
+[2026-12-06 08:27:42] INFO axes.handlers.database [e8403d466b924c5b8c109dfba8bb8b99] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:42] INFO axes.handlers.database [e8403d466b924c5b8c109dfba8bb8b99] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:42.652249+00:00
+[2026-12-06 08:27:42] WARNING axes.handlers.database [e8403d466b924c5b8c109dfba8bb8b99] AXES: New login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Created new record in the database.
+[2026-12-06 08:27:42] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:43] INFO axes.handlers.database [1fdd0a3709184d4e9a9668647722b285] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:43] INFO axes.handlers.database [1fdd0a3709184d4e9a9668647722b285] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:42.821320+00:00
+[2026-12-06 08:27:43] WARNING axes.handlers.database [1fdd0a3709184d4e9a9668647722b285] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:43] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:43] INFO axes.handlers.database [00067f1db7ff46cda2ac35b805056773] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:43] INFO axes.handlers.database [00067f1db7ff46cda2ac35b805056773] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:43.029620+00:00
+[2026-12-06 08:27:43] WARNING axes.handlers.database [00067f1db7ff46cda2ac35b805056773] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:43] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:43] INFO axes.handlers.database [b74618405e7a44be88265467adf69829] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:43] INFO axes.handlers.database [b74618405e7a44be88265467adf69829] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:43.231151+00:00
+[2026-12-06 08:27:43] WARNING axes.handlers.database [b74618405e7a44be88265467adf69829] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:43] WARNING axes.handlers.database [b74618405e7a44be88265467adf69829] AXES: Locking out {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"} after repeated login failures.
+[2026-12-06 08:27:43] WARNING django.request [-] Too Many Requests: /api/v1/auth/login/
+[2026-12-06 08:27:43] INFO axes.handlers.database [0cf436aafe4c4d558bdd0f69e512d4c7] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:43] INFO axes.handlers.database [0cf436aafe4c4d558bdd0f69e512d4c7] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:43.409993+00:00
+[2026-12-06 08:27:43] WARNING axes.handlers.database [0cf436aafe4c4d558bdd0f69e512d4c7] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:43] WARNING axes.handlers.database [0cf436aafe4c4d558bdd0f69e512d4c7] AXES: Locking out {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"} after repeated login failures.
+[2026-12-06 08:27:43] WARNING django.request [-] Too Many Requests: /api/v1/auth/login/
+[2026-12-06 08:27:43] INFO axes.handlers.database [37d4c2e9c5c849039260852597a4fe18] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:43] INFO axes.handlers.database [37d4c2e9c5c849039260852597a4fe18] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:43.422375+00:00
+[2026-12-06 08:27:43] WARNING axes.handlers.database [37d4c2e9c5c849039260852597a4fe18] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:43] WARNING axes.handlers.database [37d4c2e9c5c849039260852597a4fe18] AXES: Locking out {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"} after repeated login failures.
+[2026-12-06 08:27:43] WARNING django.request [-] Too Many Requests: /api/v1/auth/login/
+[2026-12-06 08:27:43] INFO axes.handlers.database [a19079987e594d83958a53270327d7f1] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:43] INFO axes.handlers.database [a19079987e594d83958a53270327d7f1] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:43.433314+00:00
+[2026-12-06 08:27:43] WARNING axes.handlers.database [a19079987e594d83958a53270327d7f1] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:43] WARNING axes.handlers.database [a19079987e594d83958a53270327d7f1] AXES: Locking out {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"} after repeated login failures.
+[2026-12-06 08:27:43] WARNING django.request [-] Too Many Requests: /api/v1/auth/login/
+[2026-12-06 08:27:43] INFO axes.handlers.database [2b43e62fe4b54eee91f795ee256c0fa9] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:43] INFO axes.handlers.database [2b43e62fe4b54eee91f795ee256c0fa9] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:43.443445+00:00
+[2026-12-06 08:27:43] WARNING axes.handlers.database [2b43e62fe4b54eee91f795ee256c0fa9] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:43] WARNING axes.handlers.database [2b43e62fe4b54eee91f795ee256c0fa9] AXES: Locking out {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"} after repeated login failures.
+[2026-12-06 08:27:43] WARNING django.request [-] Too Many Requests: /api/v1/auth/login/
+[2026-12-06 08:27:43] INFO axes.handlers.database [-] AXES: Reset 1 access attempts from database.
+[2026-12-06 08:27:43] INFO axes.handlers.database [-] AXES: Reset all 0 access logs from database.
+.[2026-12-06 08:27:43] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:27:43] INFO axes.handlers.database [-] AXES: Reset all 0 access logs from database.
+[2026-12-06 08:27:44] INFO axes.handlers.database [e74061ec92624b8b8cf10cd4b4b4345d] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:44] INFO axes.handlers.database [e74061ec92624b8b8cf10cd4b4b4345d] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:43.927107+00:00
+[2026-12-06 08:27:44] WARNING axes.handlers.database [e74061ec92624b8b8cf10cd4b4b4345d] AXES: New login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Created new record in the database.
+[2026-12-06 08:27:44] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:44] INFO axes.handlers.database [ca4a12e9924c41b1a8ea83f5b63e84a0] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:44] INFO axes.handlers.database [ca4a12e9924c41b1a8ea83f5b63e84a0] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:44.102164+00:00
+[2026-12-06 08:27:44] WARNING axes.handlers.database [ca4a12e9924c41b1a8ea83f5b63e84a0] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:44] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:44] INFO axes.handlers.database [8304bcb3339842659f5670698afb350e] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:44] INFO axes.handlers.database [8304bcb3339842659f5670698afb350e] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:44.306490+00:00
+[2026-12-06 08:27:44] WARNING axes.handlers.database [8304bcb3339842659f5670698afb350e] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:44] WARNING django.request [-] Unauthorized: /api/v1/auth/login/
+[2026-12-06 08:27:44] INFO axes.handlers.database [3e8c0cb88d044af09a297686986365af] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:27:44] INFO axes.handlers.database [3e8c0cb88d044af09a297686986365af] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:27:44.480017+00:00
+[2026-12-06 08:27:44] WARNING axes.handlers.database [3e8c0cb88d044af09a297686986365af] AXES: Repeated login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"}. Updated existing record in the database.
+[2026-12-06 08:27:44] WARNING axes.handlers.database [3e8c0cb88d044af09a297686986365af] AXES: Locking out {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/api/v1/auth/login/"} after repeated login failures.
+[2026-12-06 08:27:44] WARNING django.request [-] Too Many Requests: /api/v1/auth/login/
+[2026-12-06 08:27:44] INFO axes.handlers.database [-] AXES: Reset 1 access attempts from database.
+[2026-12-06 08:27:44] INFO axes.handlers.database [-] AXES: Reset all 0 access logs from database.
+..[2026-12-06 08:27:46] WARNING django.request [-] Bad Request: /api/v1/auth/login/
+[2026-12-06 08:27:46] WARNING django.request [-] Bad Request: /api/auth/login/
+........[2026-12-06 08:27:56] WARNING django.request [-] Forbidden: /api/v1/attendance/attendance-request-approve/2
+.[2026-12-06 08:27:57] WARNING django.request [-] Forbidden: /api/v1/employee/document-request-approve-reject/4/approved/
+.[2026-12-06 08:27:58] WARNING django.request [-] Forbidden: /api/v1/attendance/overtime-approve/3
+.[2026-12-06 08:28:00] WARNING django.request [-] Forbidden: /api/v1/employee/document-request-approve-reject/5/approved/
+.[2026-12-06 08:28:02] WARNING django.request [-] Forbidden: /api/v1/attendance/overtime-approve/4
+.[2026-12-06 08:28:03] WARNING django.request [-] Forbidden: /api/v1/base/rotating-worktype-assigns/1/
+[2026-12-06 08:28:03] WARNING django.request [-] Forbidden: /api/v1/base/rotating-worktype-assigns/1/
+.[2026-12-06 08:28:04] WARNING django.request [-] Forbidden: /api/v1/attendance/attendance-validate/5
+..[2026-12-06 08:28:07] WARNING django.request [-] Forbidden: /api/attendance/converted-mail-template
+...[2026-12-06 08:28:10] WARNING django.request [-] Forbidden: /api/attendance/mail-templates
+..[2026-12-06 08:28:12] WARNING django.request [-] Forbidden: /api/attendance/offline-employee-mail-send
+.[2026-12-06 08:28:13] WARNING django.request [-] Unauthorized: /api/v1/base/capabilities/
+..............[2026-12-06 08:28:26] WARNING django.request [-] Forbidden: /api/employee/documents/10/
+.[2026-12-06 08:28:27] WARNING django.request [-] Forbidden: /api/employee/documents/109/
+.[2026-12-06 08:28:28] WARNING django.request [-] Forbidden: /api/employee/documents/13/
+[2026-12-06 08:28:28] WARNING django.request [-] Forbidden: /api/employee/documents/13/
+......[2026-12-06 08:28:32] WARNING django.request [-] Not Found: /api/v1/employee/employees/99999999/
+.[2026-12-06 08:28:33] WARNING django.request [-] Forbidden: /api/v1/employee/employees/119/
+.[2026-12-06 08:28:34] WARNING django.request [-] Bad Request: /api/v1/employee/employees/121/
+.[2026-12-06 08:28:35] WARNING django.request [-] Bad Request: /api/v1/attendance/clock-in/
+.[2026-12-06 08:28:36] WARNING django.request [-] Bad Request: /api/v1/attendance/clock-in/
+./opt/venv/lib/python3.12/site-packages/geopy/point.py:488: UserWarning: Latitude normalization has been prohibited in the newer versions of geopy, because the normalized value happened to be on a different pole, which is probably not what was meant. If you pass coordinates as positional args, please make sure that the order is (latitude, longitude) or (y, x) in Cartesian terms.
+  return cls(*args)
+[2026-12-06 08:28:36] ERROR horilla_api.api_views.attendance.views [ff8e2110fe3345eabc348057d7835959] Geo-fence location check failed for employee 125; denying the punch
+Traceback (most recent call last):
+  File "/app/horilla_api/api_views/attendance/views.py", line 106, in geofence_denial
+    response = GeoFencingEmployeeLocationCheckAPIView().post(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/geofencing/views.py", line 126, in post
+    distance = geodesic(geofence_center, employee_location).meters
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/geopy/distance.py", line 540, in __init__
+    super().__init__(*args, **kwargs)
+  File "/opt/venv/lib/python3.12/site-packages/geopy/distance.py", line 276, in __init__
+    kilometers += self.measure(a, b)
+                  ^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/geopy/distance.py", line 556, in measure
+    a, b = Point(a), Point(b)
+                     ^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/geopy/point.py", line 182, in __new__
+    return cls.from_sequence(seq)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/geopy/point.py", line 488, in from_sequence
+    return cls(*args)
+           ^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/geopy/point.py", line 195, in __new__
+    _normalize_coordinates(latitude, longitude, altitude)
+  File "/opt/venv/lib/python3.12/site-packages/geopy/point.py", line 74, in _normalize_coordinates
+    raise ValueError('Latitude must be in the [-90; 90] range.')
+ValueError: Latitude must be in the [-90; 90] range.
+[2026-12-06 08:28:36] ERROR django.request [-] Service Unavailable: /api/v1/attendance/clock-in/
+....[2026-12-06 08:28:39] WARNING django.request [-] Unauthorized: /api/employee/employee-type/
+...[2026-12-06 08:28:42] WARNING django.request [-] Unauthorized: /api/auth/reset-password/
+.[2026-12-06 08:28:43] WARNING django.request [-] Bad Request: /api/auth/reset-password/
+.[2026-12-06 08:28:43] WARNING django.request [-] Unauthorized: /api/employee/employee-type/
+..[2026-12-06 08:28:46] WARNING django.request [-] Forbidden: /api/v1/leave/allocation-approve/2/
+.[2026-12-06 08:28:47] WARNING django.request [-] Forbidden: /api/v1/leave/allocation-approve/3/
+.[2026-12-06 08:28:47] WARNING django.request [-] Forbidden: /api/v1/leave/allocation-approve/4/
+.[2026-12-06 08:28:48] WARNING django.request [-] Forbidden: /api/v1/leave/allocation-request/5/
+[2026-12-06 08:28:48] WARNING django.request [-] Forbidden: /api/v1/leave/allocation-request/5/
+.[2026-12-06 08:28:50] WARNING django.request [-] Forbidden: /api/v1/leave/allocation-reject/6/
+...[2026-12-06 08:28:53] WARNING django.request [-] Forbidden: /api/v1/leave/approve/1/
+....[2026-12-06 08:28:59] WARNING django.request [-] Forbidden: /api/v1/leave/approve/7/
+.[2026-12-06 08:29:00] WARNING django.request [-] Forbidden: /api/v1/leave/approve/8/
+.[2026-12-06 08:29:01] WARNING django.request [-] Forbidden: /api/v1/leave/request/9/
+[2026-12-06 08:29:01] WARNING django.request [-] Forbidden: /api/v1/leave/request/9/
+.[2026-12-06 08:29:03] WARNING django.request [-] Forbidden: /api/v1/leave/reject/10/
+....[2026-12-06 08:29:11] WARNING django.request [-] Not Found: /api/v1/recruitment/linkedin-account/3/
+...[2026-12-06 08:29:13] WARNING django.request [-] Forbidden: /api/attendance/permission-check/attendance
+..[2026-12-06 08:29:16] WARNING django.request [-] Forbidden: /api/employee/employee-bank-details/2/
+.[2026-12-06 08:29:17] WARNING django.request [-] Forbidden: /api/employee/employee-bank-details/3/
+...........[2026-12-06 08:29:26] WARNING django.request [-] Unauthorized: /api/v1/mobile/home/
+.......[2026-12-06 08:30:05] WARNING django.request [-] Not Found: /api/v1/project/project/1/
+.[2026-12-06 08:30:05] WARNING django.request [-] Not Found: /api/v1/project/task/1/
+...[2026-12-06 08:30:07] WARNING django.request [-] Forbidden: /api/payroll/reimbusement-approve-reject/2
+..[2026-12-06 08:30:09] WARNING django.request [-] Bad Request: /api/payroll/reimbusement-approve-reject/4
+.[2026-12-06 08:30:10] WARNING django.request [-] Not Found: /api/payroll/reimbusement-approve-reject/999999
+.[2026-12-06 08:30:11] WARNING django.request [-] Bad Request: /api/payroll/reimbusement-approve-reject/5
+.......[2026-12-06 08:30:21] WARNING horilla_api.authentication [-] API request from user_id=426 has no resolvable company; refusing
+[2026-12-06 08:30:22] WARNING horilla_api.authentication [699ac749202141daaf841ffff36de5db] API request from user_id=426 has no resolvable company; refusing
+[2026-12-06 08:30:22] WARNING django.request [-] Forbidden: /api/v1/employee/list/employees/
+.[2026-12-06 08:30:24] WARNING django.request [-] Too Many Requests: /api/v1/auth/login/
+....[2026-12-06 08:30:25] WARNING django.request [-] Unauthorized: /api/v1/auth/refresh/
+..[2026-12-06 08:30:27] WARNING django.request [-] Unauthorized: /api/v1/auth/refresh/
+..[2026-12-06 08:30:29] WARNING django.request [-] Unauthorized: /api/v1/auth/refresh/
+..[2026-12-06 08:30:32] WARNING django.request [-] Unauthorized: /api/v1/auth/refresh/
+.[2026-12-06 08:30:33] WARNING django.request [-] Unauthorized: /api/v1/employee/list/employees/
+.[2026-12-06 08:30:34] WARNING django.request [-] Unauthorized: /api/v1/employee/list/employees/
+...[2026-12-06 08:30:38] WARNING django.request [-] Unauthorized: /api/asset/asset-approve/999
+.[2026-12-06 08:30:39] WARNING django.request [-] Unauthorized: /api/asset/assets/999
+..[2026-12-06 08:30:41] WARNING django.request [-] Forbidden: /api/attendance/attendance-validate/999
+........[2026-12-06 08:30:44] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:44] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:44.830181+00:00
+[2026-12-06 08:30:44] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:44] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:45.309011+00:00
+Exception in thread Thread-521:
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 243, in __get__
+    rel_obj = self.field.get_cached_value(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/mixins.py", line 37, in get_cached_value
+    return instance._state.fields_cache[self.cache_name]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'reporting_manager_id'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/app/leave/threading.py", line 182, in run
+[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+    reporting_manager = self.leave_request.employee_id.get_reporting_manager()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/employee/models.py", line 301, in get_reporting_manager
+    return getattr(
+           ^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 261, in __get__
+    rel_obj = self.get_object(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 224, in get_object
+    return qs.get(self.field.get_reverse_related_filter(instance))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/query.py", line 635, in get
+    raise self.model.DoesNotExist(
+employee.models.Employee.DoesNotExist: Employee matching query does not exist.
+.[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:45.393753+00:00
+[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:45.816123+00:00
+[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:45] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+Exception in thread Thread-522:
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 243, in __get__
+    rel_obj = self.field.get_cached_value(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/mixins.py", line 37, in get_cached_value
+    return instance._state.fields_cache[self.cache_name]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'reporting_manager_id'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/app/leave/threading.py", line 182, in run
+    reporting_manager = self.leave_request.employee_id.get_reporting_manager()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/employee/models.py", line 301, in get_reporting_manager
+    return getattr(
+           ^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 261, in __get__
+    rel_obj = self.get_object(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 224, in get_object
+    return qs.get(self.field.get_reverse_related_filter(instance))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/query.py", line 635, in get
+    raise self.model.DoesNotExist(
+employee.models.Employee.DoesNotExist: Employee matching query does not exist.
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:46.317631+00:00
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:46.412207+00:00
+Exception in thread Thread-523:
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 243, in __get__
+    rel_obj = self.field.get_cached_value(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/mixins.py", line 37, in get_cached_value
+    return instance._state.fields_cache[self.cache_name]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'reporting_manager_id'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    [2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+self.run()
+  File "/app/leave/threading.py", line 203, in run
+    reporting_manager = owner.get_reporting_manager()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/employee/models.py", line 301, in get_reporting_manager
+    return getattr(
+           ^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 261, in __get__
+    rel_obj = self.get_object(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 224, in get_object
+    return qs.get(self.field.get_reverse_related_filter(instance))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/query.py", line 635, in get
+    raise self.model.DoesNotExist(
+employee.models.Employee.DoesNotExist: Employee matching query does not exist.
+.[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:46.477936+00:00
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:46.894352+00:00
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:46] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:30:47] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:47] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:47.383122+00:00
+[2026-12-06 08:30:47] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:47] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+Exception in thread Thread-524:
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 243, in __get__
+    rel_obj = self.field.get_cached_value(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/mixins.py", line 37, in get_cached_value
+    return instance._state.fields_cache[self.cache_name]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'reporting_manager_id'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/app/leave/threading.py", line 182, in run
+    reporting_manager = self.leave_request.employee_id.get_reporting_manager()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/employee/models.py", line 301, in get_reporting_manager
+    return getattr(
+           ^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 261, in __get__
+    rel_obj = self.get_object(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 224, in get_object
+    return qs.get(self.field.get_reverse_related_filter(instance))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/query.py", line 635, in get
+    raise self.model.DoesNotExist(
+employee.models.Employee.DoesNotExist: Employee matching query does not exist.
+.[2026-12-06 08:30:47] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:47] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:47.618787+00:00
+[2026-12-06 08:30:47] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:47] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:30:48] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:48] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:48.835510+00:00
+[2026-12-06 08:30:48] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:48] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+Exception in thread Thread-525:
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 243, in __get__
+    rel_obj = self.field.get_cached_value(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/mixins.py", line 37, in get_cached_value
+    return instance._state.fields_cache[self.cache_name]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'reporting_manager_id'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/app/leave/threading.py", line 182, in run
+    reporting_manager = self.leave_request.employee_id.get_reporting_manager()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/employee/models.py", line 301, in get_reporting_manager
+    return getattr(
+           ^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 261, in __get__
+    rel_obj = self.get_object(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 224, in get_object
+    return qs.get(self.field.get_reverse_related_filter(instance))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/query.py", line 635, in get
+    raise self.model.DoesNotExist(
+employee.models.Employee.DoesNotExist: Employee matching query does not exist.
+.[2026-12-06 08:30:48] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:48] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:48.994411+00:00
+[2026-12-06 08:30:48] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:48] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:30:49] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:49] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:49.463568+00:00
+[2026-12-06 08:30:49] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:49] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+Exception in thread Thread-526:
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 243, in __get__
+    rel_obj = self.field.get_cached_value(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/mixins.py", line 37, in get_cached_value
+    return instance._state.fields_cache[self.cache_name]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'reporting_manager_id'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/app/leave/threading.py", line 182, in run
+    reporting_manager = self.leave_request.employee_id.get_reporting_manager()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/employee/models.py", line 301, in get_reporting_manager
+    return getattr(
+           ^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 261, in __get__
+    rel_obj = self.get_object(instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/fields/related_descriptors.py", line 224, in get_object
+    return qs.get(self.field.get_reverse_related_filter(instance))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/django/db/models/query.py", line 635, in get
+    raise self.model.DoesNotExist(
+employee.models.Employee.DoesNotExist: Employee matching query does not exist.
+[2026-12-06 08:30:49] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:49] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:49.594149+00:00
+[2026-12-06 08:30:49] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:49] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+......................................[2026-12-06 08:30:57] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:30:57] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:30:57.054221+00:00
+[2026-12-06 08:30:57] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:30:57] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+......................[2026-12-06 08:31:02] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:02] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:02.309074+00:00
+[2026-12-06 08:31:02] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:02] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:04] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:04] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:04.089433+00:00
+[2026-12-06 08:31:04] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:04] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:05] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:05] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:05.828596+00:00
+[2026-12-06 08:31:05] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:05] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:08] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:08] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:08.078637+00:00
+[2026-12-06 08:31:08] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:08] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:09] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:09] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:09.676422+00:00
+[2026-12-06 08:31:09] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:09] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:11] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:11] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:11.227828+00:00
+[2026-12-06 08:31:11] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:11] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:12] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:12] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:12.595187+00:00
+[2026-12-06 08:31:12] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:12] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:31:13] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:13] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:13.060726+00:00
+[2026-12-06 08:31:13] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:13] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:14] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:14] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:14.587930+00:00
+[2026-12-06 08:31:14] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:14] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:31:15] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:15] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:15.770874+00:00
+[2026-12-06 08:31:15] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:15] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:17] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:17] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:17.093294+00:00
+[2026-12-06 08:31:17] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:17] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:31:17] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:17] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:17.746365+00:00
+[2026-12-06 08:31:17] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:17] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:19] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:19] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:19.925363+00:00
+[2026-12-06 08:31:19] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:19] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:21] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:21] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:21.515279+00:00
+[2026-12-06 08:31:21] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:21] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:23] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:23] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:23.007938+00:00
+[2026-12-06 08:31:23] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:23] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:25] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:25] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:25.942328+00:00
+[2026-12-06 08:31:25] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:25] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:27] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:27] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:27.579946+00:00
+[2026-12-06 08:31:27] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:27] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.....[2026-12-06 08:31:29] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:29] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:29.487717+00:00
+[2026-12-06 08:31:29] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:29] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:31:30] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:30] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:30.161367+00:00
+[2026-12-06 08:31:30] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:30] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:31] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:31] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:31.466474+00:00
+[2026-12-06 08:31:31] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:31] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:31:33] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:33] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:33.307420+00:00
+[2026-12-06 08:31:33] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:33] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:33] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:33] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:33.961689+00:00
+[2026-12-06 08:31:33] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:33] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:31:34] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:34] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:34.701419+00:00
+[2026-12-06 08:31:34] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:34] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:35] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:35] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:35.629814+00:00
+[2026-12-06 08:31:35] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:35] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:36] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:36] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:36.184851+00:00
+[2026-12-06 08:31:36] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:36] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+........[2026-12-06 08:31:41] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:41] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:41.739036+00:00
+[2026-12-06 08:31:41] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:41] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:31:43] WARNING django.request [-] Bad Request: /leave/leave-type-run-missed-resets/81/
+.[2026-12-06 08:31:43] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:43] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:43.603671+00:00
+[2026-12-06 08:31:43] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:43] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:31:44] WARNING django.request [260387d1c5a740a69931ff3c190277c0] Method Not Allowed (GET): /leave/leave-type-run-missed-resets/82/
+[2026-12-06 08:31:44] WARNING django.request [-] Method Not Allowed: /leave/leave-type-run-missed-resets/82/
+.[2026-12-06 08:31:44] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:44] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:44.718728+00:00
+[2026-12-06 08:31:44] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:44] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:45] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:45] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:45.643169+00:00
+[2026-12-06 08:31:45] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:45] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:46] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:46] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:46.860800+00:00
+[2026-12-06 08:31:46] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:46] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:48] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:48] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:48.001920+00:00
+[2026-12-06 08:31:48] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:48] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:31:48] WARNING django.request [37438176a1d543c8abf24dfcde71421c] Method Not Allowed (GET): /leave/leave-balance-reset/105/
+[2026-12-06 08:31:48] WARNING django.request [-] Method Not Allowed: /leave/leave-balance-reset/105/
+.[2026-12-06 08:31:48] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:48] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:48.991695+00:00
+[2026-12-06 08:31:48] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:48] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:51] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:51] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:51.061173+00:00
+[2026-12-06 08:31:51] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:51] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+......[2026-12-06 08:31:54] ERROR leave.methods [-] Leave reset failed for available leave 117
+Traceback (most recent call last):
+  File "/app/leave/methods.py", line 371, in run_missed_resets
+    applied = reset_available_leave(
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/leave/tests/test_manual_reset.py", line 106, in fail_for_first
+    raise ValueError("boom")
+ValueError: boom
+.................[2026-12-06 08:31:56] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:56] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:56.627464+00:00
+[2026-12-06 08:31:56] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:56] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:31:58] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:31:58] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:31:58.818078+00:00
+[2026-12-06 08:31:58] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:31:58] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:31:59] ERROR horilla.config [b1a6b8dcefcc42578a25a1acf8a6a9a2] Required parameter 'ids' is missing from the request.
+[2026-12-06 08:31:59] ERROR horilla.config [617e5e043dcc4baeaf1738bcc39150e3] Required parameter 'ids' is missing from the request.
+[2026-12-06 08:31:59] ERROR horilla.config [b26e29d6072c47d1a405aebe93d553d4] Required parameter 'ids' is missing from the request.
+.[2026-12-06 08:32:00] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:00] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:00.114936+00:00
+[2026-12-06 08:32:00] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:00] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:00] ERROR horilla.config [0135ad0e82a84a8f99a9d805eab1f9b8] Required parameter 'ids' is missing from the request.
+[2026-12-06 08:32:00] ERROR horilla.config [f2530806bbe44fd692ecdb0407127816] Required parameter 'ids' is missing from the request.
+[2026-12-06 08:32:00] ERROR horilla.config [ad5c678a8741437891008d6cf7765861] Required parameter 'ids' is missing from the request.
+.[2026-12-06 08:32:01] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:01] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:01.264645+00:00
+[2026-12-06 08:32:01] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:01] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:02] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:02] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:02.620078+00:00
+[2026-12-06 08:32:02] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:02] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:04] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:04] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:04.773163+00:00
+[2026-12-06 08:32:04] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:04] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:06] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:06] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:06.256768+00:00
+[2026-12-06 08:32:06] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:06] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:07] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:07] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:07.406711+00:00
+[2026-12-06 08:32:07] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:07] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:09] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:09] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:09.135289+00:00
+[2026-12-06 08:32:09] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:09] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:10] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:10] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:10.542131+00:00
+[2026-12-06 08:32:10] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:10] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:11] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:11] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:11.811091+00:00
+[2026-12-06 08:32:11] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:11] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:13] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:13] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:13.027239+00:00
+[2026-12-06 08:32:13] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:13] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:15] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:15] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:15.255312+00:00
+[2026-12-06 08:32:15] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:15] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:20] INFO axes.handlers.database [-] AXES: User login failed, running database handler for failure.
+[2026-12-06 08:32:20] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:16.153289+00:00
+[2026-12-06 08:32:20] WARNING axes.handlers.database [-] AXES: New login failure by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "/login/"}. Created new record in the database.
+........[2026-12-06 08:32:22] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:22] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:22.746180+00:00
+[2026-12-06 08:32:22] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:22] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:23] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:23] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:23.859487+00:00
+[2026-12-06 08:32:23] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:23] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:25] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:25] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:25.338960+00:00
+[2026-12-06 08:32:25] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:25] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:27] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:27] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:27.107670+00:00
+[2026-12-06 08:32:27] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:27] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:29] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:29] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:29.686144+00:00
+[2026-12-06 08:32:29] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:29] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:30] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:30] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:30.713636+00:00
+[2026-12-06 08:32:30] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:30] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:32] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:32] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:32.055918+00:00
+[2026-12-06 08:32:32] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:32] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:33] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:33] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:33.374587+00:00
+[2026-12-06 08:32:33] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:33] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:34] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:34] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:34.375594+00:00
+[2026-12-06 08:32:34] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:34] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:35] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:35] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:35.102932+00:00
+[2026-12-06 08:32:35] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:35] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:36] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:36] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:36.107955+00:00
+[2026-12-06 08:32:36] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:36] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:38] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:38] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:38.063049+00:00
+[2026-12-06 08:32:38] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:38] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:38] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:38] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:38.912347+00:00
+[2026-12-06 08:32:38] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:38] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:39] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:39] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:39.692243+00:00
+[2026-12-06 08:32:39] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:39] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:40] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:40] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:40.483542+00:00
+[2026-12-06 08:32:40] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:40] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:41] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:41] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:41.263539+00:00
+[2026-12-06 08:32:41] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:41] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:42] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:42] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:42.319991+00:00
+[2026-12-06 08:32:42] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:42] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:43] WARNING ai_assistant.views [dbe27e15ce5c448cb867883c49a7bb4a] AI assistant unreachable: ConnectionError
+[2026-12-06 08:32:43] ERROR django.request [-] Service Unavailable: /ai-assistant/ask/
+.[2026-12-06 08:32:43] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:43] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:43.611055+00:00
+[2026-12-06 08:32:43] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:43] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:43] WARNING ai_assistant.views [0d6a591ad9b84de3b3b8df3a5c4814c8] AI assistant answered HTTP 401
+[2026-12-06 08:32:43] ERROR django.request [-] Bad Gateway: /ai-assistant/ask/
+.[2026-12-06 08:32:43] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:43] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:43.961911+00:00
+[2026-12-06 08:32:43] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:43] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:44] WARNING django.request [-] Bad Request: /ai-assistant/ask/
+.[2026-12-06 08:32:44] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:44] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:44.330627+00:00
+[2026-12-06 08:32:44] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:44] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:44] WARNING django.request [27730936f1954e069716662190b31a44] Method Not Allowed (GET): /ai-assistant/ask/
+[2026-12-06 08:32:44] WARNING django.request [-] Method Not Allowed: /ai-assistant/ask/
+.[2026-12-06 08:32:44] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:44] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:44.766767+00:00
+[2026-12-06 08:32:44] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:44] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:45] WARNING django.security.csrf [c6e39bc025e04c6084db283c279993ff] Forbidden (CSRF cookie not set.): /ai-assistant/ask/
+..[2026-12-06 08:32:45] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:45] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:45.470893+00:00
+[2026-12-06 08:32:45] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:45] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:45] WARNING ai_assistant.views [d3c10c323e364c0d9ebc31228bf7acaf] AI assistant timed out after 10s
+[2026-12-06 08:32:45] ERROR django.request [-] Gateway Timeout: /ai-assistant/ask/
+.[2026-12-06 08:32:45] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:45] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:45.842146+00:00
+[2026-12-06 08:32:45] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:45] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:47] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:47] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:47.192942+00:00
+[2026-12-06 08:32:47] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:47] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:47] WARNING ai_assistant.views [5edb405f655246de95140050015e8493] AI assistant is not configured (AI_ASSISTANT_URL or secret)
+[2026-12-06 08:32:47] ERROR django.request [-] Service Unavailable: /ai-assistant/ask/
+..[2026-12-06 08:32:47] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:47] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:47.877271+00:00
+[2026-12-06 08:32:47] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:47] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+...[2026-12-06 08:32:49] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:49] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:49.287417+00:00
+[2026-12-06 08:32:49] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:49] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:50] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:50] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:50.215398+00:00
+[2026-12-06 08:32:50] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:50] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:50] WARNING ai_assistant.views [ccf0e71588114ce794705e050a01b89f] AI assistant unreachable: ConnectionError
+[2026-12-06 08:32:50] ERROR django.request [-] Service Unavailable: /ai-assistant/voice/
+.[2026-12-06 08:32:50] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:50] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:50.631412+00:00
+[2026-12-06 08:32:50] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:50] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 08:32:51] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:51] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:51.019219+00:00
+[2026-12-06 08:32:51] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:51] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:52] WARNING django.request [-] Bad Request: /ai-assistant/voice/
+.[2026-12-06 08:32:52] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:52] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:52.376134+00:00
+[2026-12-06 08:32:52] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:52] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:52] WARNING django.request [2fc1fbf95e314e9c8c8e5c5b9e571c91] Method Not Allowed (GET): /ai-assistant/voice/
+[2026-12-06 08:32:52] WARNING django.request [-] Method Not Allowed: /ai-assistant/voice/
+.[2026-12-06 08:32:52] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:52] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:52.810905+00:00
+[2026-12-06 08:32:52] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:52] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:53] WARNING ai_assistant.views [9d9b3369ae03406e80f2558ab11bbc9b] AI assistant answered HTTP 413
+[2026-12-06 08:32:53] WARNING django.request [-] Request Entity Too Large: /ai-assistant/voice/
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:53.174974+00:00
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:53] WARNING ai_assistant.views [6a9216c503a549078af73080e114fb24] AI assistant answered HTTP 415
+[2026-12-06 08:32:53] WARNING django.request [-] Unsupported Media Type: /ai-assistant/voice/
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:53.192891+00:00
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:53] WARNING ai_assistant.views [ba73e4d15c6f42b8b1ba5a247c7dbb96] AI assistant answered HTTP 503
+[2026-12-06 08:32:53] ERROR django.request [-] Service Unavailable: /ai-assistant/voice/
+.[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:53.212156+00:00
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:53] WARNING django.security.csrf [a3a4a8c4b2db46ada12309420f4f93d0] Forbidden (CSRF cookie not set.): /ai-assistant/voice/
+.[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:53.567866+00:00
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:53] WARNING ai_assistant.views [7e02b829affd4601a465aaa8ea33fa23] AI assistant answered HTTP 401
+[2026-12-06 08:32:53] ERROR django.request [-] Bad Gateway: /ai-assistant/voice/
+.[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 02:32:53.915541+00:00
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 08:32:53] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 08:32:54] WARNING django.request [-] Request Entity Too Large: /ai-assistant/voice/
+.....[2026-12-06 08:32:54] ERROR horilla_api.api_views.attendance.views [-] Geo-fence location check failed for employee 7; denying the punch
+Traceback (most recent call last):
+  File "/app/horilla_api/api_views/attendance/views.py", line 106, in geofence_denial
+    response = GeoFencingEmployeeLocationCheckAPIView().post(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+RuntimeError: geopy timeout
+......Creating default color themes...
+Created theme: Coral Red Theme (Default)
+Created theme: Ocean Blue Theme
+Created theme: Forest Green Theme
+Created theme: Purple Professional Theme
+Created theme: Slate Gray Theme
+Created theme: Indigo Night Theme
+Created theme: Sunset Orange Theme
+Created theme: Crimson Wine Theme
+Created theme: Teal Corporate Theme
+Created theme: Amber Glow Theme
+Created theme: Navy Steel Theme
+Created theme: Rose Gold Theme
+Created theme: Emerald Mint Theme
+
+Successfully created 13 themes.
+[2026-12-06 08:33:34] INFO payroll.apps [-] Created 11 standard payroll component(s)
+.Creating default color themes...
+Created theme: Coral Red Theme (Default)
+Created theme: Ocean Blue Theme
+Created theme: Forest Green Theme
+Created theme: Purple Professional Theme
+Created theme: Slate Gray Theme
+Created theme: Indigo Night Theme
+Created theme: Sunset Orange Theme
+Created theme: Crimson Wine Theme
+Created theme: Teal Corporate Theme
+Created theme: Amber Glow Theme
+Created theme: Navy Steel Theme
+Created theme: Rose Gold Theme
+Created theme: Emerald Mint Theme
+
+Successfully created 13 themes.
+[2026-12-06 08:34:21] INFO payroll.apps [-] Created 11 standard payroll component(s)
+
+----------------------------------------------------------------------
+Ran 344 tests in 409.429s
+
+OK
+Destroying test database for alias 'default'...

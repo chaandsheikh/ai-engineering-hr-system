@@ -1,10 +1,39 @@
-from pydantic import BaseModel, Field
+import uuid
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ChatRequest(BaseModel):
+    # extra="forbid": a client cannot smuggle in an employee id, role or conversation id.
+    model_config = ConfigDict(extra="forbid")
+
     message: str = Field(min_length=1, max_length=2000)
 
 
 class ChatResponse(BaseModel):
     reply: str
     intent: str
+    conversation_id: uuid.UUID | None
+    history_saved: bool
+    # "rules", "claude" or "rules_fallback"; the approved tools that were run.
+    route: str = "rules"
+    tools_used: list[str] = []
+
+
+class VoiceResponse(ChatResponse):
+    # "answered": the transcript went through the normal chat path.
+    # "no_speech": nothing was recognised; nothing was answered or stored.
+    outcome: str
+    transcript: str
+
+
+class HistoryMessage(BaseModel):
+    role: str
+    content: str
+    created_at: datetime
+
+
+class HistoryResponse(BaseModel):
+    conversation_id: uuid.UUID | None
+    messages: list[HistoryMessage]

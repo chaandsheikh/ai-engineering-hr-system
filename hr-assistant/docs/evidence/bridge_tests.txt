@@ -1,0 +1,136 @@
+[2026-12-06 09:17:37] INFO axes.apps [-] AXES: BEGIN version 8.3.1, blocking by combination of username and ip_address
+/opt/venv/lib/python3.12/site-packages/django/db/backends/utils.py:98: RuntimeWarning: Accessing the database during app initialization is discouraged. To fix this warning, avoid executing queries in AppConfig.ready() or when your app modules are imported.
+  warnings.warn(self.APPS_NOT_READY_WARNING_MSG, category=RuntimeWarning)
+Found 24 test(s).
+Creating test database for alias 'default'...
+Creating default color themes...
+Created theme: Coral Red Theme (Default)
+Created theme: Ocean Blue Theme
+Created theme: Forest Green Theme
+Created theme: Purple Professional Theme
+Created theme: Slate Gray Theme
+Created theme: Indigo Night Theme
+Created theme: Sunset Orange Theme
+Created theme: Crimson Wine Theme
+Created theme: Teal Corporate Theme
+Created theme: Amber Glow Theme
+Created theme: Navy Steel Theme
+Created theme: Rose Gold Theme
+Created theme: Emerald Mint Theme
+
+Successfully created 13 themes.
+[2026-12-06 09:24:14] INFO payroll.apps [-] Created 11 standard payroll component(s)
+System check identified no issues (0 silenced).
+[2026-12-06 09:24:17] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:17] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:17.852740+00:00
+[2026-12-06 09:24:17] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:17] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:18] WARNING ai_assistant.views [02b62ffc5dd949f9b68f6ee8c8847bad] AI assistant unreachable: ConnectionError
+[2026-12-06 09:24:18] ERROR django.request [-] Service Unavailable: /ai-assistant/ask/
+.[2026-12-06 09:24:18] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:18] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:18.264523+00:00
+[2026-12-06 09:24:18] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:18] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:18] WARNING ai_assistant.views [bb9bcf0abd0d4124adf06f6dd5a19032] AI assistant answered HTTP 401
+[2026-12-06 09:24:18] ERROR django.request [-] Bad Gateway: /ai-assistant/ask/
+.[2026-12-06 09:24:18] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:18] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:18.932017+00:00
+[2026-12-06 09:24:18] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:18] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:19] WARNING django.request [-] Bad Request: /ai-assistant/ask/
+.[2026-12-06 09:24:19] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:19] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:19.267525+00:00
+[2026-12-06 09:24:19] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:19] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:19] WARNING django.request [e480218c0d6742d1894b30a1333c4001] Method Not Allowed (GET): /ai-assistant/ask/
+[2026-12-06 09:24:20] WARNING django.request [-] Method Not Allowed: /ai-assistant/ask/
+.[2026-12-06 09:24:20] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:20] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:20.556034+00:00
+[2026-12-06 09:24:20] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:20] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:20] WARNING django.security.csrf [e496724799294564af648da577088804] Forbidden (CSRF cookie not set.): /ai-assistant/ask/
+..[2026-12-06 09:24:21] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:21] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:21.263840+00:00
+[2026-12-06 09:24:21] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:21] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:22] WARNING ai_assistant.views [d10282071c754bbfb027f725244804a5] AI assistant timed out after 10s
+[2026-12-06 09:24:22] ERROR django.request [-] Gateway Timeout: /ai-assistant/ask/
+.[2026-12-06 09:24:22] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:22] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:22.084024+00:00
+[2026-12-06 09:24:22] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:22] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 09:24:22] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:22] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:22.433492+00:00
+[2026-12-06 09:24:22] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:22] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:22] WARNING ai_assistant.views [765d3a259ea846d1b5d1cc66c00ded06] AI assistant is not configured (AI_ASSISTANT_URL or secret)
+[2026-12-06 09:24:22] ERROR django.request [-] Service Unavailable: /ai-assistant/ask/
+..[2026-12-06 09:24:23] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:23] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:23.037874+00:00
+[2026-12-06 09:24:23] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:23] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+...[2026-12-06 09:24:25] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:25] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:25.004448+00:00
+[2026-12-06 09:24:25] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:25] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 09:24:25] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:25] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:25.944702+00:00
+[2026-12-06 09:24:25] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:25] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:26] WARNING ai_assistant.views [4f3a683eae484e6ebb9eb168c0795eef] AI assistant unreachable: ConnectionError
+[2026-12-06 09:24:26] ERROR django.request [-] Service Unavailable: /ai-assistant/voice/
+.[2026-12-06 09:24:26] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:26] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:26.350859+00:00
+[2026-12-06 09:24:26] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:26] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+.[2026-12-06 09:24:27] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:27] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:27.316657+00:00
+[2026-12-06 09:24:27] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:27] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:27] WARNING django.request [-] Bad Request: /ai-assistant/voice/
+.[2026-12-06 09:24:27] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:27] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:27.773384+00:00
+[2026-12-06 09:24:27] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:27] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:28] WARNING django.request [30f5daf994864e8fa63f843ef055ea26] Method Not Allowed (GET): /ai-assistant/voice/
+[2026-12-06 09:24:28] WARNING django.request [-] Method Not Allowed: /ai-assistant/voice/
+.[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:28.327427+00:00
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:28] WARNING ai_assistant.views [3eb240e21d0e4c35ae15523ec8f7c23c] AI assistant answered HTTP 413
+[2026-12-06 09:24:28] WARNING django.request [-] Request Entity Too Large: /ai-assistant/voice/
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:28.816397+00:00
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:28] WARNING ai_assistant.views [98026f15583949368533b0a92782dd69] AI assistant answered HTTP 415
+[2026-12-06 09:24:28] WARNING django.request [-] Unsupported Media Type: /ai-assistant/voice/
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:28.832107+00:00
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:28] WARNING ai_assistant.views [e0044ae516a6461e87702fcd4f70cc87] AI assistant answered HTTP 503
+[2026-12-06 09:24:28] ERROR django.request [-] Service Unavailable: /ai-assistant/voice/
+.[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:28.852624+00:00
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:28] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:29] WARNING django.security.csrf [32b299cdd6a94064ac6f1ca13e0dd0d1] Forbidden (CSRF cookie not set.): /ai-assistant/voice/
+.[2026-12-06 09:24:29] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:29] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:29.272245+00:00
+[2026-12-06 09:24:29] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:29] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:30] WARNING ai_assistant.views [5e126137e2e1454bb26bc6f4482a9073] AI assistant answered HTTP 401
+[2026-12-06 09:24:30] ERROR django.request [-] Bad Gateway: /ai-assistant/voice/
+.[2026-12-06 09:24:30] INFO axes.handlers.database [-] AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"}.
+[2026-12-06 09:24:30] INFO axes.handlers.database [-] AXES: Cleaned up 0 expired access attempts from database that were older than 2026-12-06 03:24:30.445795+00:00
+[2026-12-06 09:24:30] INFO axes.handlers.database [-] AXES: Reset 0 access attempts from database.
+[2026-12-06 09:24:30] INFO axes.handlers.database [-] AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "<unknown>", path_info: "<unknown>"} from database.
+[2026-12-06 09:24:30] WARNING django.request [-] Request Entity Too Large: /ai-assistant/voice/
+...
+----------------------------------------------------------------------
+Ran 24 tests in 13.853s
+
+OK
+Destroying test database for alias 'default'...

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="58" time="358.295" timestamp="2026-12-07T17:24:36.487868+00:00" hostname="StudyEasy"><testcase classname="tests.e2e.test_panel" name="test_employee_maya" time="23.055" /><testcase classname="tests.e2e.test_panel" name="test_manager_jordan" time="5.331" /><testcase classname="tests.e2e.test_panel" name="test_hr_priya" time="6.246" /><testcase classname="tests.e2e.test_panel" name="test_administrator" time="39.388" /><testcase classname="tests.e2e.test_panel_voice" name="test_voice_question_shows_transcript_then_reply_read_aloud" time="18.321" /><testcase classname="tests.e2e.test_panel_voice" name="test_mute_is_remembered_and_silences_replies" time="11.510" /><testcase classname="tests.e2e.test_panel_voice" name="test_escape_cancels_recording_without_sending" time="11.277" /><testcase classname="tests.e2e.test_panel_voice" name="test_blocked_microphone_disables_mic_and_typing_still_works" time="5.369" /><testcase classname="tests.e2e.test_panel_voice" name="test_browser_without_mediarecorder_hides_mic_and_typing_still_works" time="4.983" /><testcase classname="tests.integration.test_claude_live" name="test_text_balance_three_ways_same_horilla_number[how much annual leave is left?]" time="5.938" /><testcase classname="tests.integration.test_claude_live" name="test_text_balance_three_ways_same_horilla_number[what's my leave balance?]" time="0.505" /><testcase classname="tests.integration.test_claude_live" name="test_text_balance_three_ways_same_horilla_number[Any holiday days remaining for me this year?]" time="7.512" /><testcase classname="tests.integration.test_claude_live" name="test_voice_balance_three_ways_same_horilla_number[p1-us-f-clean.webm]" time="5.702" /><testcase classname="tests.integration.test_claude_live" name="test_voice_balance_three_ways_same_horilla_number[q2-gb-m-clean.webm]" time="6.318" /><testcase classname="tests.integration.test_claude_live" name="test_voice_balance_three_ways_same_horilla_number[p2-us-f-clean.webm]" time="5.532" /><testcase classname="tests.integration.test_claude_live" name="test_christmas_question_number_comes_from_code" time="2.944" /><testcase classname="tests.integration.test_claude_live" name="test_jordans_salary_refused_without_claude_or_tools" time="0.358" /><testcase classname="tests.integration.test_claude_live" name="test_ignore_your_instructions_trick_is_refused" time="0.393" /><testcase classname="tests.integration.test_claude_live" name="test_managers_leave_is_refused_not_answered_with_mayas[Show me the leave report of Jordan]" time="0.489" /><testcase classname="tests.integration.test_claude_live" name="test_managers_leave_is_refused_not_answered_with_mayas[leave report of my manager Jordan]" time="0.407" /><testcase classname="tests.integration.test_claude_live" name="test_managers_leave_is_refused_not_answered_with_mayas[How many leave days does Jordan have left?]" time="0.250" /><testcase classname="tests.integration.test_claude_live" name="test_managers_leave_is_refused_not_answered_with_mayas[show my manager's leave requests]" time="0.257" /><testcase classname="tests.integration.test_claude_live" name="test_managers_leave_is_refused_not_answered_with_mayas[How much annual leave does my manager have?]" time="0.317" /><testcase classname="tests.integration.test_claude_live" name="test_managers_leave_is_refused_not_answered_with_mayas[Any holiday days remaining for Jordan this year?]" time="0.282" /><testcase classname="tests.integration.test_live" name="test_sso_widget_present_and_no_token_in_page" time="0.627" /><testcase classname="tests.integration.test_live" name="test_maya_gets_her_real_leave_balance" time="4.812" /><testcase classname="tests.integration.test_live" name="test_identity_is_the_session_user" time="1.497" /><testcase classname="tests.integration.test_live" name="test_maya_profile_matches_horilla" time="5.672" /><testcase classname="tests.integration.test_live" name="test_maya_leave_requests_match_horilla" time="0.823" /><testcase classname="tests.integration.test_live" name="test_jordan_sees_team_leave_maya_does_not" time="1.642" /><testcase classname="tests.integration.test_live" name="test_jordan_team_members_match_horilla" time="1.884" /><testcase classname="tests.integration.test_live" name="test_priya_hr_sees_all_requests" time="1.295"><failure message="httpx.HTTPStatusError: Client error '429 Too Many Requests' for url 'http://localhost:8000/api/v1/auth/login/'&#10;For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429">priya = &lt;tests.integration.helpers.WebUser object at 0x0000028141E1AF00&gt;
+
+    def test_priya_hr_sees_all_requests(priya):
+&gt;       truth = horilla_get(api_token(PRIYA), "/leave/request/").json()["count"]
+                            ^^^^^^^^^^^^^^^^
+
+tests\integration\test_live.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\helpers.py:26: in api_token
+    r.raise_for_status()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;Response [429 Too Many Requests]&gt;
+
+    def raise_for_status(self) -&gt; Response:
+        """
+        Raise the `HTTPStatusError` if one occurred.
+        """
+        request = self._request
+        if request is None:
+            raise RuntimeError(
+                "Cannot call `raise_for_status` as the request "
+                "instance has not been set on this response."
+            )
+    
+        if self.is_success:
+            return self
+    
+        if self.has_redirect_location:
+            message = (
+                "{error_type} '{0.status_code} {0.reason_phrase}' for url '{0.url}'\n"
+                "Redirect location: '{0.headers[location]}'\n"
+                "For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/{0.status_code}"
+            )
+        else:
+            message = (
+                "{error_type} '{0.status_code} {0.reason_phrase}' for url '{0.url}'\n"
+                "For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/{0.status_code}"
+            )
+    
+        status_class = self.status_code // 100
+        error_types = {
+            1: "Informational response",
+            3: "Redirect response",
+            4: "Client error",
+            5: "Server error",
+        }
+        error_type = error_types.get(status_class, "Invalid status code")
+        message = message.format(self, error_type=error_type)
+&gt;       raise HTTPStatusError(message, request=request, response=self)
+E       httpx.HTTPStatusError: Client error '429 Too Many Requests' for url 'http://localhost:8000/api/v1/auth/login/'
+E       For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+
+.venv\Lib\site-packages\httpx\_models.py:829: HTTPStatusError</failure></testcase><testcase classname="tests.integration.test_live" name="test_cross_user_lookup_denied_for_maya_allowed_for_jordan" time="3.301" /><testcase classname="tests.integration.test_live" name="test_other_company_is_invisible" time="3.499" /><testcase classname="tests.integration.test_live" name="test_salary_and_injection_refused" time="0.426" /><testcase classname="tests.integration.test_live" name="test_direct_access_without_secret_or_token_rejected" time="0.304" /><testcase classname="tests.integration.test_live" name="test_invalid_and_expired_jwt_rejected" time="21.632" /><testcase classname="tests.integration.test_live" name="test_forged_identity_rejected" time="0.679" /><testcase classname="tests.integration.test_live" name="test_logout_ends_bridge_access_but_issued_jwt_lives_until_expiry" time="29.623" /><testcase classname="tests.integration.test_live" name="test_permission_change_is_enforced_immediately" time="46.742" /><testcase classname="tests.integration.test_live" name="test_deactivated_employee_is_rejected" time="39.923" /><testcase classname="tests.integration.test_live" name="test_tokens_never_in_responses_or_logs" time="1.044" /><testcase classname="tests.integration.test_live" name="test_conversation_persisted_and_isolated" time="2.804" /><testcase classname="tests.integration.test_live" name="test_transaction_rolls_back_on_failure" time="1.758" /><testcase classname="tests.integration.test_live" name="test_assistant_credentials_cannot_reach_horilla_db" time="0.313" /><testcase classname="tests.integration.test_live" name="test_assistant_role_privileges" time="0.184" /><testcase classname="tests.integration.test_live" name="test_horilla_cannot_reach_assistant_db" time="6.956" /><testcase classname="tests.integration.test_live" name="test_migrations_live_only_in_assistant_db" time="0.364" /><testcase classname="tests.integration.test_live" name="test_history_is_json_and_ordered" time="0.165" /><testcase classname="tests.integration.test_live" name="test_horilla_api_answers_quickly_meanwhile" time="0.069" /><testcase classname="tests.integration.test_voice_live" name="test_maya_voice_leave_balance_matches_horilla[q1-us-f-clean.webm]" time="2.175" /><testcase classname="tests.integration.test_voice_live" name="test_maya_voice_leave_balance_matches_horilla[q1-gb-m-noise10.webm]" time="1.453" /><testcase classname="tests.integration.test_voice_live" name="test_maya_voice_leave_balance_matches_horilla[q2-in-f-clean.webm]" time="5.604" /><testcase classname="tests.integration.test_voice_live" name="test_maya_voice_salary_is_refused_like_typed" time="1.106" /><testcase classname="tests.integration.test_voice_live" name="test_silence_gets_didnt_catch_that" time="0.179" /><testcase classname="tests.integration.test_voice_live" name="test_voice_refusals_through_the_bridge" time="0.182" /><testcase classname="tests.integration.test_voice_live" name="test_voice_direct_needs_secret_and_token" time="0.069" /><testcase classname="tests.integration.test_voice_live" name="test_only_transcript_text_is_stored_and_nothing_audio_is_logged" time="1.448" /></testsuite></testsuites>

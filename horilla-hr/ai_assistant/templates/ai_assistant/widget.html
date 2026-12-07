@@ -1,0 +1,30 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'ai_assistant/assistant.css' %}">
+<div id="ai-assistant" data-ask-url="{% url 'ai-assistant-ask' %}" data-history-url="{% url 'ai-assistant-history' %}" data-voice-url="{% url 'ai-assistant-voice' %}" data-csrf="{{ csrf_token }}">
+    <button type="button" class="ai-assistant__button" aria-controls="ai-assistant-panel"
+        aria-expanded="false" aria-label="Open the AI assistant">AI</button>
+    <section id="ai-assistant-panel" class="ai-assistant__panel" role="dialog"
+        aria-label="AI assistant" hidden>
+        <header class="ai-assistant__header">
+            <span>AI assistant</span>
+            <span class="ai-assistant__header-actions">
+                <button type="button" class="ai-assistant__mute" aria-pressed="false"
+                    aria-label="Mute spoken replies" title="Mute spoken replies" hidden>&#128266;</button>
+                <button type="button" class="ai-assistant__close" aria-label="Close">&times;</button>
+            </span>
+        </header>
+        <ol class="ai-assistant__messages" aria-live="polite"></ol>
+        <p class="ai-assistant__status" hidden>
+            <span class="ai-assistant__status-msg" role="status" aria-live="polite"></span>
+            <span class="ai-assistant__countdown" aria-hidden="true"></span>
+        </p>
+        <form class="ai-assistant__form">
+            <input type="text" class="ai-assistant__input" name="message" maxlength="2000"
+                autocomplete="off" placeholder="Ask about leave, attendance..." aria-label="Message">
+            <button type="button" class="ai-assistant__mic" aria-pressed="false"
+                aria-label="Ask by voice: start recording" title="Ask by voice" hidden>&#127908;</button>
+            <button type="submit" class="ai-assistant__send">Send</button>
+        </form>
+    </section>
+</div>
+<script src="{% static 'ai_assistant/assistant.js' %}" defer></script>

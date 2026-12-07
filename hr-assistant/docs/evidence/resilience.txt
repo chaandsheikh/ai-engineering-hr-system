@@ -1,0 +1,20 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Py\ai-eng-hr-retail-system\hr-assistant
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, respx-0.23.1
+collected 186 items / 176 deselected / 10 selected
+
+tests\integration\test_claude_live.py .                                  [ 10%]
+tests\integration\test_resilience.py ........                            [ 90%]
+tests\integration\test_voice_live.py .                                   [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\telemetry\_api.py:10
+  D:\Py\ai-eng-hr-retail-system\hr-assistant\.venv\Lib\site-packages\fastapi\telemetry\_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: D:\Py\ai-eng-hr-retail-system\hr-assistant\docs\evidence\resilience.xml -
+========== 10 passed, 176 deselected, 1 warning in 494.69s (0:08:14) ==========

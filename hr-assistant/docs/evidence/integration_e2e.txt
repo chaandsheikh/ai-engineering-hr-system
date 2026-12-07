@@ -1,0 +1,77 @@
+...............................F..........................               [100%]
+================================== FAILURES ===================================
+_______________________ test_priya_hr_sees_all_requests _______________________
+
+priya = <tests.integration.helpers.WebUser object at 0x0000028141E1AF00>
+
+    def test_priya_hr_sees_all_requests(priya):
+>       truth = horilla_get(api_token(PRIYA), "/leave/request/").json()["count"]
+                            ^^^^^^^^^^^^^^^^
+
+tests\integration\test_live.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\helpers.py:26: in api_token
+    r.raise_for_status()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Response [429 Too Many Requests]>
+
+    def raise_for_status(self) -> Response:
+        """
+        Raise the `HTTPStatusError` if one occurred.
+        """
+        request = self._request
+        if request is None:
+            raise RuntimeError(
+                "Cannot call `raise_for_status` as the request "
+                "instance has not been set on this response."
+            )
+    
+        if self.is_success:
+            return self
+    
+        if self.has_redirect_location:
+            message = (
+                "{error_type} '{0.status_code} {0.reason_phrase}' for url '{0.url}'\n"
+                "Redirect location: '{0.headers[location]}'\n"
+                "For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/{0.status_code}"
+            )
+        else:
+            message = (
+                "{error_type} '{0.status_code} {0.reason_phrase}' for url '{0.url}'\n"
+                "For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/{0.status_code}"
+            )
+    
+        status_class = self.status_code // 100
+        error_types = {
+            1: "Informational response",
+            3: "Redirect response",
+            4: "Client error",
+            5: "Server error",
+        }
+        error_type = error_types.get(status_class, "Invalid status code")
+        message = message.format(self, error_type=error_type)
+>       raise HTTPStatusError(message, request=request, response=self)
+E       httpx.HTTPStatusError: Client error '429 Too Many Requests' for url 'http://localhost:8000/api/v1/auth/login/'
+E       For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+
+.venv\Lib\site-packages\httpx\_models.py:829: HTTPStatusError
+---------------------------- Captured stderr setup ----------------------------
+{"level": "INFO", "logger": "httpx", "request_id": "-", "message": "HTTP Request: GET http://localhost:8000/login/ \"HTTP/1.1 200 OK\""}
+{"level": "INFO", "logger": "httpx", "request_id": "-", "message": "HTTP Request: POST http://localhost:8000/login/ \"HTTP/1.1 302 Found\""}
+{"level": "INFO", "logger": "httpx", "request_id": "-", "message": "HTTP Request: GET http://localhost:8000/employee/employee-profile/ \"HTTP/1.1 200 OK\""}
+----------------------------- Captured log setup ------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: GET http://localhost:8000/login/ "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://localhost:8000/login/ "HTTP/1.1 302 Found"
+INFO     httpx:_client.py:1025 HTTP Request: GET http://localhost:8000/employee/employee-profile/ "HTTP/1.1 200 OK"
+---------------------------- Captured stderr call -----------------------------
+{"level": "INFO", "logger": "httpx", "request_id": "-", "message": "HTTP Request: POST http://localhost:8000/api/v1/auth/login/ \"HTTP/1.1 429 Too Many Requests\""}
+------------------------------ Captured log call ------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://localhost:8000/api/v1/auth/login/ "HTTP/1.1 429 Too Many Requests"
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\telemetry\_api.py:10
+  D:\Py\ai-eng-hr-retail-system\hr-assistant\.venv\Lib\site-packages\fastapi\telemetry\_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 failed, 57 passed, 166 deselected, 1 warning in 358.30s (0:05:58)

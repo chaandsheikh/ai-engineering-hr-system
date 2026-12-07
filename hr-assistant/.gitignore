@@ -4,3 +4,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+db/backup/
+tests/voice_eval/clips/
+tests/voice_eval/clips*/
+
+# Local database dumps (chat history): never committed
+db/backup/

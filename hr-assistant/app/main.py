@@ -1,15 +1,52 @@
-from fastapi import FastAPI
+import asyncio
+import logging
+from contextlib import asynccontextmanager
 
-from app.api.routes import chat, health
+from fastapi import FastAPI
+from sqlalchemy.ext.asyncio import async_sessionmaker
+
+from app.api.routes import chat, conversations, health, voice
+from app.clients.horilla import make_http_client
+from app.core.config import get_settings
 from app.core.logging import RequestIdMiddleware, setup_logging
+from app.db.session import make_engine
+from app.llm.provider import make_provider
+from app.services.speech import Transcriber
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = app.dependency_overrides.get(get_settings, get_settings)()
+    engine = make_engine(settings)
+    app.state.settings = settings
+    app.state.horilla = make_http_client(settings)
+    app.state.provider = make_provider(settings)  # None without a key: rules only
+    app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
+    app.state.transcriber = Transcriber(settings) if settings.voice_enabled else None
+    warmup = None
+    if app.state.transcriber is not None and settings.whisper_preload:
+        # In the background: the service is up (typed chat works) while the model loads.
+        warmup = asyncio.create_task(asyncio.to_thread(app.state.transcriber.load))
+    yield
+    if warmup is not None and not warmup.done():
+        logger.info("speech model still loading at shutdown")
+    if app.state.provider is not None:
+        await app.state.provider.aclose()
+    await app.state.horilla.aclose()
+    await engine.dispose()
 
 
 def create_app() -> FastAPI:
     setup_logging()
-    app = FastAPI(title="HR Assistant", version="0.1.0")
+    # 16 KiB is far above a 2000-character question and stops oversized bodies early.
+    app = FastAPI(title="HR Assistant", version="0.2.0", lifespan=lifespan, max_body_size=16_384)
     app.add_middleware(RequestIdMiddleware)
     app.include_router(health.router)
     app.include_router(chat.router)
+    app.include_router(conversations.router)
+    app.include_router(voice.router)
     return app
 
 

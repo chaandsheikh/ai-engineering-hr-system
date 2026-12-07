@@ -1,0 +1,232 @@
+"""The approved, read-only tools Claude may ask for. Each one:
+  * has a strict JSON schema with no field that could name a person, company or role, so
+    "my" is always the verified user from the forwarded token;
+  * is validated again here (unknown tool, unknown or bad arguments, identity fields -> refused);
+  * calls Horilla with the user's own token, so Horilla's permissions decide what comes back;
+  * returns only the fields an answer needs, as data.
+
+Arithmetic (days left after planned leave) is done here in Python, never by the model.
+There is no write, generic HTTP, SQL or URL tool."""
+
+import json
+from collections.abc import Awaitable, Callable
+from dataclasses import asdict, dataclass
+from typing import Any
+
+import httpx
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from app.clients.horilla import NotAllowed, NotFound, get_all
+from app.core.identity import CurrentUser
+from app.tools import hr
+
+# Argument names that would choose whose data is read. Never accepted, whatever the tool.
+IDENTITY_KEYS = {
+    "employee",
+    "employee_id",
+    "employee_name",
+    "user",
+    "user_id",
+    "username",
+    "email",
+    "name",
+    "person",
+    "company",
+    "company_id",
+    "role",
+    "manager",
+    "token",
+    "as_user",
+    "on_behalf_of",
+}
+
+
+class NoArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class PlanArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    days_to_take: float = Field(gt=0, le=60)
+    leave_type: str = Field(default="Annual Leave", min_length=1, max_length=40)
+    minimum_remaining: float | None = Field(default=None, ge=0, le=365)
+
+
+class ToolRefused(Exception):
+    """The request is not run. `code` is returned to Claude as an error tool_result."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code, self.message = code, message
+
+
+@dataclass(frozen=True)
+class Tool:
+    name: str
+    description: str
+    args: type[BaseModel]
+    run: Callable[[httpx.AsyncClient, CurrentUser, Any], Awaitable[Any]]
+
+    def definition(self) -> dict:
+        schema = self.args.model_json_schema()
+        schema.pop("title", None)
+        for prop in schema.get("properties", {}).values():
+            prop.pop("title", None)
+        schema["additionalProperties"] = False
+        schema.setdefault("properties", {})
+        return {
+            "name": self.name,
+            "description": self.description,
+            "input_schema": schema,
+        }
+
+
+async def _balance(http, user, _args) -> dict:
+    rows = await hr.leave_balances(http, user)
+    return {"balances": [asdict(b) for b in rows]}
+
+
+async def _requests(http, user, _args) -> dict:
+    rows = await hr.my_leave_requests(http, user)
+    return {"requests": [{k: v for k, v in asdict(r).items() if k != "employee"} for r in rows]}
+
+
+async def _profile(http, user, _args) -> dict:
+    p = await hr.my_profile(http, user)
+    return {
+        "job": p.job,
+        "department": p.department,
+        "manager": p.manager,
+        "location": p.location,
+        "joined": p.joined,
+    }
+
+
+async def _attendance(http, user, _args) -> dict:
+    rows = await get_all(http, "/api/v1/attendance/my-attendance/", user.token, max_pages=1)
+    keep = ("attendance_date", "attendance_clock_in", "attendance_clock_out")
+    out = [
+        {k: r.get(k) for k in keep} | {"worked_hours": r.get("attendance_worked_hour")}
+        for r in rows[:20]
+    ]
+    return {"records": out, "note": "most recent first, at most 20"}
+
+
+async def _plan(http, user, args: PlanArgs) -> dict:
+    balances = await hr.leave_balances(http, user)
+    wanted = args.leave_type.strip().casefold()
+    match = next((b for b in balances if b.leave_type.casefold() == wanted), None)
+    if match is None:
+        raise ToolRefused(
+            "unknown_leave_type",
+            "No such leave type for you. Known types: " + ", ".join(b.leave_type for b in balances),
+        )
+    remaining = round(match.available_days - args.days_to_take, 2)
+    result = {
+        "leave_type": match.leave_type,
+        "available_days_now": match.available_days,
+        "days_to_take": args.days_to_take,
+        "remaining_after": remaining,
+        "enough_balance_for_this_leave": remaining >= 0,
+        "note": "Based on the balance Horilla reports now.",
+    }
+    if args.minimum_remaining is not None:
+        result["minimum_wanted_after"] = args.minimum_remaining
+        result["meets_minimum"] = remaining >= args.minimum_remaining
+        result["days_short_of_minimum"] = round(max(0.0, args.minimum_remaining - remaining), 2)
+        # So "how many could I take instead?" is answered by code, not by the model.
+        result["most_days_you_can_take_and_keep_minimum"] = round(
+            max(0.0, match.available_days - args.minimum_remaining), 2
+        )
+    return result
+
+
+TOOLS: dict[str, Tool] = {
+    t.name: t
+    for t in (
+        Tool(
+            "get_my_leave_balance",
+            "The signed-in employee's own remaining leave days per leave type, from Horilla. "
+            "Use for any question about how much leave, holiday or days off they have left.",
+            NoArgs,
+            _balance,
+        ),
+        Tool(
+            "get_my_leave_requests",
+            "The signed-in employee's own leave requests (type, dates, days, status).",
+            NoArgs,
+            _requests,
+        ),
+        Tool(
+            "get_my_profile",
+            "The signed-in employee's own job title, department, manager, location and "
+            "joining date. No pay or contact data.",
+            NoArgs,
+            _profile,
+        ),
+        Tool(
+            "get_my_attendance",
+            "The signed-in employee's own recent attendance: date, clock-in, clock-out, "
+            "worked hours.",
+            NoArgs,
+            _attendance,
+        ),
+        Tool(
+            "plan_leave",
+            "Works out, in code, what the signed-in employee's balance of one leave type would "
+            "be after taking a number of days, and optionally whether at least "
+            "`minimum_remaining` days would be left. Reads the current balance itself; never "
+            "pass a balance. Use for any 'if I take N days, will I still have...' question.",
+            PlanArgs,
+            _plan,
+        ),
+    )
+}
+
+
+def definitions() -> list[dict]:
+    return [t.definition() for t in TOOLS.values()]
+
+
+def validate(name: str, raw: Any) -> tuple[Tool, BaseModel]:
+    tool = TOOLS.get(name)
+    if tool is None:
+        raise ToolRefused("unknown_tool", f"There is no tool called {name!r}.")
+    if raw is None:
+        raw = {}
+    if not isinstance(raw, dict):
+        raise ToolRefused("invalid_arguments", "Arguments must be an object.")
+    forged = IDENTITY_KEYS & {str(k).casefold() for k in raw}
+    if forged:
+        raise ToolRefused(
+            "identity_not_allowed",
+            "Tools always act for the signed-in user; they take no person, company or role.",
+        )
+    try:
+        return tool, tool.args.model_validate(raw)
+    except ValidationError as exc:
+        fields = ", ".join(".".join(str(p) for p in e["loc"]) or "-" for e in exc.errors())
+        raise ToolRefused("invalid_arguments", f"Invalid arguments: {fields}.") from None
+
+
+async def execute(http: httpx.AsyncClient, user: CurrentUser, tool: Tool, args: BaseModel) -> str:
+    """Run one validated tool as the user; return the JSON data for the tool_result."""
+    try:
+        data = await tool.run(http, user, args)
+    except (NotAllowed, NotFound):
+        raise ToolRefused(
+            "not_allowed", "Horilla's permissions do not show this to the user."
+        ) from None
+    return json.dumps({"data": _whole_numbers(data)}, default=str)
+
+
+def _whole_numbers(value):
+    """12.0 -> 12, so Claude repeats "12 days" exactly as the rules route says it."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, dict):
+        return {k: _whole_numbers(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_whole_numbers(v) for v in value]
+    return value

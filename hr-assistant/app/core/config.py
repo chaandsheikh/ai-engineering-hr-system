@@ -1,7 +1,12 @@
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_WHISPER_PROMPT = (
+    "Questions about annual leave, sick leave, leave balance, leave requests, "
+    "attendance and job details."
+)
 
 
 class Settings(BaseSettings):
@@ -9,13 +14,60 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    horilla_base_url: str = "http://localhost:8000"
-    assistant_shared_secret: SecretStr
+    # Horilla is reached over the Docker network. Its ALLOWED_HOSTS does not list the
+    # service name, so requests carry Horilla's own public host name in the Host header.
+    horilla_base_url: str = "http://web:8000"
+    horilla_host_header: str | None = None
+    assistant_shared_secret: SecretStr = Field(min_length=32)
+    assistant_database_url: SecretStr
     anthropic_api_key: SecretStr | None = None
     claude_model: str = "claude-sonnet-5-5"
+    # Phase 2: Claude picks an approved read-only tool. Without a key the rules answer alone.
+    claude_enabled: bool = True
+    claude_effort: str = "low"
+    claude_max_tokens: int = 1024
+    claude_max_rounds: int = 4
+    # Whole Claude path, all rounds and tool calls; kept under the bridge's 10-second timeout so
+    # a slow answer still drops back to the rules in time.
+    claude_deadline_seconds: float = 6.5
     request_timeout_seconds: float = 10
+    db_pool_size: int = 5
+    retention_days: int = 30
+
+    # Voice (Phase 1): local speech to text with faster-whisper on the CPU. Audio never leaves
+    # this process. The model is chosen by the evaluation in tests/voice_eval (README).
+    voice_enabled: bool = True
+    whisper_model: str = "base.en"
+    whisper_compute_type: str = "int8"
+    whisper_cpu_threads: int = 2
+    whisper_beam_size: int = 1
+    whisper_initial_prompt: str = DEFAULT_WHISPER_PROMPT
+    # Where model files are kept (a named Docker volume); None = the Hugging Face cache.
+    whisper_download_root: str | None = None
+    # Load the model in the background at start-up (compose turns this on) so the first voice
+    # question is not slow.
+    whisper_preload: bool = False
+    voice_max_bytes: int = Field(default=1_000_000, gt=0, le=10_000_000)
+    voice_max_seconds: float = Field(default=30, gt=0, le=60)
+    voice_timeout_seconds: float = 20
+
+    @field_validator("whisper_initial_prompt", mode="before")
+    @classmethod
+    def _default_when_empty(cls, value):
+        # Compose passes an empty string when the variable is unset: keep the default.
+        return value if isinstance(value, str) and value.strip() else DEFAULT_WHISPER_PROMPT
+
+
+class ConfigError(RuntimeError):
+    """Raised at start-up with a plain list of what is missing or wrong."""
 
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    try:
+        return Settings()
+    except ValidationError as exc:
+        problems = ", ".join(
+            f"{'_'.join(str(p) for p in e['loc']).upper()} ({e['msg']})" for e in exc.errors()
+        )
+        raise ConfigError(f"hr-assistant configuration is incomplete: {problems}") from None

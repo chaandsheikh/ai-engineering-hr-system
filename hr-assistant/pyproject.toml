@@ -9,21 +9,43 @@ dependencies = [
     "uvicorn[standard]>=0.32",
     "pydantic-settings>=2.6",
     "httpx>=0.28",
+    "sqlmodel>=0.0.50",
+    "alembic>=1.20.1",
+    "psycopg[binary]>=3.3.9",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "faster-whisper>=1.2.1",
+    "anthropic>=2.17.0",
+    "av>=19.0.2",
+    "numpy>=2.5.5",
 ]
 
 [dependency-groups]
 dev = [
+    "playwright>=1.65.3",
     "pytest>=8.3",
     "respx>=0.21",
     "ruff>=0.8",
 ]
+eval = [
+    "edge-tts>=7.4.2",
+]
 
 [tool.ruff]
+extend-exclude = ["docs"]
 line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+"tests/integration/*" = ["E501"]
+"tests/e2e/*" = ["E501"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+  "integration: needs the running Horilla + hr-assistant stacks",
+  "resilience: stops and pauses dev containers; run on its own",
+]
+addopts = "-m 'not integration'"

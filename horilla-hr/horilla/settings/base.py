@@ -101,6 +101,7 @@ INSTALLED_APPS = [
     "horilla_dbtemplate",
     "horilla_tour",
     "master_import",
+    "ai_assistant",
 ]
 
 # ========================================
@@ -436,6 +437,12 @@ MESSAGE_TAGS = {
 
 LOGIN_URL = "/login"
 SIMPLE_HISTORY_REVERT_DISABLED = True
+
+# AI assistant (ai_assistant app). The hr-assistant FastAPI service; the bridge
+# view sends ASSISTANT_SHARED_SECRET to it and never to the browser. With the
+# secret unset, the AI button answers "not available" instead of calling out.
+AI_ASSISTANT_URL = env("AI_ASSISTANT_URL", default="http://hr-assistant:8100")
+ASSISTANT_SHARED_SECRET = env("ASSISTANT_SHARED_SECRET", default="")
 
 DJANGO_NOTIFICATIONS_CONFIG = {
     "USE_JSONFIELD": True,

@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hr-assistant",
+      "runtimeExecutable": "docker",
+      "runtimeArgs": [
+        "compose",
+        "--project-directory",
+        "D:/Py/ai-eng-hr-retail-system/hr-assistant",
+        "up",
+        "--build",
+        "hr-assistant"
+      ],
+      "port": 8100
+    },
+    {
+      "name": "horilla",
+      "runtimeExecutable": "docker",
+      "runtimeArgs": [
+        "compose",
+        "--project-directory",
+        "D:/Py/ai-eng-hr-retail-system/horilla-hr",
+        "up",
+        "web"
+      ],
+      "port": 8000
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 errors, so the provider can be swapped or mocked without touching the tool loop."""
 
 import logging
+import re
 from dataclasses import dataclass, field
 
 import anthropic
@@ -9,6 +10,10 @@ import anthropic
 from app.core.config import Settings
 
 logger = logging.getLogger(__name__)
+
+# Seen now and then after a document that tries to give instructions: the model writes a tool
+# call as text ("<invoke name="none"></invoke>"). It means nothing and is not for the reader.
+_TOOL_TAG = re.compile(r"</?(?:\w+:)?(?:invoke|function_calls|parameter)\b[^>]*>")
 
 
 class ProviderUnavailable(Exception):
@@ -30,7 +35,19 @@ class ProviderReply:
 
     @property
     def text(self) -> str:
-        return "".join(b.get("text", "") for b in self.content if b.get("type") == "text").strip()
+        text = "".join(b.get("text", "") for b in self.content if b.get("type") == "text")
+        return _TOOL_TAG.sub("", text).strip()
+
+    @property
+    def cited(self) -> list[str]:
+        """The `source` of every search result the text cites, in order."""
+        return [
+            c["source"]
+            for b in self.content
+            if b.get("type") == "text"
+            for c in b.get("citations") or []
+            if c.get("type") == "search_result_location"
+        ]
 
 
 class ClaudeProvider:
@@ -47,7 +64,11 @@ class ClaudeProvider:
         )
 
     async def create(
-        self, system: str, messages: list[dict], tools: list[dict], timeout: float
+        self,
+        system: str,
+        messages: list[dict],
+        tools: list[dict],
+        timeout: float,
     ) -> ProviderReply:
         try:
             response = await self._client.with_options(timeout=max(timeout, 0.5)).messages.create(

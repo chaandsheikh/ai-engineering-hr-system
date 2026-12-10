@@ -26,3 +26,19 @@ def test_history_without_database_gives_503(client):
 def test_history_needs_authentication(client, horilla):
     assert client.get("/v1/conversations/current").status_code == 401
     assert not horilla.calls
+
+
+def test_clearing_deletes_only_the_verified_employees_chat(client, monkeypatch):
+    cleared = []
+
+    async def fake_delete(session, employee_id):
+        cleared.append(employee_id)
+
+    monkeypatch.setattr("app.api.routes.conversations.delete_conversations", fake_delete)
+    r = client.delete("/v1/conversations/current", headers={**auth(), "X-Employee-Id": "24"})
+    assert r.json() == {"cleared": True} and cleared == [25]
+
+
+def test_clearing_needs_authentication_and_a_database(client):
+    assert client.delete("/v1/conversations/current").status_code == 401
+    assert client.delete("/v1/conversations/current", headers=auth()).status_code == 503

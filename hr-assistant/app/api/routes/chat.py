@@ -28,6 +28,7 @@ async def answer_and_save(
             getattr(request.app.state, "provider", None),
             settings.claude_max_rounds,
             settings.claude_deadline_seconds,
+            getattr(request.app.state, "policies", None),
         )
     except NotSignedIn as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(exc)) from None
@@ -45,13 +46,14 @@ async def answer_and_save(
             "history not saved employee=%s error=%s", user.employee_id, type(exc).__name__
         )
     logger.info(
-        "chat channel=%s employee=%s role=%s route=%s intent=%s tools=%s saved=%s",
+        "chat channel=%s employee=%s role=%s route=%s intent=%s tools=%s sources=%d saved=%s",
         channel,
         user.employee_id,
         user.role,
         result.route,
         intent,
         ",".join(result.tools_used) or "-",
+        len(result.sources),
         saved,
     )
     return ChatResponse(
@@ -61,6 +63,7 @@ async def answer_and_save(
         history_saved=saved,
         route=result.route,
         tools_used=result.tools_used,
+        sources=result.sources,
     )
 
 

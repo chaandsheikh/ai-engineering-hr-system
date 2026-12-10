@@ -8,7 +8,9 @@
 #              by the bridge as http://hr-assistant:8100. The database never joins it.
 services:
   assistant-db:
-    image: postgres:16
+    # The same PostgreSQL 16 on Debian 13, plus pgvector. An existing volume needs one extra step:
+    # db/enable_pgvector.sql (README.md, Database).
+    image: pgvector/pgvector:0.8.7-pg16-trixie
     environment:
       # Admin of this instance only; the app logs in as ai_assistant (db/bootstrap.sql).
       POSTGRES_USER: assistant_admin
@@ -67,9 +69,16 @@ services:
       VOICE_MAX_BYTES: ${VOICE_MAX_BYTES:-1000000}
       VOICE_MAX_SECONDS: ${VOICE_MAX_SECONDS:-30}
       VOICE_TIMEOUT_SECONDS: ${VOICE_TIMEOUT_SECONDS:-20}
+      # Policy documents: files in their own volume, search models beside the speech model.
+      POLICY_FILES_DIR: /policy-files
+      POLICY_MODEL_CACHE: /models
+      POLICY_PRELOAD: ${POLICY_PRELOAD:-true}
+      LANGSMITH_TRACING: "false"
     volumes:
-      # Model files only (about 150 MB for base.en). Never audio: clips stay in memory.
+      # Model files only (about 330 MB: speech and search). Never audio: clips stay in memory.
       - whisper-models:/models
+      # The original policy documents, under generated names. Never served.
+      - policy-files:/policy-files
     ports:
       # Loopback only, for local tests. The browser never calls FastAPI (bridge, Option B);
       # remove this line in production.
@@ -84,13 +93,14 @@ services:
       migrate:
         condition: service_completed_successfully
     restart: unless-stopped
-    # Unchanged by voice: with base.en loaded (int8) the service measured 307 MiB idle and
-    # 401 MiB peak while transcribing (6 Dec 2026). small.en would need this raised.
-    mem_limit: 512m
+    # Measured 10 Dec 2026 with speech and the two search models loaded, four questions at once
+    # (some spoken) during a reindex: 960 MiB peak, about 500 MiB between questions.
+    mem_limit: 1280m
 
 volumes:
   assistant-pgdata:
   whisper-models:
+  policy-files:
 
 networks:
   assistant:

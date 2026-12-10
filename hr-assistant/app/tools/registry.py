@@ -6,7 +6,8 @@
   * returns only the fields an answer needs, as data.
 
 Arithmetic (days left after planned leave) is done here in Python, never by the model.
-There is no write, generic HTTP, SQL or URL tool."""
+There is no write, generic HTTP, SQL or URL tool. search_hr_policies reads the assistant's own
+policy index and is run by app/services/assistant.py, which checks the citations."""
 
 import json
 from collections.abc import Awaitable, Callable
@@ -41,6 +42,9 @@ IDENTITY_KEYS = {
 }
 
 
+SEARCH = "search_hr_policies"
+
+
 class NoArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -51,6 +55,14 @@ class PlanArgs(BaseModel):
     days_to_take: float = Field(gt=0, le=60)
     leave_type: str = Field(default="Annual Leave", min_length=1, max_length=40)
     minimum_remaining: float | None = Field(default=None, ge=0, le=365)
+
+
+class SearchArgs(BaseModel):
+    """The question text and nothing else: who is asking comes from the token."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    query: str = Field(min_length=1, max_length=300)
 
 
 class ToolRefused(Exception):
@@ -66,7 +78,7 @@ class Tool:
     name: str
     description: str
     args: type[BaseModel]
-    run: Callable[[httpx.AsyncClient, CurrentUser, Any], Awaitable[Any]]
+    run: Callable[[httpx.AsyncClient, CurrentUser, Any], Awaitable[Any]] | None
 
     def definition(self) -> dict:
         schema = self.args.model_json_schema()
@@ -181,12 +193,22 @@ TOOLS: dict[str, Tool] = {
             PlanArgs,
             _plan,
         ),
+        Tool(
+            SEARCH,
+            "Searches the company's current HR policies that apply to the signed-in employee. "
+            "Use for any question about a rule, benefit, entitlement or procedure. Write the "
+            "query in the words an HR policy handbook would use, short and without names: "
+            "'I broke my leg' -> 'sick leave reporting and evidence'; 'can I log on at 11?' -> "
+            "'core hours start time'.",
+            SearchArgs,
+            None,
+        ),
     )
 }
 
 
-def definitions() -> list[dict]:
-    return [t.definition() for t in TOOLS.values()]
+def definitions(with_search: bool = True) -> list[dict]:
+    return [t.definition() for t in TOOLS.values() if with_search or t.name != SEARCH]
 
 
 def validate(name: str, raw: Any) -> tuple[Tool, BaseModel]:

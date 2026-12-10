@@ -29,6 +29,42 @@
         return item;
     }
 
+    // The policy sections an answer rests on. Shown, never read aloud.
+    function addSources(sources) {
+        if (!sources || !sources.length) {
+            return;
+        }
+        var item = document.createElement("li");
+        item.className = "ai-assistant__sources";
+        sources.forEach(function (s) {
+            var line = document.createElement("div");
+            line.textContent =
+                s.document + " v" + s.version +
+                (s.section ? ", section " + s.section : "") +
+                (s.title ? ": " + s.title : "");
+            item.appendChild(line);
+        });
+        list.appendChild(item);
+        list.scrollTop = list.scrollHeight;
+    }
+
+    // The link to the Policy documents page, for publishers. Only a convenience: the page and
+    // every call behind it check the permission themselves.
+    var policiesLink = root.querySelector(".ai-assistant__policies");
+    var accessAsked = false;
+
+    function showPoliciesLink() {
+        accessAsked = true;
+        fetch(root.dataset.policiesAccessUrl, { credentials: "same-origin" })
+            .then(function (response) {
+                return response.ok ? response.json() : {};
+            })
+            .then(function (data) {
+                policiesLink.hidden = data.can_publish !== true;
+            })
+            .catch(function () {});
+    }
+
     var historyLoaded = false;
 
     function loadHistory() {
@@ -46,9 +82,82 @@
             .catch(function () {});
     }
 
+    // ---- clear chat: deletes the user's own stored messages, not just what is on screen --
+
+    var clearButton = root.querySelector(".ai-assistant__clear");
+
+    function answerPending() {
+        // An answer that arrives after clearing would be stored again.
+        return Array.prototype.some.call(list.children, function (item) {
+            return item.textContent === "...";
+        });
+    }
+
+    var clearArmed = false;
+    var clearTimer = null;
+
+    function armClear(on) {
+        clearArmed = on;
+        clearTimeout(clearTimer);
+        clearButton.textContent = on ? "Yes, clear it" : "Clear chat";
+        if (on) {
+            clearTimer = setTimeout(function () {
+                armClear(false);
+                setStatus("");
+            }, 6000);
+        }
+    }
+
+    clearButton.addEventListener("click", function () {
+        if (recorder || answerPending()) {
+            setStatus("Please wait for the answer, then clear the chat.");
+            return;
+        }
+        // Asked on the button itself: Horilla replaces window.confirm() with one that never says yes.
+        if (!clearArmed) {
+            armClear(true);
+            setStatus("This deletes your messages for good. Click again to clear them.");
+            return;
+        }
+        armClear(false);
+        setStatus("");
+        if (canSpeak) {
+            window.speechSynthesis.cancel();
+        }
+        var micWasDisabled = mic.disabled; // the browser may have blocked it
+        clearButton.disabled = true;
+        send.disabled = true;
+        mic.disabled = true;
+        fetch(root.dataset.historyUrl, {
+            method: "DELETE",
+            credentials: "same-origin",
+            headers: { "X-CSRFToken": root.dataset.csrf },
+        })
+            .then(readJson)
+            .then(function (result) {
+                if (!result.ok) {
+                    throw new Error();
+                }
+                list.textContent = "";
+                setStatus("Chat cleared.");
+            })
+            .catch(function () {
+                setStatus("The chat could not be cleared. Please try again.");
+            })
+            .finally(function () {
+                clearButton.disabled = false;
+                send.disabled = false;
+                mic.disabled = micWasDisabled;
+                input.focus();
+            });
+    });
+
     function open() {
         if (!historyLoaded) {
             loadHistory();
+        }
+        if (!accessAsked) {
+            showPoliciesLink();
         }
         panel.hidden = false;
         button.setAttribute("aria-expanded", "true");
@@ -102,6 +211,7 @@
         pending.remove();
         if (result.ok && result.data.reply) {
             addMessage(result.data.reply, "bot");
+            addSources(result.data.sources);
             if (spoken) {
                 speak(result.data.reply);
             }
@@ -343,6 +453,7 @@
         if (!message) {
             return;
         }
+        setStatus("");
         addMessage(message, "user");
         input.value = "";
         send.disabled = true;

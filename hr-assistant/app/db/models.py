@@ -2,9 +2,20 @@
 horilla_employee_id is a plain integer from Horilla's /api/v1/mobile/home/, not a foreign key."""
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
-from sqlalchemy import BigInteger, CheckConstraint, Column, DateTime, ForeignKey, Identity, Index
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    Column,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    Text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlmodel import Field, SQLModel
 
 
@@ -43,3 +54,85 @@ class Message(SQLModel, table=True):
     created_at: datetime = Field(
         default_factory=_now, sa_column=Column(DateTime(timezone=True), nullable=False)
     )
+
+
+EMBEDDING_DIMENSIONS = 384
+
+
+def _texts() -> Column:
+    return Column(ARRAY(Text), nullable=False)
+
+
+class PolicyDocument(SQLModel, table=True):
+    """One version of a policy document. Nothing is searchable until a publisher has confirmed
+    its details and status is 'published' (app/policies/store.py)."""
+
+    __tablename__ = "policy_document"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    company_id: int
+    company_name: str
+    status: str = "processing"  # processing, ready, published, withdrawn, failed
+    failure: str | None = None
+    file_name: str
+    file_kind: str  # pdf, docx, md
+    sha256: str
+    attempts: int = 0
+    reindex: bool = False
+    warnings: list[str] = Field(default_factory=list, sa_column=_texts())
+    suggested: dict = Field(default_factory=dict, sa_column=Column(JSONB, nullable=False))
+    doc_key: str | None = None
+    title: str | None = None
+    version: str | None = None
+    effective_from: date | None = None
+    effective_to: date | None = None
+    offices: list[str] = Field(default_factory=list, sa_column=_texts())  # empty = all
+    contract_types: list[str] = Field(default_factory=list, sa_column=_texts())  # empty = all
+    audience: str = "all"  # all, hr
+    superseded_from: date | None = None
+    superseded_by: uuid.UUID | None = None
+    embedding_model: str | None = None
+    uploaded_by: int
+    created_at: datetime = Field(
+        default_factory=_now, sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+    updated_at: datetime = Field(
+        default_factory=_now, sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+
+
+class PolicyChunk(SQLModel, table=True):
+    """One rule. Its dates, company and audience are read through document_id, so a chunk can
+    never disagree with its document; `offices` narrows it further."""
+
+    __tablename__ = "policy_chunk"
+
+    id: int | None = Field(default=None, sa_column=Column(BigInteger, Identity(), primary_key=True))
+    document_id: uuid.UUID = Field(
+        sa_column=Column(ForeignKey("policy_document.id", ondelete="CASCADE"), nullable=False)
+    )
+    position: int
+    section: str | None = None
+    title: str
+    path: str
+    text: str
+    page: int | None = None
+    offices: list[str] = Field(default_factory=list, sa_column=_texts())
+    suspicious: bool = False
+    embedding: list[float] = Field(sa_column=Column(Vector(EMBEDDING_DIMENSIONS), nullable=False))
+
+
+class PolicyAudit(SQLModel, table=True):
+    """Who did what to which document, and when. Kept after a document is deleted."""
+
+    __tablename__ = "policy_audit"
+
+    id: int | None = Field(default=None, sa_column=Column(BigInteger, Identity(), primary_key=True))
+    at: datetime = Field(
+        default_factory=_now, sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+    horilla_employee_id: int
+    action: str
+    document_id: uuid.UUID
+    company_id: int
+    document: str

@@ -443,6 +443,8 @@ SIMPLE_HISTORY_REVERT_DISABLED = True
 # secret unset, the AI button answers "not available" instead of calling out.
 AI_ASSISTANT_URL = env("AI_ASSISTANT_URL", default="http://hr-assistant:8100")
 ASSISTANT_SHARED_SECRET = env("ASSISTANT_SHARED_SECRET", default="")
+# Local demos only: lists the demo sign-ins behind a "?" (needs DEBUG too).
+DEMO_PASSWORD = env("DEMO_PASSWORD", default="")
 
 DJANGO_NOTIFICATIONS_CONFIG = {
     "USE_JSONFIELD": True,

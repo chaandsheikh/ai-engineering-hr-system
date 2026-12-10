@@ -1,0 +1,57 @@
+.ai-demo > summary {
+    position: fixed;
+    right: 92px;
+    bottom: 34px;
+    z-index: 1050;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #374151;
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 36px;
+    text-align: center;
+    list-style: none;
+    cursor: pointer;
+}
+
+.ai-demo > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ai-demo > summary:focus-visible {
+    outline: 3px solid #1f6feb;
+    outline-offset: 2px;
+}
+
+.ai-demo__card {
+    position: fixed;
+    right: 24px;
+    bottom: 92px;
+    z-index: 1060;
+    width: 400px;
+    max-width: calc(100vw - 48px);
+    max-height: calc(100vh - 120px);
+    overflow: auto;
+    padding: 16px;
+    border-radius: 12px;
+    background: #fff;
+    color: #222;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    font-size: 13px;
+}
+
+.ai-demo__card p {
+    margin: 6px 0 10px;
+}
+
+.ai-demo__card td {
+    padding: 4px 10px 4px 0;
+}
+
+.ai-demo__card code {
+    color: #222;
+    font-weight: 600;
+    user-select: all;
+}

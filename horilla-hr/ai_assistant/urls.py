@@ -6,4 +6,13 @@ urlpatterns = [
     path("ask/", views.ask, name="ai-assistant-ask"),
     path("voice/", views.voice, name="ai-assistant-voice"),
     path("history/", views.history, name="ai-assistant-history"),
+    path("policies/", views.policies_page, name="ai-assistant-policies"),
+    path("policies/access/", views.policies_access, name="ai-assistant-policies-access"),
+    path("policies/api/", views.policies_api, name="ai-assistant-policies-api"),
+    path("policies/api/<uuid:document>/", views.policy_api, name="ai-assistant-policy-api"),
+    path(
+        "policies/api/<uuid:document>/<str:action>/",
+        views.policy_action,
+        name="ai-assistant-policy-action",
+    ),
 ]

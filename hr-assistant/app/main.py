@@ -5,12 +5,14 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.api.routes import chat, conversations, health, voice
+from app.api.routes import chat, conversations, health, policies, voice
 from app.clients.horilla import make_http_client
 from app.core.config import get_settings
 from app.core.logging import RequestIdMiddleware, setup_logging
 from app.db.session import make_engine
 from app.llm.provider import make_provider
+from app.policies.search import PolicySearch
+from app.policies.worker import Worker
 from app.services.speech import Transcriber
 
 logger = logging.getLogger(__name__)
@@ -25,11 +27,19 @@ async def lifespan(app: FastAPI):
     app.state.provider = make_provider(settings)  # None without a key: rules only
     app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
     app.state.transcriber = Transcriber(settings) if settings.voice_enabled else None
+    app.state.policies = PolicySearch(app.state.horilla, app.state.sessionmaker, settings)
+    app.state.worker = Worker(
+        app.state.sessionmaker, app.state.policies.embeddings, settings.policy_files_dir
+    )
+    indexing = asyncio.create_task(app.state.worker.run())
+    if settings.policy_preload:
+        asyncio.get_running_loop().run_in_executor(None, app.state.policies.load)
     warmup = None
     if app.state.transcriber is not None and settings.whisper_preload:
         # In the background: the service is up (typed chat works) while the model loads.
         warmup = asyncio.create_task(asyncio.to_thread(app.state.transcriber.load))
     yield
+    indexing.cancel()
     if warmup is not None and not warmup.done():
         logger.info("speech model still loading at shutdown")
     if app.state.provider is not None:
@@ -47,6 +57,7 @@ def create_app() -> FastAPI:
     app.include_router(chat.router)
     app.include_router(conversations.router)
     app.include_router(voice.router)
+    app.include_router(policies.router)
     return app
 
 

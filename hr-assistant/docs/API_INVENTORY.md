@@ -16,6 +16,7 @@ Every FastAPI route that exists today, plus the only ones the integration needs.
 | POST | `/v1/chat` | **Implemented 6 Dec** (was broken, RC-1); adds `route`, `tools_used` (Phase 2) | Chat |
 | POST | `/v1/voice` | **Implemented 6 Dec** (Phase 1 voice): raw WebM/Ogg/MP4 body, <= 1 MB, <= 30 s; returns `outcome`, `transcript` + chat fields. See VOICE_AND_CLAUDE.md | Voice |
 | GET | `/v1/conversations/current` | **Implemented 6 Dec** (reached through bridge `GET /ai-assistant/history/`) | Conversations |
+| * | `/v1/policies...` | **Implemented 9 Dec** (Phase 3): publish and manage policy documents. See RAG.md, section 2 | Policies |
 | GET | `/docs`, `/openapi.json` | Existing (FastAPI default) | Diagnostics, see note |
 
 Considered and **not** proposed (no current responsibility): `/v1/me` (the widget already has the

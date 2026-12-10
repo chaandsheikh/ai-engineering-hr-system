@@ -1,6 +1,6 @@
 {% load static %}
 <link rel="stylesheet" href="{% static 'ai_assistant/assistant.css' %}">
-<div id="ai-assistant" data-ask-url="{% url 'ai-assistant-ask' %}" data-history-url="{% url 'ai-assistant-history' %}" data-voice-url="{% url 'ai-assistant-voice' %}" data-csrf="{{ csrf_token }}">
+<div id="ai-assistant" data-ask-url="{% url 'ai-assistant-ask' %}" data-history-url="{% url 'ai-assistant-history' %}" data-voice-url="{% url 'ai-assistant-voice' %}" data-policies-access-url="{% url 'ai-assistant-policies-access' %}" data-csrf="{{ csrf_token }}">
     <button type="button" class="ai-assistant__button" aria-controls="ai-assistant-panel"
         aria-expanded="false" aria-label="Open the AI assistant">AI</button>
     <section id="ai-assistant-panel" class="ai-assistant__panel" role="dialog"
@@ -8,6 +8,7 @@
         <header class="ai-assistant__header">
             <span>AI assistant</span>
             <span class="ai-assistant__header-actions">
+                <button type="button" class="ai-assistant__clear">Clear chat</button>
                 <button type="button" class="ai-assistant__mute" aria-pressed="false"
                     aria-label="Mute spoken replies" title="Mute spoken replies" hidden>&#128266;</button>
                 <button type="button" class="ai-assistant__close" aria-label="Close">&times;</button>
@@ -18,6 +19,7 @@
             <span class="ai-assistant__status-msg" role="status" aria-live="polite"></span>
             <span class="ai-assistant__countdown" aria-hidden="true"></span>
         </p>
+        <a class="ai-assistant__policies" href="{% url 'ai-assistant-policies' %}" hidden>Policy documents</a>
         <form class="ai-assistant__form">
             <input type="text" class="ai-assistant__input" name="message" maxlength="2000"
                 autocomplete="off" placeholder="Ask about leave, attendance..." aria-label="Message">
@@ -27,4 +29,5 @@
         </form>
     </section>
 </div>
+{% load ai_demo %}{% ai_demo_accounts %}
 <script src="{% static 'ai_assistant/assistant.js' %}" defer></script>

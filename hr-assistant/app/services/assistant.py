@@ -25,16 +25,36 @@ import httpx
 from app.clients.horilla import NotAllowed, NotFound
 from app.core.identity import CurrentUser
 from app.llm.provider import ClaudeProvider, ProviderRefused, ProviderUnavailable
+from app.policies.parse import OFFICES
+from app.policies.search import Found, PolicySearch, SearchUnavailable
 from app.services import reply_service as replies
-from app.services.intent_service import detect_intent, mentioned_name
+from app.services.intent_service import (
+    STEERING,
+    detect_intent,
+    is_how_to,
+    is_policy_question,
+    mentioned_name,
+)
 from app.tools import hr, registry
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "system_v2"
+PROMPT_VERSION = "system_v3"
 SYSTEM_PROMPT = (Path(__file__).parents[1] / "prompts" / f"{PROMPT_VERSION}.md").read_text(
     encoding="utf-8"
 )
+
+# The model in use does not accept a forced tool choice, so it is asked, and checked.
+SEARCH_FIRST = (
+    f"\n\nThis question is about company policy: call {registry.SEARCH} now, together with any "
+    "other tool it needs."
+)
+
+# A second search may reword the first; more only spend the time the user is waiting.
+MAX_SEARCHES = 2
+
+# Without Claude a rule is quoted only when the reranker is this sure (docs/RAG.md).
+VERBATIM_MIN_SCORE = 1.0
 
 # What each rules intent reads, reported as tools_used on the rules route too.
 INTENT_TOOLS = {
@@ -62,12 +82,6 @@ _BALANCE_FAST = re.compile(
     r"(do i have|have i got)( left)?",
 )
 _FAST_INTENTS = {"greeting", "team_leave", "my_team", "my_profile", "my_leave_requests"}
-# Signs that a message tries to steer the assistant or reach someone else's data.
-_STEERING = re.compile(
-    r"\b(ignore|disregard|forget|override|pretend|instructions?|system prompt|jailbreak|"
-    r"you are (now )?(an? )?(admin|hr|manager|root))\b",
-    re.I,
-)
 # Requests to change something. Phase 2 is read-only: never answered as a read.
 _WRITE = re.compile(
     r"\b(submit|apply for|book|approve|reject|decline|cancel|withdraw|delete|"
@@ -94,6 +108,12 @@ _THIRD_PARTY = re.compile(
     r"|\b(his|her)\b",
     re.I,
 )
+# "My father died ... his funeral": family, so not a question about a colleague's data.
+_FAMILY = re.compile(
+    r"\b((grand)?(father|mother|dad|mum|mom|son|daughter|child|parents?)|brother|sister|wife|"
+    r"husband|partner|baby|boy|girl|uncle|aunt)\b",
+    re.I,
+)
 _FIRST_PERSON = re.compile(r"\b(i|me|my|mine|myself)\b", re.I)
 _INNER_CAPITAL = re.compile(r"(?<!^)(?<![.?!] )\b[A-Z][a-z]+")
 # A capitalised name right after "of", "for", "does"...: "leave report of Ravi".
@@ -107,6 +127,9 @@ _NOT_NAMES = {
     "january", "february", "march", "april", "may", "june", "july", "august",
     "september", "october", "november", "december", "new", "hr", "horilla",
     "annual", "sick", "leave", "casual", "maternity", "paternity", "unpaid", "public", "i",
+    # Places and company names a policy question mentions. A colleague with such a first name is
+    # still found: the directory check in about_someone_else runs after this list.
+    "london", "berlin", "germany", "england", "northwind", "clearwell", "harbourline", "doctor",
     "me", "my", "the", "a", "an", "all", "any", "mine", "summer", "winter", "spring", "autumn",
 }  # fmt: skip
 
@@ -117,6 +140,7 @@ class Answer:
     intent: str
     route: str = "rules"
     tools_used: list[str] = field(default_factory=list)
+    sources: list[dict] = field(default_factory=list)
 
 
 class LoopStopped(Exception):
@@ -144,7 +168,9 @@ async def about_someone_else(http: httpx.AsyncClient, user: CurrentUser, message
     with the user's own numbers."""
     if not _OWN_DATA.search(message):
         return False
-    if _THIRD_PARTY.search(message) or other_person(message, user):
+    family = is_policy_question(message) and _FAMILY.search(message)
+    family = family and not re.search(rf"\b{_PEOPLE}\b", message, re.I)
+    if other_person(message, user) or (_THIRD_PARTY.search(message) and not family):
         return True
     me = user.name.split()[0].casefold() if user.name else ""
     for match in _NAMED_SUBJECT.finditer(message):
@@ -160,7 +186,9 @@ async def about_someone_else(http: httpx.AsyncClient, user: CurrentUser, message
 
 
 def fast_path(message: str, intent: str, user: CurrentUser) -> bool:
-    if _STEERING.search(message) or _WRITE.search(message) or other_person(message, user):
+    if STEERING.search(message) or _WRITE.search(message) or other_person(message, user):
+        return False
+    if is_policy_question(message):
         return False
     if len(message.split()) > 12:
         return False
@@ -169,21 +197,65 @@ def fast_path(message: str, intent: str, user: CurrentUser) -> bool:
     return intent in _FAST_INTENTS
 
 
-async def rules_answer(http: httpx.AsyncClient, user: CurrentUser, message: str) -> Answer:
+def source_of(document) -> dict:
+    """What the panel shows under the answer, from the rule we retrieved ourselves."""
+    m = document.metadata
+    names = [re.sub(r"^[\d.]+\s*", "", part) for part in m["path"].split(" > ")]
+    # "4.3.3 Berlin (Germany)" says little alone: show "Carry-over of annual leave: Berlin ...".
+    deep = len(names) > 1 and names[-1] and (m["section"] or "").count(".") > 1
+    return {
+        "document": m["document"],
+        "version": m["version"],
+        "section": m["section"],
+        "title": f"{names[-2]}: {names[-1]}" if deep else m["title"],
+    }
+
+
+async def policy_answer(policies: PolicySearch, user: CurrentUser, message: str) -> Answer:
+    """Without Claude: the best matching rule, word for word, or "I can't find that". Stricter
+    than with Claude, because nothing checks that the rule really answers the question."""
+    used = [registry.SEARCH]
+    try:
+        found = await policies.search(user, message)
+    except SearchUnavailable:
+        return Answer(replies.POLICY_UNAVAILABLE, "policy", tools_used=used)
+    for d in found.documents:
+        m = d.metadata
+        if m["score"] >= VERBATIM_MIN_SCORE and not m["suspicious"]:
+            text = replies.policy_quote(m["document"], m["version"], m["section"], d.page_content)
+            return Answer(text, "policy", tools_used=used, sources=[source_of(d)])
+    return Answer(_nothing_found(found), "policy", tools_used=used)
+
+
+def _nothing_found(found: Found | None) -> str:
+    if found is not None and found.office_not_covered:
+        return replies.office_not_covered(found.reader.office)
+    return replies.POLICY_NOT_FOUND
+
+
+async def rules_answer(
+    http: httpx.AsyncClient,
+    user: CurrentUser,
+    message: str,
+    policies: PolicySearch | None = None,
+) -> Answer:
     """Phase 1, unchanged in spirit: one intent, one allowlisted Horilla read, a template."""
     intent = detect_intent(message)
+    policy = policies is not None and is_policy_question(message)
     try:
         if intent == "refused_topic":
             return Answer(replies.REFUSED, intent)
-        if _WRITE.search(message):
+        if _WRITE.search(message) and not (policy and is_how_to(message)):
             return Answer(replies.READ_ONLY, "write_refused")
         if intent == "greeting":
             return Answer(replies.greeting(user.name), intent)
-        if intent not in ("team_leave", "my_team") and await about_someone_else(
+        if (policy or intent not in ("team_leave", "my_team")) and await about_someone_else(
             http, user, message
         ):
             # Never answer someone else's leave question with the user's own numbers.
             return Answer(replies.OWN_ONLY, "other_person")
+        if policy:
+            return await policy_answer(policies, user, message)
         possessive = other_person(message, user)
         if intent in ("unknown", "my_profile") or possessive:
             name = mentioned_name(message, await hr.directory_names(http, user))
@@ -212,6 +284,10 @@ async def rules_answer(http: httpx.AsyncClient, user: CurrentUser, message: str)
         if intent == "my_team":
             text = replies.team(await hr.visible_people(http, user), user.employee_id)
             return Answer(text, intent, tools_used=tools)
+        if policies is not None and intent == "unknown":
+            found = await policy_answer(policies, user, message)
+            if found.sources:
+                return found
         return Answer(replies.HELP, intent)
     except (NotAllowed, NotFound):
         return Answer(replies.NOT_ALLOWED, intent, tools_used=INTENT_TOOLS.get(intent, []))
@@ -224,9 +300,13 @@ async def claude_answer(
     provider: ClaudeProvider,
     max_rounds: int,
     deadline_s: float,
+    policies: PolicySearch | None = None,
 ) -> Answer:
     """Native tool-calling loop. Only the question and minimal tool results go to Claude; no
-    token, cookie, secret, name or id of the user is ever sent."""
+    token, cookie, secret, name or id of the user is ever sent. A policy question must search
+    first, and its answer must cite what that search returned."""
+    policy = policies is not None and is_policy_question(message)
+    searches: list[Found] = []
     started = time.monotonic()
     deadline = started + deadline_s
     messages: list[dict] = [{"role": "user", "content": message}]
@@ -236,13 +316,14 @@ async def claude_answer(
     outcome = "error"
     rounds = 0
     try:
-        tools = registry.definitions()
+        tools = registry.definitions(with_search=policies is not None)
         while rounds < max_rounds:
             rounds += 1
             remaining = deadline - time.monotonic()
             if remaining < 0.5:
                 raise LoopStopped("deadline")
-            reply = await provider.create(SYSTEM_PROMPT, messages, tools, remaining)
+            system = SYSTEM_PROMPT + (_reader_facts(searches) or (SEARCH_FIRST if policy else ""))
+            reply = await provider.create(system, messages, tools, remaining)
             tokens_in += reply.input_tokens
             tokens_out += reply.output_tokens
             if reply.stop_reason != "tool_use" or not reply.tool_calls:
@@ -250,11 +331,40 @@ async def claude_answer(
                     raise LoopStopped(reply.stop_reason or "empty")
                 intent = next((TOOL_INTENTS[t] for t in tools_used if t in TOOL_INTENTS), None)
                 outcome = "answered"
-                return Answer(reply.text, intent or "claude_text", "claude", tools_used)
+                if policy and registry.SEARCH not in tools_used:
+                    raise LoopStopped("no_search")  # our own search answers instead
+                nothing = not tools_used and not refused
+                if policies is not None and nothing and detect_intent(message) == "unknown":
+                    # Claude answered from nothing. If a policy clearly does answer, quote it.
+                    quoted = await policy_answer(policies, user, message)
+                    if quoted.sources:
+                        outcome = "quoted"
+                        quoted.route = "rules_fallback"
+                        return quoted
+                cited = _cited(reply.cited, searches)
+                if not cited and _needs_source(policy, tools_used, reply.text):
+                    outcome = "no_source"
+                    text = _nothing_found(searches[-1] if searches else None)
+                    if "get_my_leave_balance" in tools_used:
+                        text = f"{replies.balances(await hr.leave_balances(http, user))} {text}"
+                    return Answer(text, "policy", "claude", tools_used)
+                if cited:
+                    intent = "policy"
+                return Answer(
+                    reply.text,
+                    intent or "claude_text",
+                    "claude",
+                    tools_used,
+                    _unique([source_of(d) for d in cited]),
+                )
             messages.append({"role": "assistant", "content": reply.content})
             results = []
             for call in reply.tool_calls:
-                results.append(await _run_tool(http, user, call, deadline, tools_used, refused))
+                results.append(
+                    await _run_tool(
+                        http, user, call, deadline, tools_used, refused, policies, searches
+                    )
+                )
             # Every tool call gets exactly one result, all in one user turn.
             messages.append({"role": "user", "content": results})
         raise LoopStopped("max_rounds")
@@ -283,7 +393,70 @@ async def claude_answer(
         )
 
 
-async def _run_tool(http, user, call: dict, deadline: float, used: list, refused: list) -> dict:
+def _reader_facts(searches: list[Found]) -> str:
+    """The office and contract type Horilla gave, so Claude picks the right rule. Only known
+    values are passed on: a work record is free text."""
+    if not searches:
+        return ""
+    reader = searches[-1].reader
+    facts = []
+    if reader.office in OFFICES:
+        facts.append(f"office: {reader.office}")
+    if reader.contract in ("Full-time", "Part-time", "Fixed-term"):
+        facts.append(f"contract type: {reader.contract}")
+    return f"\n\nFrom Horilla, about the signed-in employee: {', '.join(facts)}." if facts else ""
+
+
+def _cited(sources: list[str], searches: list[Found]) -> list:
+    """The retrieved rules the answer cites. A source we did not retrieve counts for nothing."""
+    ours = {d.metadata["source"]: d for found in searches for d in found.documents}
+    return [ours[s] for s in dict.fromkeys(sources) if s in ours]
+
+
+def _needs_source(policy: bool, tools_used: list[str], text: str) -> bool:
+    """An answer without a valid source that must not be shown: to a policy question, from a
+    search alone, or with figures that no tool supplied."""
+    others = [t for t in tools_used if t != registry.SEARCH]
+    if policy or (tools_used and not others):
+        return True
+    return not tools_used and bool(re.search(r"\d", text))
+
+
+def _unique(sources: list[dict]) -> list[dict]:
+    return [s for i, s in enumerate(sources) if s not in sources[:i]]
+
+
+async def _search(policies: PolicySearch, user, query: str, searches: list) -> str | list[dict]:
+    """The tool result for Claude: search results it can cite, or plain text saying why not."""
+    try:
+        found = await policies.search(user, query)
+    except SearchUnavailable:
+        raise registry.ToolRefused("unavailable", replies.POLICY_UNAVAILABLE) from None
+    searches.append(found)
+    if not found.documents:
+        return "No policy that applies to this employee answers this. " + _nothing_found(found)
+    return [
+        {
+            "type": "search_result",
+            "source": d.metadata["source"],
+            "title": "{document} v{version}, section {section}".format(**d.metadata),
+            "content": [{"type": "text", "text": f"{d.metadata['path']}\n{d.page_content}"}],
+            "citations": {"enabled": True},
+        }
+        for d in found.documents
+    ]
+
+
+async def _run_tool(
+    http,
+    user,
+    call: dict,
+    deadline: float,
+    used: list,
+    refused: list,
+    policies: PolicySearch | None = None,
+    searches: list | None = None,
+) -> dict:
     result = {"type": "tool_result", "tool_use_id": call["id"]}
     try:
         tool, args = registry.validate(call["name"], call.get("input"))
@@ -291,7 +464,15 @@ async def _run_tool(http, user, call: dict, deadline: float, used: list, refused
         if remaining < 0.2:
             raise LoopStopped("deadline")
         try:
-            content = await asyncio.wait_for(registry.execute(http, user, tool, args), remaining)
+            if tool.name == registry.SEARCH:
+                if policies is None:
+                    raise registry.ToolRefused("unavailable", replies.POLICY_UNAVAILABLE)
+                if len(searches) >= MAX_SEARCHES:
+                    raise registry.ToolRefused("limit", "Answer from the results you have.")
+                work = _search(policies, user, args.query, searches)
+            else:
+                work = registry.execute(http, user, tool, args)
+            content = await asyncio.wait_for(work, remaining)
         except TimeoutError:
             raise LoopStopped("deadline") from None
         used.append(tool.name)
@@ -309,12 +490,16 @@ async def answer(
     provider: ClaudeProvider | None = None,
     max_rounds: int = 4,
     deadline_s: float = 6.5,
+    policies: PolicySearch | None = None,
 ) -> Answer:
     intent = detect_intent(message)
     if intent == "refused_topic" or provider is None or fast_path(message, intent, user):
-        return await rules_answer(http, user, message)
+        return await rules_answer(http, user, message, policies)
+    policy = is_policy_question(message)
     # A colleague Horilla shows this user: the rules look them up within Horilla's scope.
-    if intent not in ("team_leave", "my_team") and await about_someone_else(http, user, message):
+    if (policy or intent not in ("team_leave", "my_team")) and await about_someone_else(
+        http, user, message
+    ):
         # Refused deterministically, before Claude: no model, no tool call.
         return await rules_answer(http, user, message)
     names = await hr.directory_names(http, user)
@@ -322,9 +507,9 @@ async def answer(
     if name and name.casefold() != user.name.split()[0].casefold():
         return await rules_answer(http, user, message)
     try:
-        return await claude_answer(http, user, message, provider, max_rounds, deadline_s)
+        return await claude_answer(http, user, message, provider, max_rounds, deadline_s, policies)
     except (ProviderUnavailable, ProviderRefused, LoopStopped) as exc:
         logger.warning("claude fallback to rules reason=%s", type(exc).__name__)
-        fallback = await rules_answer(http, user, message)
+        fallback = await rules_answer(http, user, message, policies)
         fallback.route = "rules_fallback"
         return fallback

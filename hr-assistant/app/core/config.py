@@ -51,6 +51,17 @@ class Settings(BaseSettings):
     voice_max_seconds: float = Field(default=30, gt=0, le=60)
     voice_timeout_seconds: float = 20
 
+    # Policy documents (Phase 3). Files and search models live in named volumes.
+    policy_files_dir: str = "policy-files"
+    policy_model_cache: str | None = None
+    policy_model_threads: int = 2
+    policy_preload: bool = False
+    policy_max_bytes: int = 10 * 1024 * 1024
+    # The rerank score a passage needs before it counts as an answer. Calibrated on
+    # tests/rag_eval (docs/RAG.md); raise it and "I can't find that" comes more often.
+    policy_min_score: float = -8.0
+    policy_top_k: int = Field(default=5, ge=3, le=5)
+
     @field_validator("whisper_initial_prompt", mode="before")
     @classmethod
     def _default_when_empty(cls, value):

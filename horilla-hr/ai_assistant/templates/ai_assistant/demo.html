@@ -1,0 +1,15 @@
+{% load static %}{% if password %}
+<link rel="stylesheet" href="{% static 'ai_assistant/demo.css' %}">
+<details class="ai-demo">
+    <summary aria-label="Show the demo sign-ins" title="Demo sign-ins">?</summary>
+    <div class="ai-demo__card">
+        <strong>Demo sign-ins</strong>
+        <p>Password for all of them: <code>{{ password }}</code></p>
+        <table>
+            {% for username, who in accounts %}
+            <tr><td><code>{{ username }}</code></td><td>{{ who }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</details>
+{% endif %}

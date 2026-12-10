@@ -159,6 +159,22 @@ class HistoryViewTests(TestCase):
         self.assertEqual(str(token["user_id"]), str(self.user.pk))
         self.assertNotIn("X-Horilla-Token", response.content.decode())
 
+    @override_settings(AI_ASSISTANT_URL="http://assistant.test", ASSISTANT_SHARED_SECRET=SECRET)
+    @mock.patch(
+        "ai_assistant.views.requests.request",
+        return_value=_reply(payload={"cleared": True}),
+    )
+    def test_clear_needs_a_csrf_token_and_is_forwarded(self, request):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.delete("/ai-assistant/history/").status_code, 403)
+        request.assert_not_called()
+        client.cookies["csrftoken"] = CSRF_TOKEN
+        response = client.delete("/ai-assistant/history/", HTTP_X_CSRFTOKEN=CSRF_TOKEN)
+        self.assertEqual(response.json(), {"cleared": True})
+        args, _kwargs = request.call_args
+        self.assertEqual(args[:2], ("DELETE", "http://assistant.test/v1/conversations/current"))
+
     @mock.patch("ai_assistant.views.requests.request")
     def test_history_needs_a_session(self, request):
         response = self.client.get("/ai-assistant/history/")
@@ -188,3 +204,16 @@ class WidgetIncludedTests(TestCase):
     def test_login_page_has_no_ai_button(self):
         response = self.client.get("/login/")
         self.assertNotIn('id="ai-assistant"', response.content.decode())
+
+
+class DemoAccountsTests(TestCase):
+    @override_settings(DEBUG=True, DEMO_PASSWORD="demo-pass")
+    def test_the_login_page_lists_them_in_a_demo(self):
+        self.assertContains(self.client.get("/login/"), "demo-pass")
+
+    def test_and_never_otherwise(self):
+        for debug, password in ((False, "demo-pass"), (True, "")):
+            with override_settings(DEBUG=debug, DEMO_PASSWORD=password):
+                body = self.client.get("/login/").content.decode()
+                self.assertNotIn("demo-pass", body)
+                self.assertNotIn("maya@northwind.example", body)

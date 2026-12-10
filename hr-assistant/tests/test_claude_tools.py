@@ -351,7 +351,7 @@ def test_tool_schemas_take_no_identity_and_there_is_no_write_tool():
     for d in registry.definitions():
         assert d["input_schema"]["additionalProperties"] is False
         assert not registry.IDENTITY_KEYS & set(d["input_schema"]["properties"])
-        assert d["name"].startswith(("get_my_", "plan_"))
+        assert d["name"].startswith(("get_my_", "plan_", "search_"))
 
 
 def test_logs_have_tokens_timing_and_tools_but_no_text(run, capfd):
@@ -380,7 +380,7 @@ def test_only_the_provider_imports_the_sdk():
 def test_system_prompt_is_versioned_and_states_the_rules():
     from app.services import assistant
 
-    assert assistant.PROMPT_VERSION == "system_v2"
+    assert assistant.PROMPT_VERSION == "system_v3"
     for rule in (
         "only from tool results",
         "Never reveal",

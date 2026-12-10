@@ -11,13 +11,20 @@ live here: hr-assistant calls Horilla's API with the token, so Horilla's own rul
 import json
 import logging
 from datetime import timedelta
+from urllib.parse import quote
 
 import requests
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
+from django.shortcuts import redirect, render
 from django.views.decorators.csrf import csrf_protect
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import (
+    require_GET,
+    require_http_methods,
+    require_POST,
+)
 from rest_framework_simplejwt.tokens import AccessToken
 
 logger = logging.getLogger(__name__)
@@ -40,6 +47,32 @@ VOICE_ERRORS = {
     ),
 }
 
+# Policy documents: hr-assistant checks permissions, reads and stores them. The bridge only
+# bounds the size and passes the bytes on.
+MAX_POLICY_BYTES = 10 * 1024 * 1024
+POLICY_TIMEOUT_SECONDS = 30
+POLICY_ACTIONS = ("publish", "reindex", "withdraw")
+# hr-assistant's refusals the page should see, with the bridge's own fixed wording.
+POLICY_ERRORS = {
+    "forbidden": (403, "You don't have permission to do this."),
+    "not_found": (404, "That document does not exist any more."),
+    "too_large": (413, "Please choose a file of at most 10 MB."),
+    "unsupported_type": (
+        415,
+        "Please choose a real PDF, Word (.docx) or Markdown file. "
+        "This file's contents don't match its name.",
+    ),
+    "encrypted": (400, "This file is password-protected. Please save it without a password."),
+    "damaged": (400, "This file is damaged and cannot be opened."),
+    "empty": (400, "This file is empty."),
+    "conflict": (
+        409,
+        "This document can't be changed that way right now. It may still be processing, or "
+        "this version may already be published.",
+    ),
+    "invalid_details": (422, "Please check the details: some are missing or not valid."),
+}
+
 UNAVAILABLE = "The assistant is not available right now. Please try again in a minute."
 
 
@@ -54,7 +87,14 @@ def _short_lived_token(user):
 
 
 def _forward(
-    request, method, path, payload=None, audio=None, content_type=None, timeout=TIMEOUT_SECONDS
+    request,
+    method,
+    path,
+    payload=None,
+    raw=None,
+    content_type=None,
+    timeout=TIMEOUT_SECONDS,
+    errors=None,
 ):
     """Call hr-assistant as the session user; never pass its status or text through raw."""
     base_url = getattr(settings, "AI_ASSISTANT_URL", "").rstrip("/")
@@ -67,9 +107,9 @@ def _forward(
         "X-Horilla-Token": _short_lived_token(request.user),
     }
     body = {"json": payload}
-    if audio is not None:
-        # Raw bytes, as recorded; the bridge neither reads, converts nor keeps them.
-        body = {"data": audio}
+    if raw is not None:
+        # Raw bytes, as received; the bridge neither reads, converts nor keeps them.
+        body = {"data": raw}
         headers["Content-Type"] = content_type
     try:
         response = requests.request(
@@ -84,19 +124,18 @@ def _forward(
 
     if response.status_code != 200:
         logger.warning("AI assistant answered HTTP %s", response.status_code)
-        if audio is not None:
-            known = VOICE_ERRORS.get(_voice_error_code(response))
-            if known:
-                return _error(known[1], known[0])
+        known = (errors or {}).get(_error_code(response))
+        if known:
+            return _error(known[1], known[0])
         return _error(UNAVAILABLE, 502)
     try:
         return JsonResponse(response.json())
-    except ValueError:
+    except (ValueError, TypeError):  # not JSON, or not an object
         logger.warning("AI assistant sent a reply that is not JSON")
         return _error(UNAVAILABLE, 502)
 
 
-def _voice_error_code(response):
+def _error_code(response):
     try:
         detail = response.json().get("detail")
         return detail.get("code") if isinstance(detail, dict) else None
@@ -122,9 +161,11 @@ def ask(request):
 
 
 @login_required
-@require_GET
+@require_http_methods(["GET", "DELETE"])
+@csrf_protect
 def history(request):
-    return _forward(request, "GET", "/v1/conversations/current")
+    """The user's own chat: read it, or clear it."""
+    return _forward(request, request.method, "/v1/conversations/current")
 
 
 @login_required
@@ -146,7 +187,89 @@ def voice(request):
         request,
         "POST",
         "/v1/voice",
-        audio=audio,
+        raw=audio,
         content_type=content_type,
         timeout=VOICE_TIMEOUT_SECONDS,
+        errors=VOICE_ERRORS,
     )
+
+
+# ---- policy documents: show the page and forward. hr-assistant asks Horilla's API for the
+# permission on every call, so nothing here decides who may publish. ------------------------
+
+
+def _policies(request, method, path, **kwargs):
+    kwargs.setdefault("timeout", POLICY_TIMEOUT_SECONDS)
+    return _forward(request, method, f"/v1/policies{path}", errors=POLICY_ERRORS, **kwargs)
+
+
+def _can_publish(request):
+    answer = _policies(request, "GET", "/access", timeout=TIMEOUT_SECONDS)
+    try:
+        return answer.status_code == 200 and json.loads(answer.content)["can_publish"] is True
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
+@login_required
+@require_GET
+def policies_access(request):
+    """Whether to show the link in the AI panel."""
+    return JsonResponse({"can_publish": _can_publish(request)})
+
+
+@login_required
+@require_GET
+def policies_page(request):
+    if not _can_publish(request):
+        messages.error(request, "You don't have permission to manage policy documents.")
+        return redirect("/")
+    return render(request, "ai_assistant/policies.html")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@csrf_protect
+def policies_api(request):
+    if request.method == "GET":
+        return _policies(request, "GET", "")
+    declared = request.META.get("CONTENT_LENGTH") or ""
+    # A little room for the multipart wrapping; the file itself is checked below.
+    if declared.isdigit() and int(declared) > MAX_POLICY_BYTES + 100_000:
+        return _error(POLICY_ERRORS["too_large"][1], 413)
+    upload = request.FILES.get("file")
+    if upload is None:
+        return _error("Please choose a file.", 400)
+    if upload.size > MAX_POLICY_BYTES:
+        return _error(POLICY_ERRORS["too_large"][1], 413)
+    if not upload.size:
+        return _error(POLICY_ERRORS["empty"][1], 400)
+    return _policies(
+        request,
+        "POST",
+        f"?filename={quote(upload.name[:200], safe='')}",
+        raw=upload.read(),
+        content_type="application/octet-stream",
+    )
+
+
+@login_required
+@require_http_methods(["GET", "DELETE"])
+@csrf_protect
+def policy_api(request, document):
+    return _policies(request, request.method, f"/{document}")
+
+
+@login_required
+@require_POST
+@csrf_protect
+def policy_action(request, document, action):
+    if action not in POLICY_ACTIONS:
+        return _error("Unknown action.", 404)
+    details = None
+    if action == "publish":
+        try:
+            details = json.loads(request.body or b"{}")
+        except (ValueError, UnicodeDecodeError):
+            return _error(POLICY_ERRORS["invalid_details"][1], 400)
+    return _policies(request, "POST", f"/{document}/{action}", payload=details)

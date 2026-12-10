@@ -11,6 +11,13 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
 
 
+class Source(BaseModel):
+    document: str
+    version: str
+    section: str | None
+    title: str
+
+
 class ChatResponse(BaseModel):
     reply: str
     intent: str
@@ -19,6 +26,8 @@ class ChatResponse(BaseModel):
     # "rules", "claude" or "rules_fallback"; the approved tools that were run.
     route: str = "rules"
     tools_used: list[str] = []
+    # The policy sections the answer rests on, built by our code from what it retrieved.
+    sources: list[Source] = []
 
 
 class VoiceResponse(ChatResponse):

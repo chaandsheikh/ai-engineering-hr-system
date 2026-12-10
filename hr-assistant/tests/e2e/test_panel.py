@@ -101,6 +101,28 @@ def test_employee_maya(browser):
     no_secrets(bodies)
 
 
+def test_clear_chat(browser):
+    """Asked on the button itself: Horilla replaces window.confirm() with one that never says yes."""
+    page, _ = sign_in(browser, "leo@northwind.example")
+    ask(page, "How many leave days do I have?")
+    deletes = []
+    page.on("request", lambda r: deletes.append(r.url) if r.method == "DELETE" else None)
+    clear = page.locator(".ai-assistant__clear")
+    clear.click()  # only asks
+    assert clear.inner_text() == "Yes, clear it" and not deletes
+    assert page.locator(".ai-assistant__msg").count() >= 2
+    with page.expect_response(lambda r: r.request.method == "DELETE") as done:
+        clear.click()
+    assert done.value.ok
+    page.wait_for_function("document.querySelectorAll('.ai-assistant__msg').length === 0")
+    assert page.locator(".ai-assistant__status-msg").inner_text() == "Chat cleared."
+    page.reload()  # deleted on the server too, not just on screen
+    close_tour(page)
+    with page.expect_response(lambda r: "/ai-assistant/history/" in r.url) as history:
+        page.click(".ai-assistant__button")
+    assert history.value.json()["messages"] == []
+
+
 def test_manager_jordan(browser):
     page, bodies = sign_in(browser, "jordan@northwind.example")
     team = horilla_get(api_token("jordan@northwind.example"), "/leave/request/").json()["results"]

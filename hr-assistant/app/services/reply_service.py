@@ -16,6 +16,27 @@ READ_ONLY = (
     "I can't submit, approve or change anything. Please use the Leave page in Horilla for that."
 )
 
+POLICY_NOT_FOUND = (
+    "I can't find that in the policies that apply to you. Please contact People Operations."
+)
+POLICY_UNAVAILABLE = (
+    "I can't search the company policies right now. Please try again in a minute, "
+    "or contact People Operations."
+)
+
+
+def office_not_covered(office: str) -> str:
+    return (
+        f"The published policies don't cover your office ({office}). "
+        "Please contact People Operations."
+    )
+
+
+def policy_quote(document: str, version: str, section: str | None, text: str) -> str:
+    """The rule itself, word for word."""
+    where = f"section {section} of {document}" if section else document
+    return f"From {where} (version {version}):\n{text}"
+
 
 def greeting(name: str) -> str:
     return f"Hello {name.split()[0] if name else ''}! {HELP}".replace("Hello !", "Hello!")

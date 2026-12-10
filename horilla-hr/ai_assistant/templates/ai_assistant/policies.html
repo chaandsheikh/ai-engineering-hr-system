@@ -1,0 +1,69 @@
+{% extends "index.html" %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'ai_assistant/policies.css' %}">
+<main id="ai-policies" class="ai-policies" data-api="{% url 'ai-assistant-policies-api' %}"
+    data-csrf="{{ csrf_token }}">
+    <h1 class="ai-policies__title">Policy documents</h1>
+    <p>The AI assistant answers policy questions only from documents published here.</p>
+
+    <div class="ai-policies__drop">
+        <p>Drop a policy document here, or</p>
+        <button type="button" class="ai-policies__button ai-policies__choose">Choose a file</button>
+        <input type="file" class="ai-policies__file" accept=".pdf,.docx,.md,.markdown"
+            aria-label="Policy document" hidden>
+        <p class="ai-policies__hint">PDF, Word (.docx) or Markdown, up to 10 MB. Nothing is
+            searchable until you check the details and publish.</p>
+    </div>
+    <p class="ai-policies__message" role="status" aria-live="polite"></p>
+
+    <div class="ai-policies__scroll">
+        <table class="ai-policies__table">
+            <thead>
+                <tr>
+                    <th scope="col">Document</th>
+                    <th scope="col">Version</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Dates</th>
+                    <th scope="col">Who can read it</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <dialog class="ai-policies__dialog" aria-labelledby="ai-policies-review">
+        <form method="dialog" class="ai-policies__form" novalidate>
+            <h2 id="ai-policies-review">Check the details</h2>
+            <p class="ai-policies__hint">These values were read from the document. A document can
+                be wrong about itself, so check every one.</p>
+            <ul class="ai-policies__warnings"></ul>
+            <label>Document id <input name="doc_key" required maxlength="40"></label>
+            <label>Title <input name="title" required maxlength="200"></label>
+            <label>Version <input name="version" required maxlength="20"></label>
+            <label>Effective from <input name="effective_from" type="date" required></label>
+            <label>Effective to (optional) <input name="effective_to" type="date"></label>
+            <label>Company <input name="company" readonly></label>
+            <fieldset class="ai-policies__offices"><legend>Offices</legend></fieldset>
+            <fieldset class="ai-policies__contracts"><legend>Contract types</legend></fieldset>
+            <fieldset>
+                <legend>Who may read it</legend>
+                <label><input type="radio" name="audience" value="all"> All employees</label>
+                <label><input type="radio" name="audience" value="hr"> HR only</label>
+            </fieldset>
+            <details>
+                <summary>Sections found</summary>
+                <ol class="ai-policies__sections"></ol>
+            </details>
+            <p class="ai-policies__form-error" role="alert"></p>
+            <div class="ai-policies__row">
+                <button type="submit" class="ai-policies__button">Publish</button>
+                <button type="button" class="ai-policies__button ai-policies__button--plain
+                    ai-policies__cancel">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+</main>
+<script src="{% static 'ai_assistant/policies.js' %}" defer></script>
+{% endblock content %}

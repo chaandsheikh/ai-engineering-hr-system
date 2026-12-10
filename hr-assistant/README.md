@@ -26,8 +26,8 @@ sign in to http://localhost:8000 as `maya@northwind.example` / `Northwind@2026`,
 | Container | Compose project | Networks | Data |
 |---|---|---|---|
 | `horilla-hr-web-1`, `-db-1`, `-redis-1`, `-scheduler-1` | `horilla-hr` (upstream Horilla, untouched) | `horilla-hr_default` | `horilla_db` |
-| `hr-assistant-hr-assistant-1` | `hr-assistant` | `horilla-hr_default` (to call `web:8000`, and be called by the bridge) + `assistant` | none |
-| `hr-assistant-assistant-db-1` | `hr-assistant` | `assistant` only (internal; Horilla cannot reach it) | `ai_assistant_db` in volume `assistant-pgdata` |
+| `hr-assistant-hr-assistant-1` | `hr-assistant` | `horilla-hr_default` (to call `web:8000`, and be called by the bridge) + `assistant` | policy files in volume `policy-files` |
+| `hr-assistant-assistant-db-1` | `hr-assistant` | `assistant` only (internal; Horilla cannot reach it) | `ai_assistant_db` in volume `assistant-pgdata` (PostgreSQL 16 + pgvector) |
 | `hr-assistant-migrate-1` | `hr-assistant` | `assistant` | runs `alembic upgrade head`, then exits |
 
 Horilla's PostgreSQL holds nothing of the assistant (DATABASE_DESIGN.md, ADR-002).
@@ -59,15 +59,20 @@ docker compose exec assistant-db pg_restore -U assistant_admin -d ai_assistant_d
 docker compose exec hr-assistant python -m app.db.purge
 ```
 
+### pgvector on a database from before Phase 3
+
+The policy search needs the `vector` extension, which only the admin can create. See docs/RAG.md, section 5.
+
 ## Tests
 
 ```powershell
-uv run pytest                                  # 117 unit tests: Horilla, DB, speech model and Claude mocked
+uv run pytest                                  # unit tests: Horilla, DB, speech model and Claude mocked
 uv run --group eval python -m tests.voice_eval.generate_clips   # synthetic voice clips (gitignored)
 uv run python -m tests.voice_eval.evaluate     # word + intent accuracy per clip -> docs/evidence/voice_eval.md
 uv run pytest -m "integration and not resilience"   # live: real Horilla, bridge, DB, speech model, Claude, browser E2E
 uv run pytest -m resilience                    # failure tests: stops/pauses DEV containers, restores them
-docker compose -f ..\horilla-hr\docker-compose.yml exec -T web python manage.py test ai_assistant   # 24 bridge tests
+docker compose -f ..\horilla-hr\docker-compose.yml exec -T web python manage.py test ai_assistant   # 32 bridge tests
+uv run python -m tests.rag_eval.answers        # policy answers with the real Claude -> docs/evidence/rag_answers.md
 uv run ruff check .
 ```
 
@@ -83,11 +88,14 @@ app/tools/hr.py              allowlisted read-only HR calls, sensitive fields dr
 app/services/                intent rules (Phase 1), answer routing + Claude tool loop, replies, speech
 app/llm/provider.py          the only module that imports the Anthropic SDK
 app/tools/registry.py        the approved read-only Claude tools: schemas, validation, execution
-app/prompts/system_v2.md     versioned system prompt (v1 kept for comparison)
+app/prompts/system_v3.md     versioned system prompt (v1 and v2 kept for comparison)
+app/policies/                policy documents: read, chunk, index, hybrid search, versions, worker
 app/db/                      SQLModel tables, async session (pool 5), repository, purge
-app/api/routes/              /health, POST /v1/chat, POST /v1/voice, GET /v1/conversations/current
+app/api/routes/              /health, POST /v1/chat, POST /v1/voice, GET /v1/conversations/current, /v1/policies
 migrations/                  Alembic, ai_assistant_db only (refuses horilla_db)
 db/bootstrap.sql             one-time role + database provisioning
+tests/rag_eval/              fixed policy questions, retrieval and answer evaluation
+sample_docs/                 the course handbooks, and synthetic documents for the tests
 tests/voice_eval/             synthetic clip generator and transcription evaluation
-docs/                        architecture, auth, database, API, tests, reports; VOICE_AND_CLAUDE.md
+docs/                        architecture, auth, database, API, tests, reports; VOICE_AND_CLAUDE.md; RAG.md
 ```

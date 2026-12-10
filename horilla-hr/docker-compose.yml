@@ -29,6 +29,7 @@ services:
       # network. The secret comes from horilla-hr/.env (gitignored); never hard-code it.
       - AI_ASSISTANT_URL=http://hr-assistant:8100
       - ASSISTANT_SHARED_SECRET=${ASSISTANT_SHARED_SECRET:-}
+      - DEMO_PASSWORD=${DEMO_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy

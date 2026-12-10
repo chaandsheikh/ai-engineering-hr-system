@@ -59,6 +59,14 @@ async def recent_messages(
     return conversation.id, list(reversed(result.scalars().all()))
 
 
+async def delete_conversations(session: AsyncSession, employee_id: int) -> None:
+    """Everything this person said to the assistant; the messages go with their conversation."""
+    await session.execute(
+        delete(Conversation).where(Conversation.horilla_employee_id == employee_id)
+    )
+    await session.commit()
+
+
 async def purge_older_than(session: AsyncSession, days: int) -> int:
     cutoff = datetime.now(UTC) - timedelta(days=days)
     result = await session.execute(delete(Conversation).where(Conversation.updated_at < cutoff))

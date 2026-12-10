@@ -34,5 +34,7 @@ GRANT CONNECT, TEMPORARY ON DATABASE ai_assistant_db TO ai_assistant;
 \connect ai_assistant_db
 ALTER SCHEMA public OWNER TO ai_assistant;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
+-- Vector search for policy documents; only the admin can add an extension.
+CREATE EXTENSION IF NOT EXISTS vector;
 
 \echo 'ai_assistant_db is ready. Next: alembic upgrade head (the migrate service does it).'

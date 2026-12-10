@@ -24,7 +24,8 @@
 .ai-assistant__send:focus-visible,
 .ai-assistant__close:focus-visible,
 .ai-assistant__mic:focus-visible,
-.ai-assistant__mute:focus-visible {
+.ai-assistant__mute:focus-visible,
+.ai-assistant__clear:focus-visible {
     outline: 3px solid #1f6feb;
     outline-offset: 2px;
 }
@@ -143,6 +144,20 @@
     gap: 6px;
 }
 
+.ai-assistant__clear {
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.ai-assistant__clear:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
 .ai-assistant__mute {
     border: none;
     background: transparent;
@@ -202,5 +217,24 @@
 }
 
 .ai-assistant__status[hidden] {
+    display: none;
+}
+
+.ai-assistant__sources {
+    margin: -4px 0 10px;
+    padding-left: 10px;
+    border-left: 3px solid var(--ai-accent);
+    color: #4b5563;
+    font-size: 12px;
+}
+
+.ai-assistant__policies {
+    padding: 6px 12px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 13px;
+    color: #b23a17;
+}
+
+.ai-assistant__policies[hidden] {
     display: none;
 }

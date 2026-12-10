@@ -36,6 +36,7 @@ QUESTIONS = [
 PARAPHRASES = [
     ("p1", "How much annual leave is left?"),
     ("p2", "Do I have any holiday days remaining this year?"),
+    ("p3", "How long is maternity leave?"),  # Phase 3: the same answer as typed
 ]
 VOICES = {
     "us-f": "en-US-AriaNeural",
@@ -130,6 +131,8 @@ async def main() -> None:
     for pid, text in PARAPHRASES:
         speech = decode(await tts(text, VOICES["us-f"]))
         (CLIPS / f"{pid}-us-f-clean.webm").write_bytes(encode_webm(speech))
+        noisy = add_noise(decode(await tts(text, VOICES["gb-m"])), 10.0, seed=SEED + 77)
+        (CLIPS / f"{pid}-gb-m-noise10.webm").write_bytes(encode_webm(noisy))
     (CLIPS / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     total = sum((CLIPS / m["file"]).stat().st_size for m in manifest)
     print(f"{len(manifest)} clips, {total / 1024:.0f} KiB in {CLIPS}")

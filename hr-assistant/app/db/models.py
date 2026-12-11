@@ -13,6 +13,7 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     Index,
+    Integer,
     Text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -52,6 +53,27 @@ class Message(SQLModel, table=True):
     content: str = Field(nullable=False)
     intent: str | None = Field(default=None, max_length=32)
     created_at: datetime = Field(
+        default_factory=_now, sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+
+
+class ChatMemory(SQLModel, table=True):
+    """What the assistant remembers of one employee's current chat: only their own words
+    (app/services/context.py). Emptied after a quiet time, at logout and by Clear chat."""
+
+    __tablename__ = "chat_memory"
+
+    horilla_employee_id: int = Field(
+        sa_column=Column(Integer, primary_key=True, autoincrement=False)
+    )
+    state: dict = Field(default_factory=dict, sa_column=Column(JSONB, nullable=False))
+    summary: str = ""
+    # Messages up to this id are never sent to Claude.
+    starts_after: int = Field(sa_column=Column(BigInteger, nullable=False))
+    noted_to: int = Field(sa_column=Column(BigInteger, nullable=False))
+    epoch: int = 1  # goes up when the chat is forgotten
+    version: int = 1  # goes up with every update of the notes
+    last_active: datetime = Field(
         default_factory=_now, sa_column=Column(DateTime(timezone=True), nullable=False)
     )
 

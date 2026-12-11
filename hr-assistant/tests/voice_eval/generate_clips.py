@@ -37,6 +37,7 @@ PARAPHRASES = [
     ("p1", "How much annual leave is left?"),
     ("p2", "Do I have any holiday days remaining this year?"),
     ("p3", "How long is maternity leave?"),  # Phase 3: the same answer as typed
+    ("p4", "What about the second one?"),  # Phase 4: a spoken follow-up
 ]
 VOICES = {
     "us-f": "en-US-AriaNeural",

@@ -18,4 +18,5 @@ Stage 1-4 deliverables (5 Dec 2026), updated with the approved decisions (6 Dec 
 | [TEST_REPORT.md](TEST_REPORT.md) | actual results of every test run, Git baseline comparison |
 | [VOICE_AND_CLAUDE.md](VOICE_AND_CLAUDE.md) | voice input and spoken replies (Phase 1), Claude tool calling (Phase 2): data flow, audio lifetime, tools, evaluation, demo, limits |
 | [RAG.md](RAG.md) | policy documents and hybrid RAG (Phase 3): both paths, privacy, results, demo, ADR-003 to 007, limits |
+| [MEMORY.md](MEMORY.md) | conversation memory (Phase 4): what is stored, sent and deleted, token budget, checks, demo, ADR-008, limits |
 | [BASELINE.md](BASELINE.md) | Git state before any change, for the Stage 12 comparison |

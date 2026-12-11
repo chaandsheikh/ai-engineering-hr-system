@@ -212,8 +212,10 @@ trusted alone (T-SEC-05: another user's id returns 404, not 403, so ids cannot b
 
 ## 9. Retention, backup, restore, future move
 
-- **Retention:** messages may contain HR details. Keep 30 days; `uv run python -m app.db.purge` deletes
-  older conversations (run manually or from cron; no scheduler is added). Message text is never logged.
+- **Retention:** messages may contain HR details. Kept 30 days, message by message; the app deletes
+  older ones by itself every hour (`app/db/cleanup.py`). Since migration `0003` there is also
+  `chat_memory` (MEMORY.md), emptied after 30 quiet minutes, at logout and by Clear chat.
+  Message text is never logged.
 - **Access:** only the `ai_assistant` role and the instance admin can read the database.
 - **Backup:** `docker compose exec assistant-db pg_dump -U assistant_admin -d ai_assistant_db -Fc -f /tmp/ai.dump`, then `docker compose cp assistant-db:/tmp/ai.dump .`
   (independent of Horilla's `pg_backup` app).

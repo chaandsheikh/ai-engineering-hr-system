@@ -370,7 +370,7 @@ def test_migrations_live_only_in_assistant_db():
             "select version_num from alembic_version",
             password=db_password(),
         ).stdout.strip()
-        == "0002"
+        == "0003"
     )
 
 

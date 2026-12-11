@@ -52,10 +52,10 @@ only the values it needs. Missing or short values stop the app with a plain mess
 
 # Backup / restore the assistant database only
 docker compose exec assistant-db pg_dump -U assistant_admin -d ai_assistant_db -Fc -f /tmp/ai.dump
-docker compose cp assistant-db:/tmp/ai.dump .\db\backup\ai.dump
+docker compose cp assistant-db:/tmp/ai.dump ..\..\assistant-db-backups\ai.dump   # outside the repository
 docker compose exec assistant-db pg_restore -U assistant_admin -d ai_assistant_db --clean --no-owner --role=ai_assistant /tmp/ai.dump
 
-# Retention (30 days by default)
+# Messages older than 30 days are deleted by the app itself, every hour. By hand:
 docker compose exec hr-assistant python -m app.db.purge
 ```
 
@@ -71,7 +71,7 @@ uv run --group eval python -m tests.voice_eval.generate_clips   # synthetic voic
 uv run python -m tests.voice_eval.evaluate     # word + intent accuracy per clip -> docs/evidence/voice_eval.md
 uv run pytest -m "integration and not resilience"   # live: real Horilla, bridge, DB, speech model, Claude, browser E2E
 uv run pytest -m resilience                    # failure tests: stops/pauses DEV containers, restores them
-docker compose -f ..\horilla-hr\docker-compose.yml exec -T web python manage.py test ai_assistant   # 32 bridge tests
+docker compose -f ..\horilla-hr\docker-compose.yml exec -T web python manage.py test ai_assistant   # 38 bridge and logout tests
 uv run python -m tests.rag_eval.answers        # policy answers with the real Claude -> docs/evidence/rag_answers.md
 uv run ruff check .
 ```
@@ -88,12 +88,15 @@ app/tools/hr.py              allowlisted read-only HR calls, sensitive fields dr
 app/services/                intent rules (Phase 1), answer routing + Claude tool loop, replies, speech
 app/llm/provider.py          the only module that imports the Anthropic SDK
 app/tools/registry.py        the approved read-only Claude tools: schemas, validation, execution
-app/prompts/system_v3.md     versioned system prompt (v1 and v2 kept for comparison)
+app/prompts/system_v4.md     versioned system prompt (older versions kept); notes_v1.md for the chat notes
 app/policies/                policy documents: read, chunk, index, hybrid search, versions, worker
-app/db/                      SQLModel tables, async session (pool 5), repository, purge
+app/services/context.py      what Claude is told about the earlier chat, and the token budget
+app/services/memory.py       chat memory: read before a question, updated after the answer (docs/MEMORY.md)
+app/db/                      SQLModel tables, async session (pool 5), repository, cleanup
 app/api/routes/              /health, POST /v1/chat, POST /v1/voice, GET /v1/conversations/current, /v1/policies
 migrations/                  Alembic, ai_assistant_db only (refuses horilla_db)
 db/bootstrap.sql             one-time role + database provisioning
+tests/conversation_eval/      fixed conversations for the chat memory, and their live run
 tests/rag_eval/              fixed policy questions, retrieval and answer evaluation
 sample_docs/                 the course handbooks, and synthetic documents for the tests
 tests/voice_eval/             synthetic clip generator and transcription evaluation

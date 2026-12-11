@@ -59,6 +59,9 @@ services:
       CLAUDE_DEADLINE_SECONDS: ${CLAUDE_DEADLINE_SECONDS:-6.5}
       REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-10}
       RETENTION_DAYS: ${RETENTION_DAYS:-30}
+      # Chat memory: the token budget of Claude's first call; when a quiet chat is forgotten.
+      CONTEXT_TOKEN_BUDGET: ${CONTEXT_TOKEN_BUDGET:-4000}
+      CHAT_QUIET_MINUTES: ${CHAT_QUIET_MINUTES:-30}
       # Voice: local faster-whisper on the CPU. Audio never leaves this container.
       VOICE_ENABLED: ${VOICE_ENABLED:-true}
       WHISPER_MODEL: ${WHISPER_MODEL:-base.en}

@@ -105,6 +105,60 @@ def is_policy_question(message: str) -> bool:
                 and not re.search(r"\bhave (left|got)\b", message, re.I)))  # fmt: skip
 
 
+# ---- follow-ups: short questions that only make sense after another one ----------------------
+
+_LEADS_ON = re.compile(
+    r"^\W*(and|or|but|so|then|also|actually|(ok(ay)? )?(what|how) about|which one)\b", re.I
+)
+_POINTS_BACK = re.compile(
+    r"\b(first|second|third|last|other|former|latter) (one|option)s?\b"
+    r"|\bthat (date|day|week|one|option)\b|\bwhich one\b",
+    re.I,
+)
+_PRONOUN = re.compile(
+    r"^(?!\W*(is|would|will) it (possible|ok|okay|true|allowed|fine)\b)"
+    r".*(\b(it|them|those)\b|\bthat\W*$|\bthat (mean|include|count|apply|enough|last|happen))",
+    re.I,
+)
+_RECALL = re.compile(
+    r"\b(did|have) i (just )?(say|said|tell|told|mention|choose|chosen|ask)\b", re.I
+)
+_ANOTHER_TIME = re.compile(
+    r"\W*(and |so |(what|how) about )*(for |in |on )?(the )?"
+    r"(next|this|last|following|coming)? ?"
+    r"(week|month|year|today|tomorrow|yesterday|monday|tuesday|wednesday|thursday|friday|"
+    r"saturday|sunday|january|february|march|april|may|june|july|august|september|october|"
+    r"november|december)( after( that)?)?\W*",
+    re.I,
+)
+
+
+def points_back(message: str) -> bool:
+    """'The second one', 'that date': a choice or a date from earlier."""
+    return bool(_POINTS_BACK.search(message))
+
+
+def is_recall(message: str) -> bool:
+    """'Which day did I say?': about the employee's own words."""
+    return bool(_RECALL.search(message))
+
+
+def is_follow_up(message: str) -> bool:
+    short = len(message.split()) <= 10
+    return points_back(message) or bool(
+        short and (_LEADS_ON.search(message) or _PRONOUN.search(message))
+    )
+
+
+def is_another_time(message: str) -> bool:
+    """'And next week?'"""
+    return bool(_ANOTHER_TIME.fullmatch(message))
+
+
+def names_a_rule(message: str) -> bool:
+    return bool(_POLICY.search(message))
+
+
 def mentioned_name(message: str, names: list[str]) -> str | None:
     """A colleague's first or full name that appears in the message, if any."""
     words = {w.casefold() for w in re.findall(r"[A-Za-z']+", message)}

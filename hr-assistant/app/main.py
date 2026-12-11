@@ -9,6 +9,7 @@ from app.api.routes import chat, conversations, health, policies, voice
 from app.clients.horilla import make_http_client
 from app.core.config import get_settings
 from app.core.logging import RequestIdMiddleware, setup_logging
+from app.db import cleanup
 from app.db.session import make_engine
 from app.llm.provider import make_provider
 from app.policies.search import PolicySearch
@@ -32,6 +33,7 @@ async def lifespan(app: FastAPI):
         app.state.sessionmaker, app.state.policies.embeddings, settings.policy_files_dir
     )
     indexing = asyncio.create_task(app.state.worker.run())
+    cleaning = asyncio.create_task(cleanup.run(app.state.sessionmaker, settings))
     if settings.policy_preload:
         asyncio.get_running_loop().run_in_executor(None, app.state.policies.load)
     warmup = None
@@ -40,6 +42,7 @@ async def lifespan(app: FastAPI):
         warmup = asyncio.create_task(asyncio.to_thread(app.state.transcriber.load))
     yield
     indexing.cancel()
+    cleaning.cancel()
     if warmup is not None and not warmup.done():
         logger.info("speech model still loading at shutdown")
     if app.state.provider is not None:

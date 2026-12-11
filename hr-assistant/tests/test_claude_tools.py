@@ -380,7 +380,7 @@ def test_only_the_provider_imports_the_sdk():
 def test_system_prompt_is_versioned_and_states_the_rules():
     from app.services import assistant
 
-    assert assistant.PROMPT_VERSION == "system_v3"
+    assert assistant.PROMPT_VERSION == "system_v4"
     for rule in (
         "only from tool results",
         "Never reveal",
@@ -484,6 +484,8 @@ def test_someone_elses_leave_is_refused_never_answered_with_own(
         "What's my leave balance?",
         "Show my leave requests",
         "Who is my manager?",
+        "And who is my manager?",
+        "So who is my manager?",
         "Does my manager need to know about my leave requests",
         "Is Maya's leave balance ok",  # her own name
         "leave balance for Annual Leave",

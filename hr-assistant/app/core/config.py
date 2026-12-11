@@ -32,7 +32,11 @@ class Settings(BaseSettings):
     claude_deadline_seconds: float = 6.5
     request_timeout_seconds: float = 10
     db_pool_size: int = 5
-    retention_days: int = 30
+    retention_days: int = Field(default=30, ge=1)
+    # Chat memory (Phase 4, docs/MEMORY.md). The budget is for Claude's first call: rules, tools,
+    # notes and question. This question's tool results come on top and are never cut.
+    context_token_budget: int = Field(default=4000, ge=1000)
+    chat_quiet_minutes: int = Field(default=30, ge=1)
 
     # Voice (Phase 1): local speech to text with faster-whisper on the CPU. Audio never leaves
     # this process. The model is chosen by the evaluation in tests/voice_eval (README).

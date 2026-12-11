@@ -210,3 +210,16 @@ def test_llm_dependency_confined_to_the_provider():
             if any(n == "anthropic" or n.startswith("anthropic.") for n in names):
                 importers.add(path.relative_to(app_dir).as_posix())
     assert importers == {"llm/provider.py"}, importers
+
+
+def test_logout_works_while_the_assistant_is_stopped():
+    user = WebUser(MAYA)
+    sh("docker", "stop", "hr-assistant-hr-assistant-1")
+    try:
+        started = time.time()
+        user.logout()
+        assert time.time() - started < 8
+        assert user.c.get("/employee/employee-profile/").status_code == 302
+    finally:
+        sh("docker", "start", "hr-assistant-hr-assistant-1")
+        wait_healthy("hr-assistant-hr-assistant-1")

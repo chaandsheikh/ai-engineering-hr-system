@@ -27,19 +27,26 @@ from app.core.identity import CurrentUser
 from app.llm.provider import ClaudeProvider, ProviderRefused, ProviderUnavailable
 from app.policies.parse import OFFICES
 from app.policies.search import Found, PolicySearch, SearchUnavailable
+from app.services import context
 from app.services import reply_service as replies
+from app.services.context import Chat
 from app.services.intent_service import (
     STEERING,
     detect_intent,
+    is_another_time,
+    is_follow_up,
     is_how_to,
     is_policy_question,
+    is_recall,
     mentioned_name,
+    names_a_rule,
+    points_back,
 )
 from app.tools import hr, registry
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "system_v3"
+PROMPT_VERSION = "system_v4"
 SYSTEM_PROMPT = (Path(__file__).parents[1] / "prompts" / f"{PROMPT_VERSION}.md").read_text(
     encoding="utf-8"
 )
@@ -108,6 +115,19 @@ _THIRD_PARTY = re.compile(
     r"|\b(his|her)\b",
     re.I,
 )
+# The same, cut short after another question: "and what about Ravi's?", "and his?". The chat
+# would supply the missing words, so these are refused before it is looked at.
+_LEAD = r"\W*(?:(?:and|but|so|then|ok|okay)\b[ ,]*)*(?:(?:what|how) about\b ?)?(?:for |of )?"
+_CUT_SHORT = re.compile(
+    rf"{_LEAD}(his|hers|him|theirs)( one)?\W*"
+    rf"|{_LEAD}(my |our |the )?{_PEOPLE}['’]s\W*"
+    rf"|\W*(and|but|so|(and )?(what|how) about) (for )?((my|our|the) )?{_PEOPLE}\W*"
+    rf"|{_LEAD}(does|did|has) (he|she)\b.*"
+    r"|.*\bthey (still )?have (left|got)\b.*",
+    re.I,
+)
+_ENDS_POSSESSIVE = re.compile(rf"{_LEAD}([a-z]+)['’]s\W*", re.I)
+_BARE_NAME = re.compile(r"\W*(?i:and|but|so|(?:and )?(?:what|how) about)(?: for)? ([A-Z][a-z]+)\W*")
 # "My father died ... his funeral": family, so not a question about a colleague's data.
 _FAMILY = re.compile(
     r"\b((grand)?(father|mother|dad|mum|mom|son|daughter|child|parents?)|brother|sister|wife|"
@@ -161,11 +181,31 @@ def other_person(message: str, user: CurrentUser) -> str | None:
     return None
 
 
+def _is_a_name(user: CurrentUser, word: str) -> bool:
+    me = user.name.split()[0].casefold() if user.name else ""
+    return word.casefold() not in _NOT_NAMES | {me}
+
+
+async def _cut_short(http: httpx.AsyncClient, user: CurrentUser, message: str) -> bool:
+    if len(message.split()) > 10:
+        return False
+    ends = _ENDS_POSSESSIVE.fullmatch(message)
+    if _CUT_SHORT.fullmatch(message) or (ends and _is_a_name(user, ends.group(1))):
+        return True
+    bare = _BARE_NAME.fullmatch(message)
+    if not bare or not _is_a_name(user, bare.group(1)):
+        return False
+    # A colleague Horilla lists is looked up by the rules, within what Horilla shows this user.
+    return mentioned_name(message, await hr.directory_names(http, user)) is None
+
+
 async def about_someone_else(http: httpx.AsyncClient, user: CurrentUser, message: str) -> bool:
     """A leave or attendance question about another person: a colleague Horilla lists, a
     possessive or named subject ("Ravi's", "of Ravi"), or "my manager's", "she", "his".
     The tools read only the signed-in user's data, so such a question must never be answered
     with the user's own numbers."""
+    if await _cut_short(http, user, message):
+        return True
     if not _OWN_DATA.search(message):
         return False
     family = is_policy_question(message) and _FAMILY.search(message)
@@ -242,6 +282,12 @@ async def rules_answer(
     """Phase 1, unchanged in spirit: one intent, one allowlisted Horilla read, a template."""
     intent = detect_intent(message)
     policy = policies is not None and is_policy_question(message)
+    # The rules see one message at a time: a follow-up that lost its subject is not guessed at.
+    cannot_follow = is_recall(message) or (
+        intent == "unknown" and is_follow_up(message)
+        or intent == "my_leave_balance" and points_back(message)
+    )  # fmt: skip
+    lost = cannot_follow and not names_a_rule(message)
     try:
         if intent == "refused_topic":
             return Answer(replies.REFUSED, intent)
@@ -254,7 +300,7 @@ async def rules_answer(
         ):
             # Never answer someone else's leave question with the user's own numbers.
             return Answer(replies.OWN_ONLY, "other_person")
-        if policy:
+        if policy and not lost:
             return await policy_answer(policies, user, message)
         possessive = other_person(message, user)
         if intent in ("unknown", "my_profile") or possessive:
@@ -267,6 +313,8 @@ async def rules_answer(
             if possessive:
                 # Someone Horilla does not show this user at all: nothing to look up.
                 return Answer(replies.NOT_ALLOWED, "other_person")
+        if lost:
+            return Answer(replies.ASK_IN_FULL, "unclear")
         tools = INTENT_TOOLS.get(intent, [])
         if intent == "my_profile":
             return Answer(
@@ -301,29 +349,36 @@ async def claude_answer(
     max_rounds: int,
     deadline_s: float,
     policies: PolicySearch | None = None,
+    chat: Chat | None = None,
+    budget: int = 4000,
 ) -> Answer:
-    """Native tool-calling loop. Only the question and minimal tool results go to Claude; no
-    token, cookie, secret, name or id of the user is ever sent. A policy question must search
-    first, and its answer must cite what that search returned."""
+    """Native tool-calling loop. Only the question, the notes of this chat and minimal tool
+    results go to Claude; no token, cookie, secret, name or id of the user is ever sent. A policy
+    question must search first, and its answer must cite what that search returned."""
     policy = policies is not None and is_policy_question(message)
+    about_rules = policy or (policies is not None and _continues_rules(message, chat))
+    follows = is_follow_up(message) or is_recall(message)
+    tools = registry.definitions(with_search=policies is not None)
+    hint = SEARCH_FIRST if about_rules else ""
+    told = context.build(chat, message, SYSTEM_PROMPT + hint + json.dumps(tools), budget)
     searches: list[Found] = []
     started = time.monotonic()
     deadline = started + deadline_s
-    messages: list[dict] = [{"role": "user", "content": message}]
+    messages: list[dict] = [{"role": "user", "content": told.text}]
     tools_used: list[str] = []
     refused: list[str] = []
-    tokens_in = tokens_out = 0
+    tokens_in = tokens_out = first_in = 0
     outcome = "error"
     rounds = 0
     try:
-        tools = registry.definitions(with_search=policies is not None)
         while rounds < max_rounds:
             rounds += 1
             remaining = deadline - time.monotonic()
             if remaining < 0.5:
                 raise LoopStopped("deadline")
-            system = SYSTEM_PROMPT + (_reader_facts(searches) or (SEARCH_FIRST if policy else ""))
+            system = SYSTEM_PROMPT + (_reader_facts(searches) or hint)
             reply = await provider.create(system, messages, tools, remaining)
+            first_in = first_in or reply.input_tokens
             tokens_in += reply.input_tokens
             tokens_out += reply.output_tokens
             if reply.stop_reason != "tool_use" or not reply.tool_calls:
@@ -333,7 +388,7 @@ async def claude_answer(
                 outcome = "answered"
                 if policy and registry.SEARCH not in tools_used:
                     raise LoopStopped("no_search")  # our own search answers instead
-                nothing = not tools_used and not refused
+                nothing = not tools_used and not refused and not follows
                 if policies is not None and nothing and detect_intent(message) == "unknown":
                     # Claude answered from nothing. If a policy clearly does answer, quote it.
                     quoted = await policy_answer(policies, user, message)
@@ -342,8 +397,15 @@ async def claude_answer(
                         quoted.route = "rules_fallback"
                         return quoted
                 cited = _cited(reply.cited, searches)
-                if not cited and _needs_source(policy, tools_used, reply.text):
+                if tools_used:
+                    unfounded = not cited and _needs_source(policy, tools_used)
+                else:
+                    said = context.said_by_employee(chat, message)
+                    unfounded = _unfounded(reply.text, message, said, about_rules, follows)
+                if unfounded:
                     outcome = "no_source"
+                    if follows and not tools_used:
+                        return Answer(replies.ASK_IN_FULL, "unclear", "claude")
                     text = _nothing_found(searches[-1] if searches else None)
                     if "get_my_leave_balance" in tools_used:
                         text = f"{replies.balances(await hr.leave_balances(http, user))} {text}"
@@ -380,7 +442,7 @@ async def claude_answer(
     finally:
         logger.info(
             "claude outcome=%s rounds=%d tools=%s refused=%s tokens_in=%d tokens_out=%d "
-            "ms=%d prompt=%s model=%s",
+            "ms=%d context=%d first_in=%d turns=%d summary=%d prompt=%s model=%s",
             outcome,
             rounds,
             ",".join(tools_used) or "-",
@@ -388,6 +450,10 @@ async def claude_answer(
             tokens_in,
             tokens_out,
             (time.monotonic() - started) * 1000,
+            told.tokens,
+            first_in,
+            told.turns,
+            len(told.summary),
             PROMPT_VERSION,
             provider.model,
         )
@@ -413,13 +479,47 @@ def _cited(sources: list[str], searches: list[Found]) -> list:
     return [ours[s] for s in dict.fromkeys(sources) if s in ours]
 
 
-def _needs_source(policy: bool, tools_used: list[str], text: str) -> bool:
-    """An answer without a valid source that must not be shown: to a policy question, from a
-    search alone, or with figures that no tool supplied."""
-    others = [t for t in tools_used if t != registry.SEARCH]
-    if policy or (tools_used and not others):
-        return True
-    return not tools_used and bool(re.search(r"\d", text))
+def _needs_source(policy: bool, tools_used: list[str]) -> bool:
+    """An answer without a valid source that must not be shown: to a policy question, or from a
+    search alone."""
+    return policy or not [t for t in tools_used if t != registry.SEARCH]
+
+
+# Says what somebody has or may do, as opposed to repeating what they said.
+_CLAIM = re.compile(
+    r"\b(left|remain\w*|balance|entitle\w*|allow\w*|polic\w*|get|gets|have|approv\w*)\b", re.I
+)
+
+
+_TELLS = re.compile(
+    r"\byou(['’]ll| will| do| can)? (have|get|take|carry)\b|\byou(['’]re| are)\b|\byes\b", re.I
+)
+
+
+def _unfounded(reply: str, message: str, said: str, about_rules: bool, follows: bool) -> bool:
+    """An answer Claude gave without any tool, and must not be shown. It may ask a question, or
+    repeat the employee's own dates and numbers; it may not state a rule or a figure."""
+    rules = about_rules or (follows and is_how_to(message))
+    asks = reply.rstrip().endswith("?")
+    if rules and not (asks and not re.search(r"[.!]\s", reply)):
+        return True  # a rule needs its source; one short question does not
+    # "Which do you want to know? I can check 1, 3 or 4 days." is a question too.
+    question, _, rest = reply.partition("?")
+    opens = not re.search(r"[.!]\s", question) and not _TELLS.search(rest)
+    if asks or ("?" in reply and opens):
+        return not context.all_said(context.figures(reply), said)
+    if not (context.figures(reply) if follows else re.search(r"\d", reply)):
+        return False
+    return not (is_recall(message) and context.all_said(context.figures(reply), said)) or bool(
+        _CLAIM.search(reply)
+    )
+
+
+def _continues_rules(message: str, chat: Chat | None) -> bool:
+    """'Who approves it?' after an answer from the policies is a policy question too."""
+    if chat is None or not chat.turns or not is_follow_up(message) or points_back(message):
+        return False
+    return not is_recall(message) and (chat.last_intent == "policy" or is_how_to(message))
 
 
 def _unique(sources: list[dict]) -> list[dict]:
@@ -491,8 +591,15 @@ async def answer(
     max_rounds: int = 4,
     deadline_s: float = 6.5,
     policies: PolicySearch | None = None,
+    chat: Chat | None = None,
+    budget: int = 4000,
 ) -> Answer:
+    """Every check before Claude looks at the message alone, never at the chat's text: nothing
+    said earlier can talk the assistant into an answer it would refuse now."""
     intent = detect_intent(message)
+    if chat is not None and chat.last_intent == "team_leave" and is_another_time(message):
+        # "And next week?" about the team: asked of Horilla again, with the rights of now.
+        return await rules_answer(http, user, f"Who is on leave, {message}")
     if intent == "refused_topic" or provider is None or fast_path(message, intent, user):
         return await rules_answer(http, user, message, policies)
     policy = is_policy_question(message)
@@ -507,7 +614,9 @@ async def answer(
     if name and name.casefold() != user.name.split()[0].casefold():
         return await rules_answer(http, user, message)
     try:
-        return await claude_answer(http, user, message, provider, max_rounds, deadline_s, policies)
+        return await claude_answer(
+            http, user, message, provider, max_rounds, deadline_s, policies, chat, budget
+        )
     except (ProviderUnavailable, ProviderRefused, LoopStopped) as exc:
         logger.warning("claude fallback to rules reason=%s", type(exc).__name__)
         fallback = await rules_answer(http, user, message, policies)

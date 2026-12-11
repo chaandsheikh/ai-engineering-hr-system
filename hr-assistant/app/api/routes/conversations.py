@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.identity import CurrentUserDep
-from app.db.repository import delete_conversations, recent_messages
+from app.db.repository import delete_conversations, forget_chat, recent_messages
 from app.db.session import SessionDep
 from app.schemas.chat import HistoryMessage, HistoryResponse
 
@@ -44,3 +44,16 @@ async def clear_chat(user: CurrentUserDep, session: SessionDep) -> dict[str, boo
             status.HTTP_503_SERVICE_UNAVAILABLE, "The chat could not be cleared."
         ) from None
     return {"cleared": True}
+
+
+@router.post("/forget")
+async def forget(user: CurrentUserDep, session: SessionDep) -> dict[str, bool]:
+    """Logout: forget the caller's own chat. The saved messages stay in their history."""
+    try:
+        await forget_chat(session, user.employee_id)
+    except (SQLAlchemyError, OSError) as exc:
+        logger.warning("forget failed employee=%s error=%s", user.employee_id, type(exc).__name__)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "The chat could not be forgotten."
+        ) from None
+    return {"forgotten": True}

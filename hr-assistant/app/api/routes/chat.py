@@ -9,6 +9,7 @@ from app.core.identity import CurrentUser, CurrentUserDep
 from app.db.repository import save_exchange
 from app.db.session import SessionDep
 from app.schemas.chat import ChatRequest, ChatResponse
+from app.services import memory
 from app.services.assistant import answer
 
 logger = logging.getLogger(__name__)
@@ -18,17 +19,24 @@ router = APIRouter(prefix="/v1", tags=["chat"])
 async def answer_and_save(
     request: Request, user: CurrentUser, session: AsyncSession, question: str, channel: str
 ) -> ChatResponse:
-    """The one path for a question, typed or spoken: answer it, then save the text exchange."""
+    """The one path for a question, typed or spoken: recall the chat, answer, save the exchange,
+    and bring the notes up to date without keeping the answer waiting."""
     settings = request.app.state.settings
+    maker = request.app.state.sessionmaker
+    provider = getattr(request.app.state, "provider", None)
+    quiet = settings.chat_quiet_minutes
+    remembered = await memory.recall(maker, user.employee_id, quiet)
     try:
         result = await answer(
             request.app.state.horilla,
             user,
             question,
-            getattr(request.app.state, "provider", None),
+            provider,
             settings.claude_max_rounds,
             settings.claude_deadline_seconds,
             getattr(request.app.state, "policies", None),
+            remembered,
+            settings.context_token_budget,
         )
     except NotSignedIn as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(exc)) from None
@@ -38,8 +46,13 @@ async def answer_and_save(
     reply, intent = result.reply, result.intent
     conversation_id, saved = None, False
     try:
-        conversation_id = await save_exchange(session, user.employee_id, question, reply, intent)
+        belongs = {"epoch": remembered.epoch, "quiet_minutes": quiet} if remembered else {}
+        conversation_id = await save_exchange(
+            session, user.employee_id, question, reply, intent, **belongs
+        )
         saved = True
+        if remembered:
+            memory.note_later(maker, provider, user.employee_id, remembered.epoch)
     except (SQLAlchemyError, OSError) as exc:
         # Storage is optional for answering; the user still gets the reply.
         logger.warning(

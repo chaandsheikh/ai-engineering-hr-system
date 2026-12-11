@@ -16,6 +16,10 @@ READ_ONLY = (
     "I can't submit, approve or change anything. Please use the Leave page in Horilla for that."
 )
 
+ASK_IN_FULL = (
+    "I can't tell what that refers to. Please ask the full question, "
+    "for example: who approves annual leave?"
+)
 POLICY_NOT_FOUND = (
     "I can't find that in the policies that apply to you. Please contact People Operations."
 )

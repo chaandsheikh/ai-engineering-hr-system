@@ -1,0 +1,14 @@
+services:
+  assistant-db:
+    restart: "no"
+  hr-assistant:
+    # No port: the evaluator only comes in through Horilla.
+    ports: !reset []
+    restart: "no"
+    networks: !override
+      assistant: {}
+      default:
+        aliases: [hr-assistant]
+# Never the normal stack's network.
+networks:
+  horilla: !reset null

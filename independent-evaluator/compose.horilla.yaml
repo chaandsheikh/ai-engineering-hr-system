@@ -1,0 +1,25 @@
+services:
+  web:
+    ports: !override ["127.0.0.1:8001:8000"]
+    # The code in the image, not the working folder.
+    volumes: !override
+      - staticfiles:/app/staticfiles
+      - media:/app/media
+    environment:
+      SECRET_KEY: ${EVAL_SECRET_KEY:?}
+      CSRF_TRUSTED_ORIGINS: http://localhost:8001
+      DATABASE_URL: postgres://horilla_user:${EVAL_DB_PASSWORD:?}@db:5432/horilla_db
+      DB_INIT_PASSWORD: ${EVAL_DB_PASSWORD:?}
+      REDIS_URL: redis://:${EVAL_REDIS_PASSWORD:?}@redis:6379/0
+      GUNICORN_WORKERS: "2"
+    mem_limit: 3g
+  # It resets leave every few hours; the questions need Maya to stay at 12.
+  scheduler:
+    profiles: ["never"]
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${EVAL_DB_PASSWORD:?}
+  redis:
+    command: !override ["redis-server", "--requirepass", "${EVAL_REDIS_PASSWORD:?}"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${EVAL_REDIS_PASSWORD:?}", "ping"]

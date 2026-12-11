@@ -1,0 +1,16 @@
+[project]
+name = "independent-evaluator"
+version = "0.1.0"
+description = "Asks the Horilla AI Assistant questions with known answers and decides SHIP or STOP"
+requires-python = ">=3.12"
+dependencies = ["httpx>=0.28,<1", "pyyaml>=6,<7"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

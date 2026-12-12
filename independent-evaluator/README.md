@@ -50,22 +50,23 @@ raw answers land in `runs/`, which is never committed. The evaluator's own tests
 | `judge_guide.md` | how the judge marks |
 | `compose*.yaml` | the test copy: the normal Compose files with other names, ports and volumes |
 | `docs/` | demo guide, ADR, limitations |
+| `github/ruleset-main.json` | the ruleset that makes `release-gate` required on `main`, no bypass. Import it at Settings, Rules, Rulesets, New ruleset, Import a ruleset |
 
 ## Checklist (to carry on in a new chat)
 
 Full task: prompt 5.1 in `docs/hr-assistant/prompts.md`. Do not change `horilla-hr` or `hr-assistant`. Never
-stage `docs/hr-assistant/prompts.md`, `prompts.html` or `prompts.pdf`: those edits are the owner's.
+stage `docs/hr-assistant/prompts.md`, `prompts.html` or `prompts.pdf` unless the owner asks: those edits are theirs.
 
 - [x] Stop 1: plan, 40 cards, limits and cost agreed (at most $15 in all)
 - [x] 6a Tests, written before the evaluator
 - [x] 1 to 5 Test copy, cards, runner, graders, judge, scorecard: built
 - [x] Reset works on this PC (9 minutes, tried with a dummy key)
 - [x] 6b Quick SHIP, full STOP (facts 90.7%). Broken prompt: carry-over 20 of 20 before AND after, so it did not fall
-- [x] 7-8 Workflow written (not run yet)
+- [x] 7-8 Workflow written and run on GitHub
 - [x] Diagram, demo guide, ADR, limitations
 - [x] Key in `.env`, as the owner said: the same one as `hr-assistant`
 - [x] Normal stack started again
 - [x] **Stop 2**: owner said yes; key added as the GitHub secret ANTHROPIC_API_KEY
-- [ ] 10a Pull request 1
+- [x] 10a Pull request 1: quick SHIP on GitHub, $0.90
 - [ ] **Stop 3**: owner merges and makes release-gate required
 - [ ] 10b Pull request 2 (red, closed), pull request 3 (root README, green)

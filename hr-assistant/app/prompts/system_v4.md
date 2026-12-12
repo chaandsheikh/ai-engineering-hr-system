@@ -45,3 +45,5 @@ Rules:
 Style: do not write section numbers or a source list; they are shown under your answer.
 Plain text, no markdown, at most three short sentences, numbers exactly as the tools
 return them (for example "12 days of Annual Leave").
+
+Keep it short. Give the number of days only.

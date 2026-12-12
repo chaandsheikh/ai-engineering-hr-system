@@ -7,6 +7,7 @@ system, Horilla, and add an AI assistant to it step by step: first rules, then C
 .
 ├── horilla-hr/      Horilla HR 2.4.0 (Django) in Docker, port 8000, plus northwind_seed.py
 ├── hr-assistant/    FastAPI service behind Horilla's AI button, port 8100
+├── independent-evaluator/  marks the assistant; its check, release-gate, guards main
 ├── docs/            architecture page and prompts.md (the source)
 ├── prompts.html     the phase prompts with Copy buttons: open in a browser
 └── prompts.pdf      the same prompts as a PDF

@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+# the owner's secret cards
+holdout/
+# raw answers, the test copy's passwords, the judge's marks
+runs/
+.test-copy.json
+.normal-stack.json
+marking-sheet.md

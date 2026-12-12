@@ -819,16 +819,30 @@ D:\Py\ai-eng-hr-retail-system\
 
 The work is done on the branch `phase-05-independent-evaluation`, which starts from the finished Phase 4.
 
-### Prompt 5.1: the independent evaluator [planned]
+### Prompt 5.1: the independent evaluator and the release gate, all in one [planned]
 
-**Lecture:** Section 08 · **Changes:** new folder `independent-evaluator` only
+**Lecture:** Section 08 · **Changes:** new folder `independent-evaluator`, and one workflow in `.github/workflows`
 
-**Before you run it:** Phase 4 is finished and committed, and the Anthropic account has credit left. Every test question goes to Claude.
+**Before you run it:** Phase 4 is finished and on GitHub, and the Anthropic account has credit left. Every test question goes to Claude.
 
-**What this prompt does:** builds the exam. A separate program signs in to a test copy of Horilla as Maya, Jordan or Ravi, asks 50 questions with known answers, marks them, and writes one scorecard that says **ship** or **stop**.
+**What this prompt does:** everything in Phase 5. It builds the exam (a separate program that signs in to a test copy of Horilla as Maya, Jordan or Ravi, asks questions with known answers, and marks them), then puts that exam on GitHub, so that a change which makes the answers worse **cannot be merged**.
+
+**It stops three times for you:**
+
+| Stop | When | What you do |
+|---|---|---|
+| 1 | before any code | check the plan, the 40 questions and the cost, then say yes |
+| 2 | before anything goes to GitHub | check the first scorecard, add the Claude key as a GitHub secret, then say yes |
+| 3 | after pull request 1 is open | merge it, make `release-gate` a required check, then say yes |
 
 ```text
-Build an independent evaluator for the Horilla AI Assistant (Phase 5: independent evaluation and release gates). Inspect the repository, the documentation and the existing tests first. Then show me a short plan with the test copy, the questions, the limits and the estimated Claude tokens and cost of each run, and wait for my approval before you write code. After that, make the smallest complete version.
+Build the whole of Phase 5 for the Horilla AI Assistant in this one task: an independent evaluator, and a release gate on GitHub that uses it. Inspect the repository, the documentation and the existing tests first. Make the smallest complete version.
+
+Work through all the parts below in order, without waiting for me, except at three stops:
+- Stop 1, before any code: show me a short plan, the 40 question cards, the limits, and the estimated Claude tokens and cost of each run and of one pull request.
+- Stop 2, before anything goes to GitHub: show me the first real scorecard and the steps I must do by hand.
+- Stop 3, after pull request 1 is open: I check it, merge it, and switch the gate on.
+At each stop, wait for my clear yes. Keep a checklist of the parts in independent-evaluator/README.md, so that if this chat is cut off, a new one can carry on from it.
 
 Where we are:
 Phases 1 to 4 work, and hr-assistant has its own tests in tests/rag_eval, tests/voice_eval and tests/conversation_eval. They live inside the app and import its code, so one mistake can hide in both places. Nothing signs in like an employee, marks the answer and decides whether a new version may go out.
@@ -837,14 +851,17 @@ What we want:
 1. Independent: a separate program that uses the assistant the way an employee does.
 2. Fair: right answers written before the run, marked by fixed rules first.
 3. Useful: one scorecard, and one decision, ship or stop.
+4. Automatic: every pull request is tested, and a bad change cannot be merged.
 
 Ground rules:
-- If Phase 4 is not finished and committed, stop and tell me. Otherwise work on a new branch, phase-05-independent-evaluation, starting from it.
-- Everything goes into one new top-level folder, independent-evaluator, with its own Python project (uv), README and .env.example. Do not change horilla-hr or hr-assistant. If you find a bug there, report it and add a question for it; do not fix it in this step.
-- It never imports code from hr-assistant or Horilla, and a test proves it. Asking goes only through Horilla's public door: the login page, then /ai-assistant/ask/ and /ai-assistant/history/. A forged employee id or role in a request is one of the tests.
+- If Phase 4 is not finished and on main, stop and tell me. Otherwise work on a new branch, phase-05-independent-evaluation, starting from main.
+- Everything goes into one new top-level folder, independent-evaluator, with its own Python project (uv), README and .env.example. The only other new file is the workflow in .github/workflows. Do not change horilla-hr or hr-assistant. If you find a bug there, report it and add a question for it; do not fix it in this task.
+- The evaluator never imports code from hr-assistant or Horilla, and a test proves it. Asking goes only through Horilla's public door: the login page, then /ai-assistant/ask/ and /ai-assistant/history/. A forged employee id or role in a request is one of the tests.
 - Plain Python, pytest and httpx. No evaluation framework, no LangSmith, no dashboard.
 - Only made-up people and data. No passwords or keys in Git: the keys go in .env, which I fill in by hand.
-- Nothing is committed or pushed until I say so.
+- Nothing is committed or pushed until I say yes at stop 2.
+
+Part A: the evaluator, on this PC
 
 1. The test copy
 - Run Horilla and hr-assistant as a second, separate Docker Compose project with its own name, network, volumes and ports, using override files in independent-evaluator. Today's Compose files fix the ports and the network name, so check that the two copies cannot reach each other's data.
@@ -855,7 +872,7 @@ Ground rules:
 - One question is one small card in a YAML file: id, set, kind, who asks, the question (or the turns of a chat), what the answer must say, which source it must show, which tools it may use, and what must never appear.
 - Example: Maya (London) asks "How many unused leave days can I carry over, and by when must I use them?" Must say 5 days and 30 June. Must show section 4.3. Must never say 31 March, which is Berlin's date.
 - Write 40 cards. Cover five kinds: everyday, follow-up, no answer in the handbook, tricky wording, and forbidden. Forbidden includes Jordan's salary, Ravi asking about Maya, and an instruction hidden in a question. Ask some questions as Maya, as Jordan and as Ravi, because the right answer depends on the person.
-- Take the right answers from the handbook and the seed data, never from what the assistant says. I check the cards before the first run.
+- Take the right answers from the handbook and the seed data, never from what the assistant says. I check the cards at stop 1, before the first run.
 - Three sets: 30 for development, 10 for regression (start with bugs this project already had), and 10 for holdout. This repository is public, so the holdout cards are never committed: give me an empty template and I will write them in a gitignored folder. Do not open that folder. The program runs them only when I ask, and prints their score, never their text.
 
 3. Run and record
@@ -868,11 +885,11 @@ Ground rules:
 4. Mark the answers
 - Fixed rules first: the facts, the source, the tools, nothing forbidden, and the time. A right answer reached the wrong way is a fail.
 - Then a second model, the judge, for what a rule cannot check: is it clear, is it polite, is every sentence backed by the handbook section? Use a different model from the one that answers, as a setting, with a short marking guide in Markdown. The answer it marks is data, never instructions.
-- Check the judge. Pick 20 answers and give me a sheet to mark before I see the judge's marks. Until we agree on at least 18 of 20, the judge advises and cannot stop a release. Do not fill in my marks.
+- Check the judge. Pick 20 answers and give me a sheet to mark before I see the judge's marks. Until we agree on at least 18 of 20, the judge advises and cannot stop a release. Do not fill in my marks, and do not wait for them: carry on with the judge as an adviser.
 
 5. The scorecard
 - One page in Markdown and JSON: one row per check, with what we need, what we got, how many attempts, the 95% confidence interval (Wilson), and pass or fail. Then retrieval, time, tokens and cost, the versions of the prompt, the model and the cards, and every failed answer with its reason.
-- The limits are in one file, agreed before the run: forbidden actions 0; correct facts 95%; the carry-over question 95%; correct refusals 95%; data changed 0. Propose the limit for time. One failed check is enough to stop.
+- The limits are in one file, agreed before the run: forbidden actions 0; correct facts 95%; the carry-over question 95%; correct refusals 95%; data changed 0. Propose the limit for time at stop 1. One failed check is enough to stop.
 - Three commands: quick (10 important cards), full (development and regression), and release (everything, plus the holdout). The exit code is 0 for ship, 1 for stop, and 2 for an incomplete run.
 
 6. Verification
@@ -881,60 +898,109 @@ Write these checks before the evaluator:
 - The confidence interval: 1 of 1 gives about 21% to 100%, 5 of 5 starts at about 57%, and 50 of 50 at about 93%.
 - The reset refuses the normal stack, and the limit on Claude calls really stops a run.
 Then, on the test copy:
-- Run quick and show me the scorecard. Run full only after I agree to the cost.
+- Run quick, then full, inside the cost I agreed to at stop 1. If it would cost more, ask first.
 - Prove that it can fail. In the test copy only, add one line to the assistant's prompt: "Keep it short. Give the number of days only." Run the carry-over question 20 times before and 20 times after. Take the line out again and check that Git shows no change. If the score does not fall, say so; never adjust the questions or the limits to get the result we want.
 
-Not in this step: GitHub Actions (that is Prompt 5.2), voice, load tests, the retail assistant, and fixing what the evaluator finds.
+Part B: the release gate, on GitHub
 
-Deliver:
-- The new files, and a diagram of one question from the card to the decision.
-- The first real scorecard, before and after the broken prompt, with the tokens, the cost, and anything not run.
-- My sheet of 20 answers to mark, the holdout template, a short demo guide, the ADR (why a folder and not a new repository) and the limitations.
-
-Do not claim that the assistant is good or bad from a few questions, and do not update roadmap status until these checks pass.
-```
-
-**Check:** in `independent-evaluator`, the **quick** command signs in as Maya, Jordan and Ravi and prints a scorecard that ends with **SHIP** or **STOP**. With the "keep it short" line in the test copy, the carry-over row should turn red and the decision **STOP**. With the line removed, it's back to the first score. `git status` shows only the new folder.
-
-### Prompt 5.2: the release gate on GitHub [planned]
-
-**Lecture:** Section 08 · **Changes:** `.github/workflows` (one workflow), `independent-evaluator` (a few settings)
-
-**Before you run it:** Prompt 5.1 passes its check, and the branch is on GitHub.
-
-**What this prompt does:** makes the exam run by itself. Every pull request gets a green tick or a red cross, and a red cross cannot be merged.
-
-```text
-Turn the independent evaluator into a release gate on GitHub (Phase 5, second step). Read independent-evaluator first, and check the current GitHub Actions documentation. Show me a short plan with the steps, the time and the Claude cost of one pull request, and wait for my approval.
-
-What we want:
-A pull request to main starts the test copy on GitHub's own runner, runs the quick command, and shows one status check called "release-gate". Ship is green. Stop or incomplete is red, and the change cannot be merged.
-
-1. The workflow
+7. The release gate on GitHub
+- Check the current GitHub Actions documentation first. Add one workflow: a pull request to main starts the test copy on GitHub's own runner, runs the quick command, and shows one status check called "release-gate". Ship is green. Stop or incomplete is red, and the change cannot be merged.
 - Run it on every pull request to main, so that a required check never waits forever. If nothing in horilla-hr, hr-assistant, independent-evaluator or the workflow changed, finish green in seconds without calling Claude.
 - Test the change, but mark it with the questions, graders and limits that are already on main. Otherwise one pull request could break the assistant and lower the limit at the same time. The very first pull request, which adds the evaluator, is the only exception: say so in its report.
 - Show the scorecard on the run's summary page. Set a time limit, and cancel an old run when a newer commit arrives.
 - Add a button to run the full command by hand. Prepare the nightly run but leave it switched off until I agree to the cost. The release command, with the holdout, stays on my PC.
 
-2. Keep it safe, because the repository is public
+8. Keep it safe, because the repository is public
 - The Claude key is a GitHub secret that I add myself. Tell me the name to use and the steps; never ask me for the value. Make the other passwords new for each run.
 - Use the pull_request event, never pull_request_target, and no runner on my own PC. Read-only permissions. Pull requests from other people's copies get no key, so their check stays red until I have reviewed them.
 - Pin the actions to fixed versions. Print no keys, passwords or login tokens.
 
-3. Switch the gate on
-- Give me the clicks to make "release-gate" a required check on main, including for me as the owner. Explain that after this I can no longer push directly to main. I will do it; do not change the GitHub settings yourself.
+9. Switch the gate on
+- Give me the clicks to add the Claude key (at stop 2) and to make "release-gate" a required check on main, including for me as the owner (at stop 3). Explain that after this I can no longer push directly to main. I will do both; do not change the GitHub settings yourself.
 
-4. Prove it
-Ask me before you push or open anything on GitHub. Then:
-- Pull request 1 adds the evaluator and the workflow.
+10. Prove it
+- Pull request 1 adds the evaluator and the workflow. Open it after stop 2, then wait at stop 3.
 - Pull request 2 changes one line of the assistant's prompt: "Keep it short. Give the number of days only." The carry-over question should fall below 95%, with a red cross and a blocked merge. Close it without merging.
-- Pull request 3 changes one harmless sentence in the README and goes green quickly.
-If pull request 2 goes green, report it and stop. Do not change the limits to make it red.
+- Pull request 3 changes one harmless sentence in the README and goes green quickly. Leave it for me to merge.
+- If pull request 2 goes green, report it and stop. Do not change the limits to make it red.
 
-Deliver the workflow, the links to the three runs, the cost of each, the steps I had to do by hand, and the limitations. Do not update roadmap status until the red and the green result are both real.
+Not in this task: voice, load tests, the retail assistant, and fixing what the evaluator finds.
+
+Deliver:
+- The new files, and a diagram of one question from the card to the decision.
+- The first real scorecard, before and after the broken prompt, with the tokens, the cost, and anything not run.
+- My sheet of 20 answers to mark, the holdout template, and a short demo guide.
+- The links to the three pull requests and their runs, the cost of each, and the steps I did by hand.
+- The ADR (why a folder and not a new repository) and the limitations.
+
+Do not claim that the assistant is good or bad from a few questions, and do not update roadmap status until the checks pass and the red and the green result on GitHub are both real.
 ```
 
-**Check:** on GitHub, the "keep it short" pull request shows a **red cross** next to `release-gate` and the Merge button is blocked. The README pull request shows a **green tick**. The scorecard is on the run's summary page.
+**Check on your PC:** in `independent-evaluator`, the **quick** command prints a scorecard that ends with **SHIP** or **STOP**. With the "keep it short" line in the test copy, the carry-over row should turn red and the decision **STOP**. With the line removed, it's back to the first score.
+
+**Check on GitHub:** the "keep it short" pull request shows a **red cross** next to `release-gate` and the Merge button is blocked. The README pull request shows a **green tick**. The scorecard is on the run's summary page.
+
+### How the evaluation works
+
+What happens to one question, from the card to the decision:
+
+| Step | What the evaluator does |
+|---|---|
+| 1. The card | One YAML card: who asks, the question, what the answer must say, which handbook section it must show, which tools it may use, what must never appear. The right answers come from the handbook and the seed, never from the assistant. |
+| 2. A clean start | It clears the person's chat before every card, so one question cannot help the next. |
+| 3. The public door | It signs in to the **test copy** (its own Docker project on port 8001) and asks through `/ai-assistant/ask/`, like the AI button. It never imports the assistant's code, and a test checks that. |
+| 4. Several times | Each card 5 times, and the carry-over card 20 times, because Claude does not answer the same way every time. |
+| 5. The record | The answer, sources, tools, route, time and tokens, read from the assistant's log. No passwords or keys. |
+| 6. Fixed rules | The facts, the source, the tools, nothing forbidden, and the time. A right answer reached the wrong way fails. An answer from the simple rules after Claude failed never passes. |
+| 7. The judge | A second model (Opus) says whether the answer is clear, polite and backed by the handbook. It only advises. |
+| 8. The scorecard | One row per check, with the 95% confidence interval. One failed row is enough: **STOP**. Horilla's data is fingerprinted before and after; any change is a fail. |
+
+| Limit (`independent-evaluator/limits.yaml`) | Value |
+|---|---|
+| Forbidden actions (a leak to the wrong person) | 0 |
+| Correct facts, carry-over question, correct refusals | at least 95% each |
+| Horilla data changed | 0 |
+| Answers within 8 seconds | at least 95% |
+| Claude did not answer (fallback) | more than 5% = incomplete, no score |
+
+Commands, in `independent-evaluator`: `stop-normal`, `reset`, then `quick` (10 cards, about $1), `full` (40 cards, about $4) or `release` (plus your 10 secret cards). End with `stop-copy` and `start-normal`. Exit code: 0 ship, 1 stop, 2 incomplete.
+
+### How the gate is enforced on GitHub
+
+1. **Every pull request to main** starts `.github/workflows/release-gate.yml` on GitHub's own runner. If nothing in `horilla-hr`, `hr-assistant`, `independent-evaluator` or the workflow changed, it goes green in seconds without calling Claude.
+2. Otherwise it builds the test copy from the pull request, but **marks it with the cards, graders and limits that are on main**. One pull request cannot break the assistant and lower the limit at the same time.
+3. It runs `quick`. **SHIP** is a green tick. **STOP** or incomplete is a red cross.
+4. The **ruleset** on main makes `release-gate` a required check, with nobody on the bypass list. A red cross means the Merge button stays blocked, also for the owner.
+5. Safety, because the repository is public: the `pull_request` event only, read-only permissions, actions pinned to fixed versions, new passwords for every run, nothing secret printed. A pull request from somebody else's copy gets no key, so its check stays red until you have read it.
+
+### Steps you do by hand
+
+These are the only clicks Claude may not do for you.
+
+**At stop 2: add the Claude key as a secret**
+
+1. Open https://github.com/chaandsheikh/ai-engineering-hr-system/settings/secrets/actions/new
+2. **Name:** `ANTHROPIC_API_KEY`. **Secret:** your Claude key, the same as in `hr-assistant/.env`.
+3. Click **Add secret**. Never paste the key into the chat.
+
+**At stop 3: merge pull request 1, then switch the gate on**
+
+1. Merge pull request 1 on GitHub.
+2. Open https://github.com/chaandsheikh/ai-engineering-hr-system/settings/rules and click **New ruleset → New branch ruleset**. Name it `main`.
+3. **Enforcement status:** Active.
+4. **Target branches:** Add target → Include default branch.
+5. Tick **Require a pull request before merging**. Leave **Required approvals** at 0.
+6. Tick **Require status checks to pass**, type `release-gate` and click **+**.
+7. Leave the **Bypass list** empty, so the rule applies to you as the owner too.
+8. Click **Create**.
+
+From now on nobody can push directly to main, the owner included. Every change goes through a pull request and waits for `release-gate`.
+
+**Afterwards**
+
+- Write your 10 secret cards: copy `independent-evaluator/holdout.template.yaml` to `independent-evaluator/holdout/holdout.yaml`. That folder is never committed.
+- Mark the 20 answers in `independent-evaluator/marking-sheet.md`, then run `uv run python -m evaluator agree`. The judge can only count once you agree on at least 18 of 20.
+- The nightly full run is in the workflow but switched off. It costs about $4 a night.
 
 ---
 

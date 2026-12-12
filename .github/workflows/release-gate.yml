@@ -1,0 +1,97 @@
+# Every pull request to main is tested like an employee would test it. Red: the change may not be merged.
+# See independent-evaluator/README.md.
+name: release-gate
+
+on:
+  pull_request:
+    branches: [main]
+  # The button: Actions > release-gate > Run workflow. Runs the full command.
+  workflow_dispatch:
+  # Every night, switched off until the owner agrees to the cost (about $4 a night).
+  # schedule:
+  #   - cron: "0 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-gate-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  release-gate:
+    name: release-gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # For a pull request: main with the change merged in. HEAD^1 is main itself.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: What has to be tested
+        id: what
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then echo "command=full" >> "$GITHUB_OUTPUT"; exit; fi
+          git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed"
+          if ! grep -E '^(horilla-hr|hr-assistant|independent-evaluator|\.github/workflows)/' "$RUNNER_TEMP/changed"; then
+            echo "Nothing in the assistant, Horilla, the evaluator or the workflow changed: no question was asked." >> "$GITHUB_STEP_SUMMARY"
+            exit
+          fi
+          echo "command=quick" >> "$GITHUB_OUTPUT"
+          # Test the change, but mark it with the questions, graders and limits that are on main.
+          if git cat-file -e HEAD^1:independent-evaluator/limits.yaml 2> /dev/null; then
+            rm -rf independent-evaluator
+            git checkout HEAD^1 -- independent-evaluator
+            if grep -q '^independent-evaluator/' "$RUNNER_TEMP/changed"; then echo "own_tests=yes" >> "$GITHUB_OUTPUT"; fi
+            echo "note=Marked with the questions, graders and limits that are on main." >> "$GITHUB_OUTPUT"
+          else
+            echo "own_tests=yes" >> "$GITHUB_OUTPUT"
+            echo "note=The only exception: main has no evaluator yet, so this pull request is marked with its own." >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.what.outputs.command
+        with:
+          version: "0.13.10"
+          enable-cache: false
+
+      # A pull request from somebody else's copy has no key: this step fails, and the check stays red.
+      - name: Start the test copy
+        if: steps.what.outputs.command
+        working-directory: independent-evaluator
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: uv run --frozen python -m evaluator reset
+
+      - name: Ask the questions
+        if: steps.what.outputs.command
+        working-directory: independent-evaluator
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          COMMAND: ${{ steps.what.outputs.command }}
+          EVALUATOR_NOTE: ${{ steps.what.outputs.note }}
+          EVALUATOR_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: uv run --frozen python -m evaluator "$COMMAND"
+
+      - name: Show the scorecard
+        if: always() && steps.what.outputs.command
+        run: |
+          if ! cat independent-evaluator/runs/*/scorecard.md >> "$GITHUB_STEP_SUMMARY" 2> /dev/null; then
+            echo "## Decision: STOP (incomplete run, no score)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Last, because this runs code of the pull request outside Docker.
+      - name: The evaluator's own tests
+        if: steps.what.outputs.own_tests
+        run: |
+          rm -rf independent-evaluator
+          git checkout HEAD -- independent-evaluator
+          cd independent-evaluator
+          uv run --frozen pytest -q

@@ -172,7 +172,7 @@ async def check(state: State, runtime: Runtime[Context]) -> Command:
         key=f"card_shown:{card_id}",
         args_hash=digest,
         card_id=card_id,
-        card=card,
+        card=_audited(card),
     )
     return Command(goto="confirm", update={"args": args, "hash": digest, "card": card})
 
@@ -250,7 +250,7 @@ async def send(state: State, runtime: Runtime[Context]) -> Command:
             return await _send_request(ctx, state, row, retry=not first)
         if state["kind"] == "cancel":
             return await _send_cancel(ctx, state, row)
-        return await _send_decision(ctx, state, row)
+        return await _send_decision(ctx, state, row, retry=not first)
     except Unavailable:
         await store.audit(
             ctx.maker, row, "send_unknown", detail="horilla_unavailable", card_id=card_id
@@ -488,6 +488,11 @@ def _check_decide(ctx: Context, state: State):
     return target.details(), lines, None
 
 
+def _audited(card: dict) -> dict:
+    """The card as the audit keeps it: without the reason, which is the employee's own words."""
+    return card | {"lines": [line for line in card["lines"] if line[0] != "Reason"]}
+
+
 def _overlaps(requests: list[hl.LeaveRequest], start: date, end: date) -> list[hl.LeaveRequest]:
     return [
         r
@@ -553,17 +558,30 @@ async def _send_cancel(ctx: Context, state: State, row: ActionRequest) -> Comman
     return await _sent(ctx, state, row, status, request_id, None)
 
 
-async def _send_decision(ctx: Context, state: State, row: ActionRequest) -> Command:
+async def _send_decision(ctx: Context, state: State, row: ActionRequest, retry: bool) -> Command:
     args = state["args"]
     if args["employee_id"] == state["actor"]:
         return await _refuse(ctx, row, "Nobody may approve or reject their own leave request.")
+    approve = state["answer"]["answer"] == "approve"
     waiting = {r.id: r for r in await hl.team_waiting(ctx.http, ctx.user.token)}
     now = waiting.get(args["request_id"])
+    if now is None and retry:
+        # An earlier try whose answer was lost may have decided it already: never decide twice.
+        status_now = await hl.team_request_status(ctx.http, ctx.user.token, args["request_id"])
+        decided = "approved" if approve else "rejected"
+        if status_now == decided:
+            await store.audit(
+                ctx.maker,
+                row,
+                "found_after_retry",
+                key="found_after_retry",
+                horilla_request_id=args["request_id"],
+            )
+            return await _sent(ctx, state, row, 200, args["request_id"], None, decision=decided)
     if now is None or now.details() != args:
         return await _refuse(
             ctx, row, "That request changed or is no longer waiting. Nothing was sent."
         )
-    approve = state["answer"]["answer"] == "approve"
     status, body = await hl.decide(ctx.http, ctx.user.token, args["request_id"], approve)
     if status != 200:
         return await _refuse(ctx, row, _horilla_refusal(body), status)

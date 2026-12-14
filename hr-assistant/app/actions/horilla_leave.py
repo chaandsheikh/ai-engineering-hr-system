@@ -13,7 +13,7 @@ from datetime import date
 
 import httpx
 
-from app.clients.horilla import get_all, get_json, write
+from app.clients.horilla import NotAllowed, NotFound, get_all, get_json, write
 
 USER_REQUESTS = "/api/v1/leave/user-request/"
 
@@ -80,6 +80,15 @@ async def team_waiting(http: httpx.AsyncClient, token: str) -> list[LeaveRequest
     """Requests waiting for a decision that Horilla lets this user oversee (403 for staff)."""
     rows = await get_all(http, "/api/v1/leave/request/", token, max_pages=2)
     return [_request(r) for r in rows if r.get("status") == "requested"]
+
+
+async def team_request_status(http: httpx.AsyncClient, token: str, request_id: int) -> str | None:
+    """The status of one request this manager may see, decided or not; None if Horilla says no."""
+    try:
+        data = await get_json(http, f"/api/v1/leave/request/{int(request_id)}/", token)
+    except (NotAllowed, NotFound):
+        return None
+    return str(data.get("status")) if isinstance(data, dict) else None
 
 
 async def create(http: httpx.AsyncClient, token: str, args: dict, key: str) -> tuple[int, dict]:

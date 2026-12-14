@@ -45,6 +45,7 @@ class Horilla:
         self.writes: list[tuple[str, str, str]] = []  # (who, method, path)
         self.manager = {e: m for e, _, m in PEOPLE.values()}
         self.lost_answer = False  # Horilla stores the request but the answer never arrives
+        self.lost_decision = False  # Horilla decides, but the answer never arrives
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         who = request.headers["Authorization"].removeprefix("Bearer ").removesuffix("-token")
@@ -125,7 +126,15 @@ class Horilla:
                 if "approve" in path:
                     self.balance[r["employee"]][r["type"]] -= r["days"]
                 r["status"] = "approved" if "approve" in path else "rejected"
+                if self.lost_decision:
+                    self.lost_decision = False
+                    raise httpx.ReadTimeout("the answer was lost")
                 return httpx.Response(200)
+            case "GET", "/api/v1/leave/request/<pk>/":
+                r = self.requests.get(pk)
+                if r is None or self.manager.get(r["employee"]) != me:
+                    return httpx.Response(403, json={"detail": "no"})
+                return ok(self.listed(r, employee=True))
         return httpx.Response(404, json={})
 
     def create(self, me: int, body: dict) -> httpx.Response:
@@ -750,3 +759,28 @@ def test_claude_down_when_a_request_arrives_sends_nothing(world):
     body = world.ask("maya", REQUEST)
     assert body["card"] is None and body["intent"] == "action_unavailable"
     assert "Leave page" in body["reply"] and world.horilla.writes == []
+
+
+def test_3_a_lost_answer_on_jordans_approval_is_found_and_never_sent_twice(world):
+    confirmed(world)
+    (card,) = world.cards("jordan")
+    world.horilla.lost_decision = True
+    assert world.press("jordan", card, "approve")["outcome"] == "unknown"
+    again = world.press("jordan", card, "approve")
+    assert again["outcome"] == "sent", again
+    assert world.horilla.balance[25][8] == 10.0
+    assert len([w for w in world.horilla.writes if "approve" in w[2]]) == 1
+    assert "found_after_retry" in audit(card["thread_id"])
+
+
+def test_7_the_employees_reason_is_sent_but_never_kept_in_the_audit(world):
+    world.claude.plans[REQUEST] = (
+        "propose_leave_request",
+        {"start_date": "2026-12-21", "end_date": "2026-12-22", "reason": "my sister's wedding"},
+    )
+    card = maya_asks(world)
+    assert dict(card["lines"])["Reason"] == "my sister's wedding"
+    world.press("maya", card, "yes")
+    assert "my sister's wedding" in world.horilla.leave_requests()[0]["description"]
+    kept = db.psql("select string_agg(t::text, ' ') from action_audit t")
+    assert "wedding" not in kept and "card_shown" in kept

@@ -21,15 +21,15 @@ REASON_LENGTH = 200
 
 # A request to act, said as a request: "I need ... off", "book me ...", "cancel my request".
 # Questions ("Should I take...?", "If I take...", "How do I request...?") are never actions.
-_REQUEST = re.compile(
-    r"\b(i need|i'd like|i would like|i want|please|can you|could you|book|request|submit|"
-    r"put in|apply for)\b.*\b(off|leave|holiday|day|days|vacation)\b"
-    r"|\b(book|submit|request|put in|apply for)\b",
-    re.I,
+_VERB = r"(book|submit|request|put in|apply for|take)"
+# "Book me two days off", "Please request leave for 4 January", "Could you book 21 December off?"
+_IMPERATIVE = re.compile(rf"^\W*(please\s+)?((can|could|would) you\s+)?(please\s+)?{_VERB}\b", re.I)
+# "I need 21 and 22 December off", "I'd like to take Friday off", "I want annual leave on 4 January"
+_WISH = re.compile(
+    r"^\W*i(?:'d| would)? (?:like|need|want)\b.*\b(off|leave|holiday|vacation)\b", re.I
 )
 _CANCEL = re.compile(
-    r"^\W*(please\s+)?(cancel|withdraw)\s+(my|the)\b.*\b(leave|request|holiday|off)\b"
-    r"|^\W*(please\s+)?(cancel|withdraw)\s+my\b",
+    r"^\W*(please\s+)?((can|could|would) you\s+)?(please\s+)?(cancel|withdraw)\s+(my|the)\b",
     re.I,
 )
 _QUESTION = re.compile(
@@ -37,16 +37,26 @@ _QUESTION = re.compile(
     r"can i|could i|may i)\b|\b(have decided|decided to|planning|thinking)\b",
     re.I,
 )
+# A read is never an action, however politely it is asked: "Please show my leave balance",
+# "I want to know how many days I have left", "Can you check my annual leave?"
+_READ = re.compile(
+    r"\b(show|tell|know|see|check|list|explain|view|look|find|status|balance|left|remaining|"
+    r"how many|how much|polic(y|ies)|about|history|report|details?)\b",
+    re.I,
+)
 # Manager words never start anything: only a card and a yes decide.
 _MANAGER = re.compile(r"\b(approve|reject|decline)\w*\b", re.I)
 
-_YES = r"(yes|yep|yeah|confirm(ed)?|ok(ay)?|sure|go ahead|send it|do it)"
+# Only clear words: a bare "ok", "sure" or "yeah" said to something else must not send a request.
+_YES = r"(yes|confirm(ed)?|go ahead|send it|do it)"
 _ANSWERS = {
     "approve": re.compile(rf"\W*({_YES}\W+)?approve( it| this| the request)?( please)?\W*", re.I),
     "reject": re.compile(
         r"\W*(no\W+)?(reject|decline)( it| this| the request)?( please)?\W*", re.I
     ),
-    "yes": re.compile(rf"\W*{_YES}(\W+(please|send it|go ahead))?\W*", re.I),
+    "yes": re.compile(
+        rf"\W*((ok(ay)?|sure)\W+)?{_YES}(\W+(please|send it|go ahead|do it))?\W*", re.I
+    ),
     "no": re.compile(
         r"\W*(no|nope|cancel|don'?t|do not|stop)(\W+(thanks|thank you|cancel it))?\W*", re.I
     ),
@@ -54,12 +64,20 @@ _ANSWERS = {
 
 
 def wants_action(message: str) -> str | None:
-    """'request' or 'cancel' when the message asks to act; None for everything else."""
-    if _QUESTION.search(message) or _MANAGER.search(message):
+    """'request' or 'cancel' when the message asks to act; None for everything else, which keeps
+    the question path of Phases 1 to 5."""
+    if _MANAGER.search(message) or _READ.search(message):
+        return None
+    polite = _IMPERATIVE.search(message) or _CANCEL.search(message)
+    if _QUESTION.search(message) and not (
+        polite
+        and message.strip().endswith("?")
+        and re.match(r"^\W*(can|could|would) you\b", message, re.I)
+    ):
         return None
     if _CANCEL.search(message):
         return "cancel"
-    if _REQUEST.search(message):
+    if _IMPERATIVE.search(message) or _WISH.search(message):
         return "request"
     return None
 

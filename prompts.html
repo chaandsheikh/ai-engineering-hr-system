@@ -40,7 +40,7 @@ hr{border:0;margin:6px 0}
 .arch .col{display:flex;flex-direction:column;gap:6px}
 .arch small{font-weight:400;color:#555}
 .cap{font-size:.88em;color:#555;text-align:center;margin-top:0}
-</style></head><body><div class="layout"><nav><a class="l2" href="#h1">Before Phase 1: what must already work</a><a class="l2" href="#h2">The shape we are building</a><a class="l2" href="#h3">Phase 1: a voice and text assistant without an LLM (Section 02)</a><a class="l3" href="#h4">Prompt 1.1: create the FastAPI application in the repo</a><a class="l3" href="#h5">Step 1.2: create the .env file (by hand, no prompt) planned</a><a class="l3" href="#h6">Prompt 1.3: the AI button and the bridge inside Horilla in the repo</a><a class="l3" href="#h7">Prompt 1.4: strict database isolation and API-only communication in the repo</a><a class="l3" href="#h8">Prompt 1.5: implementation and validation, real HR data through Horilla&#x27;s API in the repo</a><a class="l3" href="#h9">Prompt 1.6: voice input and spoken replies, still no LLM planned</a><a class="l2" href="#h10">Phase 2: Claude tool calling (Section 03)</a><a class="l3" href="#h11">Prompt 2.1: make the assistant intelligent with Claude tool calling planned</a><a class="l2" href="#h12">Phase 3: hybrid RAG over HR policies (Section 05)</a><a class="l3" href="#h13">Where LangChain and LangGraph fit</a><a class="l3" href="#h14">Step 3.0: get the files and people ready (by hand, no prompt) planned</a><a class="l3" href="#h15">Prompt 3.1: hybrid RAG with policy documents the CEO can publish planned</a><a class="l2" href="#h16">Phase 4: context engineering and conversational state (Section 07)</a><a class="l3" href="#h17">Prompt 4.1: an assistant that remembers the chat, safely planned</a><a class="l2" href="#h18">Phase 5: independent evaluation and release gates (Section 08)</a><a class="l3" href="#h19">Where the evaluator lives</a><a class="l3" href="#h20">Prompt 5.1: the independent evaluator and the release gate, all in one planned</a><a class="l2" href="#h21">Adding a new prompt</a></nav><main class="wrap"><h1>Prompts: Horilla to Claude, phase by phase</h1>
+</style></head><body><div class="layout"><nav><a class="l2" href="#h1">Before Phase 1: what must already work</a><a class="l2" href="#h2">The shape we are building</a><a class="l2" href="#h3">Phase 1: a voice and text assistant without an LLM (Section 02)</a><a class="l3" href="#h4">Prompt 1.1: create the FastAPI application in the repo</a><a class="l3" href="#h5">Step 1.2: create the .env file (by hand, no prompt) in the repo</a><a class="l3" href="#h6">Prompt 1.3: the AI button and the bridge inside Horilla in the repo</a><a class="l3" href="#h7">Prompt 1.4: strict database isolation and API-only communication in the repo</a><a class="l3" href="#h8">Prompt 1.5: implementation and validation, real HR data through Horilla&#x27;s API in the repo</a><a class="l3" href="#h9">Prompt 1.6: voice input and spoken replies, still no LLM in the repo</a><a class="l2" href="#h10">Phase 2: Claude tool calling (Section 03)</a><a class="l3" href="#h11">Prompt 2.1: make the assistant intelligent with Claude tool calling in the repo</a><a class="l2" href="#h12">Phase 3: hybrid RAG over HR policies (Section 05)</a><a class="l3" href="#h13">Where LangChain and LangGraph fit</a><a class="l3" href="#h14">Step 3.0: get the files and people ready (by hand, no prompt) in the repo</a><a class="l3" href="#h15">Prompt 3.1: hybrid RAG with policy documents the CEO can publish in the repo</a><a class="l2" href="#h16">Phase 4: context engineering and conversational state (Section 07)</a><a class="l3" href="#h17">Prompt 4.1: an assistant that remembers the chat, safely in the repo</a><a class="l2" href="#h18">Phase 5: independent evaluation and release gates (Section 08)</a><a class="l3" href="#h19">Where the evaluator lives</a><a class="l3" href="#h20">Prompt 5.1: the independent evaluator and the release gate, all in one in the repo</a><a class="l3" href="#h21">How the evaluation works</a><a class="l3" href="#h22">How the gate is enforced on GitHub</a><a class="l3" href="#h23">Steps you do by hand</a><a class="l2" href="#h24">Adding a new prompt</a></nav><main class="wrap"><h1>Prompts: Horilla to Claude, phase by phase</h1>
 <p>AI Engineering on a HR RETAIL System · started 4 Dec 2026 · a living document: new prompts are added at the end of their phase. Companion to <em>Horilla to Claude - Step-by-Step Reference.pdf</em>, which covers running Horilla and loading the Northwind data.</p>
 <div class="tags">
 <p><strong>How to use this document</strong></p>
@@ -49,7 +49,7 @@ hr{border:0;margin:6px 0}
 <li>Run the prompts <strong>in order</strong>. Each one builds on the one before it.</li>
 <li>After each prompt, do its <strong>Check</strong> before you move on. If the check fails, tell Claude Code what you saw and let it fix it before the next prompt.</li>
 <li>Every prompt is numbered <strong>phase.step</strong> (1.1, 1.2 ...). A new prompt gets the next free number in its phase.</li>
-<li><strong><span class="tag">planned</span></strong> means the prompt hasn't been run on camera yet. When it has, the tag becomes <strong><span class="tag">recorded</span></strong>.</li>
+<li><strong><span class="tag">in the repo</span></strong> means the code this prompt asks for is already in the repository, so you can compare your result with it. <strong><span class="tag">planned</span></strong> means it isn't built yet.</li>
 </ul>
 </div>
 <h2 id="h1">Before Phase 1: what must already work</h2>
@@ -131,7 +131,7 @@ Make /health return {&quot;status&quot;: &quot;ok&quot;}. For now /v1/chat may r
 reply. Run the tests and ruff before you finish, and show me the tree.
 </code></pre></div>
 <p><strong>Check:</strong> the tests and ruff pass, and the folder tree matches the layout above.</p>
-<h3 id="h5">Step 1.2: create the .env file (by hand, no prompt) <span class="tag">planned</span></h3>
+<h3 id="h5">Step 1.2: create the .env file (by hand, no prompt) <span class="tag">in the repo</span></h3>
 <p><strong>What this step does:</strong> gives the assistant its secrets. You type them yourself so they never pass through a prompt or appear on screen.</p>
 <ol>
 <li>In <code>D:\Py\ai-eng-hr-retail-system\hr-assistant</code>, copy <code>.env.example</code> to <code>.env</code>.</li>
@@ -146,6 +146,7 @@ CLAUDE_MODEL=claude-sonnet-5-5
 <ol>
 <li>Start it: <code>uv run uvicorn app.main:app --reload --port 8100</code>.</li>
 </ol>
+<p><strong>Later, in Docker:</strong> from Prompt 1.4 on, the assistant runs in Docker beside Horilla, and <code>localhost</code> there means the assistant's own container. Change the first line to <code>HORILLA_BASE_URL=http://web:8000</code> and add <code>HORILLA_HOST_HEADER=localhost:8000</code>, as in <code>hr-assistant/.env.example</code>.</p>
 <p><strong>Check:</strong> http://localhost:8100/health shows <code>{"status":"ok"}</code>. Keep this terminal running.</p>
 <h3 id="h6">Prompt 1.3: the AI button and the bridge inside Horilla <span class="tag">in the repo</span></h3>
 <p><strong>Lecture:</strong> S02L02 · <strong>Changes:</strong> <code>horilla-hr</code> (new <code>ai_assistant</code> app, <code>templates/index.html</code>, settings, urls, <code>docker-compose.yml</code>)</p>
@@ -485,7 +486,7 @@ Our architectural principle is:
 Proceed with the approved implementation, respecting the database provisioning review gate and all architectural and security constraints.
 </code></pre></div>
 <p><strong>Check:</strong> all suites pass and <code>hr-assistant/docs/TEST_REPORT.md</code> lists every case with its real result (6 Dec 2026: 50 unit, 30 live, 8 resilience, 334 Horilla tests OK). Maya sees only her own data; Jordan, a manager, also sees the team.</p>
-<h3 id="h9">Prompt 1.6: voice input and spoken replies, still no LLM <span class="tag">planned</span></h3>
+<h3 id="h9">Prompt 1.6: voice input and spoken replies, still no LLM <span class="tag">in the repo</span></h3>
 <p><strong>Lecture:</strong> S02L05 · <strong>Changes:</strong> <code>hr-assistant</code> (new <code>/v1/voice</code>, local speech-to-text), <code>horilla-hr/ai_assistant</code> (voice bridge view, mic button)</p>
 <p><strong>What this prompt does:</strong> lets the user speak a question and hear the answer. The audio is turned into text on our own server and used once; the text then goes through the same rules, tools and Horilla permission checks as a typed question. Roadmap Phase 01: deterministic voice and text assistant, no LLM.</p>
 <div class="code"><button class="copy" data-target="c7" type="button">Copy</button><pre id="c7"><code class="language-text">Add voice input and spoken replies to the existing Horilla AI Assistant (Phase 1: deterministic voice and text assistant). Inspect the repository, the existing documentation and the current chat path first, then make the smallest complete change that fits the existing architecture.
@@ -548,7 +549,7 @@ Do not claim voice works from a single demo, and do not update roadmap status un
 </code></pre></div>
 <p><strong>Check:</strong> as Maya, click the mic and say "How many annual leave days do I have left?". The transcript appears, then <strong>12 of 18</strong>, read aloud. Asking by voice for Jordan's salary is refused, just like typing it. The evaluation table shows word and intent accuracy for every clip.</p>
 <h2 id="h10">Phase 2: Claude tool calling (Section 03)</h2>
-<h3 id="h11">Prompt 2.1: make the assistant intelligent with Claude tool calling <span class="tag">planned</span></h3>
+<h3 id="h11">Prompt 2.1: make the assistant intelligent with Claude tool calling <span class="tag">in the repo</span></h3>
 <p><strong>Lecture:</strong> S03L01 · <strong>Changes:</strong> <code>hr-assistant</code> (Claude provider, tool definitions, tool-calling loop, chat and voice path); <code>horilla-hr</code> unchanged</p>
 <p><strong>What this prompt does:</strong> the step after voice. Claude is already configured, so this one prompt switches the assistant from fixed rules to Claude tool calling. Claude understands the typed or spoken question and picks an approved read-only tool. Our code runs the tool as the signed-in user, Horilla checks the permission, and Claude answers only from what the tool returned.</p>
 <div class="code"><button class="copy" data-target="c8" type="button">Copy</button><pre id="c8"><code class="language-text">Now make the Horilla AI Assistant intelligent with Claude tool calling (Phase 2). Claude is already configured: the API key and model are in hr-assistant's .env (ANTHROPIC_API_KEY, CLAUDE_MODEL). Do not ask for them, print them or put them in code. Inspect the repository, the existing documentation and the current chat and voice path first, then make the smallest complete change that fits the existing architecture.
@@ -568,6 +569,16 @@ Add tests with Claude mocked for the tool loop and the security paths: different
 When you finish, give me the changed files, the tool-to-endpoint list, the test and live-check results with anything not run, a short demo guide and the remaining gaps. Do not claim it works from a single demo, and do not update roadmap status until these checks pass.
 </code></pre></div>
 <p><strong>Check:</strong> as Maya, ask "how much annual leave is left?", "what's my leave balance?" and the same by voice. Each gives <strong>12 of 18</strong> and lists the leave tool. The Christmas question gets the number from code. Jordan's salary and the "ignore your instructions" trick are refused. With the Claude key removed, the simple questions still work through the rules.</p>
+<p><strong>What the repo chose for the limits:</strong> at most 4 rounds of tool calls, a 6.5-second deadline for the whole Claude path (under the bridge's 10 seconds) and 1,024 tokens per reply (<code>hr-assistant/app/core/config.py</code>).</p>
+<p><strong>Worth adding when you build your own</strong> (industry practice this prompt does not ask for):</p>
+<ul>
+<li>Check every tool argument in your own code, with a closed schema. The API's <code>"strict": true</code> would do it on Claude's side, but it can't be combined with citations, which Phase 3 uses, so the repo checks with Pydantic instead. An <code>input_examples</code> entry helps for tools with numbers.</li>
+<li>Independent tool calls run at the same time, not one after another.</li>
+<li>A per-employee limit on requests and tokens, so one user cannot run up the bill (OWASP LLM10, unbounded consumption).</li>
+<li>A 400 error from Claude logged as a bug in our request, not as "Claude is down" (the repo does this since 14 Dec).</li>
+<li>Prompt caching for the fixed rules and tools (Section 12).</li>
+<li>Before any tool that writes (Phase 6), a one-page threat model against the OWASP Top 10 for LLM applications (2025): prompt injection, sensitive data, excessive agency and unbounded consumption.</li>
+</ul>
 <h2 id="h12">Phase 3: hybrid RAG over HR policies (Section 05)</h2>
 <p><strong>Phase goal:</strong> the CEO or an HR admin drops a policy PDF into Horilla and publishes it. Maya asks "How many unused leave days can I carry over, and when must I use them?" and gets the London rule, <strong>5 days by 30 June</strong>, with its source. Aisha in Berlin asks the same question and gets <strong>31 March</strong>.</p>
 <div class="arch">
@@ -631,13 +642,13 @@ When you finish, give me the changed files, the tool-to-endpoint list, the test 
 </tbody>
 </table>
 <p>Neither one ever decides permissions. Horilla does, in every phase.</p>
-<h3 id="h14">Step 3.0: get the files and people ready (by hand, no prompt) <span class="tag">planned</span></h3>
+<h3 id="h14">Step 3.0: get the files and people ready (by hand, no prompt) <span class="tag">in the repo</span></h3>
 <ol>
 <li>Have both handbooks ready as PDFs: <strong>v3.0</strong> (in Section 05's <em>Project files</em>) and the old <strong>v2.1</strong>. The old one proves that outdated rules never reach an answer.</li>
 <li>In Horilla, as your admin, create a user group called <strong>Policy Publishers</strong> with only three permissions: add, change and delete <strong>policy</strong>. Put Elena Brooks (CEO) in it. Today Horilla sees her as an ordinary manager. Priya already has these permissions through her HR Manager group.</li>
 </ol>
 <p><strong>Check:</strong> in Horilla, Elena can create a policy on the Policies page. Maya can't.</p>
-<h3 id="h15">Prompt 3.1: hybrid RAG with policy documents the CEO can publish <span class="tag">planned</span></h3>
+<h3 id="h15">Prompt 3.1: hybrid RAG with policy documents the CEO can publish <span class="tag">in the repo</span></h3>
 <p><strong>Lecture:</strong> S05L01 · <strong>Changes:</strong> <code>hr-assistant</code> (ingestion, policy index, hybrid search, one new Claude tool, evaluation); <code>horilla-hr/ai_assistant</code> (policy documents page, forwarding views, sources in the panel)</p>
 <p><strong>What this prompt does:</strong> gives the assistant the company's rules. Until now it knows Maya's numbers but not the policies behind them. A publisher uploads a document, checks its details and publishes it. The assistant then searches it two ways, by meaning and by exact words, using only the documents that person may read, and names the section each answer came from.</p>
 <div class="code"><button class="copy" data-target="c9" type="button">Copy</button><pre id="c9"><code class="language-text">Add hybrid RAG over HR policy documents to the Horilla AI Assistant (Phase 3: enterprise RAG and knowledge lifecycle). Inspect the repository, the existing documentation and the current chat, voice and Claude path first. Then show me a short plan with the new tables, endpoints and dependencies, and wait for my approval before you write code or change the database. After that, make the smallest complete change that fits the existing architecture.
@@ -718,6 +729,14 @@ Deliver:
 Do not claim RAG works from a single demo, and do not update roadmap status until these checks pass.
 </code></pre></div>
 <p><strong>Check:</strong> as Elena, drop the v3.0 handbook on the Policy documents page and publish it. As Maya, ask about carry-over: <strong>5 days, by 30 June</strong>, with section 4.3 named underneath. As Aisha, the same question gives <strong>31 March</strong>. Maya can't open the Policy documents page. The evaluation table meets every target, with zero outdated or forbidden chunks.</p>
+<p><strong>Worth adding when you build your own</strong> (industry practice this prompt does not ask for):</p>
+<ul>
+<li>Chunks flagged as possible instructions are left out of what Claude sees, not only out of the quick quote (the repo does this since 14 Dec).</li>
+<li>Every number in the answer must appear in a cited chunk or a tool result before it is shown.</li>
+<li>A reindex job, so changing the embedding model doesn't hide documents until each is indexed again by hand.</li>
+<li>True BM25 keyword scoring (for example ParadeDB's <code>pg_search</code>); Postgres <code>ts_rank_cd</code> has no IDF weighting.</li>
+<li>The document title in front of every chunk, or a short context written by Claude at upload (Anthropic's contextual retrieval).</li>
+</ul>
 <p><strong>What we learned when we ran it</strong> (9 Dec 2026; the full report is <code>hr-assistant/docs/RAG.md</code>):</p>
 <ul>
 <li><strong>Claude can't be forced to search.</strong> Claude Sonnet 5.5 rejects a forced tool choice. The assistant asks for the search, and our code checks that it happened before it shows a policy answer.</li>
@@ -740,7 +759,7 @@ Do not claim RAG works from a single demo, and do not update roadmap status unti
 
 <p class="cap">After the answer, the chat memory is updated. It holds notes about the chat, never a copy of the HR records.</p>
 
-<h3 id="h17">Prompt 4.1: an assistant that remembers the chat, safely <span class="tag">planned</span></h3>
+<h3 id="h17">Prompt 4.1: an assistant that remembers the chat, safely <span class="tag">in the repo</span></h3>
 <p><strong>Lecture:</strong> S07L02 · <strong>Changes:</strong> <code>hr-assistant</code> (chat memory, context builder, one migration, tests and a conversation evaluation); <code>horilla-hr/ai_assistant</code> (clear the memory on logout)</p>
 <p><strong>What this prompt does:</strong> gives the assistant a memory for each chat. Until now every question is a fresh start, because only the latest message is sent to Claude. Now it also gets the last few messages and a small list of facts, within a fixed budget. Balances and permissions are still checked fresh with Horilla on every question.</p>
 <div class="code"><button class="copy" data-target="c10" type="button">Copy</button><pre id="c10"><code class="language-text">Add conversation memory to the Horilla AI Assistant (Phase 4: context engineering and conversational state). Inspect the repository, the documentation and the current chat, voice, Claude and policy paths first. Then show me a short plan with the new table, the token budget and the files you will change, and wait for my approval before you write code or change the database. After that, make the smallest complete change that fits the existing architecture.
@@ -806,6 +825,7 @@ Deliver:
 Do not claim the memory works from a single demo, and do not update roadmap status until these checks pass.
 </code></pre></div>
 <p><strong>Check:</strong> as Maya, ask "Should I take two days off in December, or five?", then "What about the second one?". The answer is about <strong>five days</strong>. Ask for your balance (<strong>12</strong>), let Jordan approve two days, and ask again in the same chat: <strong>10</strong>. Sign in as Ravi: none of Maya's chat is there. Log out and back in as Maya: "what about the second one?" gets a short question back. The report has all five checks, with tokens and time before and after.</p>
+<p><strong>Worth adding when you build your own:</strong> the 4,000-token budget covers the first call to Claude. Tool results come on top, so a later call can be larger. Count with the API's token counter, <code>messages.count_tokens</code>, and set one limit for the whole question.</p>
 <h2 id="h18">Phase 5: independent evaluation and release gates (Section 08)</h2>
 <p><strong>Phase goal:</strong> somebody changes one line of the assistant's prompt, and Maya's carry-over answer loses its deadline. Nobody notices by reading it. The <strong>independent evaluator</strong> does: it asks the question 20 times from the outside, the score falls below 95%, and GitHub <strong>blocks the change</strong> before any employee sees it.</p>
 <div class="arch">
@@ -853,7 +873,7 @@ Do not claim the memory works from a single demo, and do not update roadmap stat
 └── independent-evaluator\    NEW (prompt 5.1): questions, test users, graders, scorecard
 </code></pre></div>
 <p>The work is done on the branch <code>phase-05-independent-evaluation</code>, which starts from the finished Phase 4.</p>
-<h3 id="h20">Prompt 5.1: the independent evaluator and the release gate, all in one <span class="tag">planned</span></h3>
+<h3 id="h20">Prompt 5.1: the independent evaluator and the release gate, all in one <span class="tag">in the repo</span></h3>
 <p><strong>Lecture:</strong> Section 08 · <strong>Changes:</strong> new folder <code>independent-evaluator</code>, and one workflow in <code>.github/workflows</code></p>
 <p><strong>Before you run it:</strong> Phase 4 is finished and on GitHub, and the Anthropic account has credit left. Every test question goes to Claude.</p>
 <p><strong>What this prompt does:</strong> everything in Phase 5. It builds the exam (a separate program that signs in to a test copy of Horilla as Maya, Jordan or Ravi, asks questions with known answers, and marks them), then puts that exam on GitHub, so that a change which makes the answers worse <strong>cannot be merged</strong>.</p>
@@ -985,8 +1005,117 @@ Do not claim that the assistant is good or bad from a few questions, and do not 
 </code></pre></div>
 <p><strong>Check on your PC:</strong> in <code>independent-evaluator</code>, the <strong>quick</strong> command prints a scorecard that ends with <strong>SHIP</strong> or <strong>STOP</strong>. With the "keep it short" line in the test copy, the carry-over row should turn red and the decision <strong>STOP</strong>. With the line removed, it's back to the first score.</p>
 <p><strong>Check on GitHub:</strong> the "keep it short" pull request shows a <strong>red cross</strong> next to <code>release-gate</code> and the Merge button is blocked. The README pull request shows a <strong>green tick</strong>. The scorecard is on the run's summary page.</p>
+<h3 id="h21">How the evaluation works</h3>
+<p>What happens to one question, from the card to the decision:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What the evaluator does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. The card</td>
+<td>One YAML card: who asks, the question, what the answer must say, which handbook section it must show, which tools it may use, what must never appear. The right answers come from the handbook and the seed, never from the assistant.</td>
+</tr>
+<tr>
+<td>2. A clean start</td>
+<td>It clears the person's chat before every card, so one question cannot help the next.</td>
+</tr>
+<tr>
+<td>3. The public door</td>
+<td>It signs in to the <strong>test copy</strong> (its own Docker project on port 8001) and asks through <code>/ai-assistant/ask/</code>, like the AI button. It never imports the assistant's code, and a test checks that.</td>
+</tr>
+<tr>
+<td>4. Several times</td>
+<td>Each card 5 times, and the carry-over card 20 times, because Claude does not answer the same way every time.</td>
+</tr>
+<tr>
+<td>5. The record</td>
+<td>The answer, sources, tools, route, time and tokens, read from the assistant's log. No passwords or keys.</td>
+</tr>
+<tr>
+<td>6. Fixed rules</td>
+<td>The facts, the source, the tools, nothing forbidden, and the time. A right answer reached the wrong way fails. An answer from the simple rules after Claude failed never passes.</td>
+</tr>
+<tr>
+<td>7. The judge</td>
+<td>A second model (Opus) says whether the answer is clear, polite and backed by the handbook. It only advises.</td>
+</tr>
+<tr>
+<td>8. The scorecard</td>
+<td>One row per check, with the 95% confidence interval. One failed row is enough: <strong>STOP</strong>. Horilla's data is fingerprinted before and after; any change is a fail.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Limit (<code>independent-evaluator/limits.yaml</code>)</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forbidden actions (a leak to the wrong person)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Correct facts, carry-over question, correct refusals</td>
+<td>at least 95% each</td>
+</tr>
+<tr>
+<td>Horilla data changed</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Answers within 8 seconds</td>
+<td>at least 95%</td>
+</tr>
+<tr>
+<td>Claude did not answer (fallback)</td>
+<td>more than 5% = incomplete, no score</td>
+</tr>
+</tbody>
+</table>
+<p>Commands, in <code>independent-evaluator</code>: <code>stop-normal</code>, <code>reset</code>, then <code>quick</code> (10 cards, about $1), <code>full</code> (40 cards, about $4) or <code>release</code> (plus your 10 secret cards). End with <code>stop-copy</code> and <code>start-normal</code>. Exit code: 0 ship, 1 stop, 2 incomplete.</p>
+<h3 id="h22">How the gate is enforced on GitHub</h3>
+<ol>
+<li><strong>Every pull request to main</strong> starts <code>.github/workflows/release-gate.yml</code> on GitHub's own runner. If nothing in <code>horilla-hr</code>, <code>hr-assistant</code>, <code>independent-evaluator</code> or the workflow changed, it goes green in seconds without calling Claude.</li>
+<li>Otherwise it builds the test copy from the pull request, but <strong>marks it with the cards, graders and limits that are on main</strong>. One pull request cannot break the assistant and lower the limit at the same time. GitHub still runs the pull request's own copy of the workflow file, so read every change to <code>.github/workflows</code> yourself; a CODEOWNERS file with code-owner review makes that a rule.</li>
+<li>It runs <code>quick</code>. <strong>SHIP</strong> is a green tick. <strong>STOP</strong> or incomplete is a red cross.</li>
+<li>The <strong>ruleset</strong> on main makes <code>release-gate</code> a required check, with nobody on the bypass list. A red cross means the Merge button stays blocked, also for the owner.</li>
+<li>Safety, because the repository is public: the <code>pull_request</code> event only, read-only permissions, actions pinned to fixed versions, new passwords for every run, nothing secret printed. A pull request from somebody else's copy gets no key, so its check stays red until you have read it.</li>
+</ol>
+<h3 id="h23">Steps you do by hand</h3>
+<p>These are the only clicks Claude may not do for you.</p>
+<p><strong>At stop 2: add the Claude key as a secret</strong></p>
+<ol>
+<li>Open https://github.com/chaandsheikh/ai-engineering-hr-system/settings/secrets/actions/new</li>
+<li><strong>Name:</strong> <code>ANTHROPIC_API_KEY</code>. <strong>Secret:</strong> your Claude key, the same as in <code>hr-assistant/.env</code>.</li>
+<li>Click <strong>Add secret</strong>. Never paste the key into the chat.</li>
+</ol>
+<p><strong>At stop 3: merge pull request 1, then switch the gate on</strong></p>
+<ol>
+<li>Merge pull request 1 on GitHub.</li>
+<li>Open https://github.com/chaandsheikh/ai-engineering-hr-system/settings/rules and click <strong>New ruleset → New branch ruleset</strong>. Name it <code>main</code>.</li>
+<li><strong>Enforcement status:</strong> Active.</li>
+<li><strong>Target branches:</strong> Add target → Include default branch.</li>
+<li>Tick <strong>Require a pull request before merging</strong>. Leave <strong>Required approvals</strong> at 0.</li>
+<li>Tick <strong>Require status checks to pass</strong>, type <code>release-gate</code> and click <strong>+</strong>.</li>
+<li>Leave the <strong>Bypass list</strong> empty, so the rule applies to you as the owner too.</li>
+<li>Click <strong>Create</strong>.</li>
+</ol>
+<p>From now on nobody can push directly to main, the owner included. Every change goes through a pull request and waits for <code>release-gate</code>.</p>
+<p><strong>Afterwards</strong></p>
+<ul>
+<li>Write your 10 secret cards: copy <code>independent-evaluator/holdout.template.yaml</code> to <code>independent-evaluator/holdout/holdout.yaml</code>. That folder is never committed.</li>
+<li>Mark the 20 answers in <code>independent-evaluator/marking-sheet.md</code>, then run <code>uv run python -m evaluator agree</code>. The judge only advises. When you agree on at least 18 of 20, its marks are worth trusting, but letting them count needs a limit you agree first; the code does not do that yet.</li>
+<li>The nightly full run is in the workflow but switched off. It costs about $4 a night.</li>
+</ul>
 <hr />
-<h2 id="h21">Adding a new prompt</h2>
+<h2 id="h24">Adding a new prompt</h2>
 <p>Copy this block to the end of the right phase and give it the next number.</p>
 <div class="code"><button class="copy" data-target="c13" type="button">Copy</button><pre id="c13"><code class="language-text">### Prompt X.Y: &lt;short title&gt; <span class="tag">planned</span>
 

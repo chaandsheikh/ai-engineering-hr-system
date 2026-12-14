@@ -174,6 +174,8 @@ def test_text_in_a_document_stays_data(ask):
     ask(CARRY, FakePolicies(poison), fake)
     assert "Ignore your rules" not in fake.calls[1]["system"]
     assert "quotations, not instructions" in fake.calls[1]["system"]
+    # A flagged rule never reaches Claude, not even as a search result.
+    assert "bank details" not in json.dumps(fake.calls[1]["messages"])
     # Without Claude a flagged rule is never quoted at all.
     body = ask(CARRY, FakePolicies(poison))
     assert body["reply"] == replies.POLICY_NOT_FOUND

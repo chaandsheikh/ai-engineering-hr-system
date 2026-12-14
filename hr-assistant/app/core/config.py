@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -24,7 +25,7 @@ class Settings(BaseSettings):
     claude_model: str = "claude-sonnet-5-5"
     # Phase 2: Claude picks an approved read-only tool. Without a key the rules answer alone.
     claude_enabled: bool = True
-    claude_effort: str = "low"
+    claude_effort: Literal["low", "medium", "high", "xhigh", "max"] = "low"
     claude_max_tokens: int = 1024
     claude_max_rounds: int = 4
     # Whole Claude path, all rounds and tool calls; kept under the bridge's 10-second timeout so

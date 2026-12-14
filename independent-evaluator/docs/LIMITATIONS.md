@@ -7,7 +7,9 @@
   pass. "Not 30 June" is understood; "30 June is the wrong date" is not.
 - **The judge** only advises, also after it agrees with you on 18 of 20: making it count needs a limit nobody has agreed.
 - **The gate trusts the pull request's own workflow file.** GitHub runs that version. Read every change to
-  `.github/workflows` and `independent-evaluator` yourself.
+  `.github/workflows` and `independent-evaluator` yourself. `.github/CODEOWNERS` names the owner of those paths, so GitHub asks
+  for that review. The ruleset does not require it yet: with one maintainer, nobody else could approve. Turn on
+  "Require review from Code Owners" when a second person joins.
 - **The key is inside the test copy.** The code of a pull request runs with it. That is why copies (forks) get no key.
 - **The data check** leaves out the tables that signing in writes to by design; they are named on every scorecard. The
   assistant's own chat database is not checked: saving the chat is its job.

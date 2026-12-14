@@ -119,6 +119,15 @@ def test_the_summary_is_short_and_holds_only_the_employees_questions():
 # --- the notes: only what the employee said --------------------------------------------------
 
 
+def test_a_date_can_build_on_the_topic_from_an_earlier_message():
+    # "December" was said in the first message, which is already noted as the topic.
+    old = {"topic": "days off in December", "options": ["2 days", "5 days"]}
+    raw = {"topic": "days off in December", "options": ["2 days", "5 days"],
+           "new_facts": ["can't take Friday 18 December"]}  # fmt: skip
+    state = context.merge_notes(old, raw, "I can't take Friday the 18th.")
+    assert state["facts"] == ["can't take Friday 18 December"]
+
+
 def test_notes_keep_options_in_order_and_the_employees_dates():
     new = {
         "topic": "days off in December",

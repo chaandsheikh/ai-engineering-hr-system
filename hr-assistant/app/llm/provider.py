@@ -50,6 +50,12 @@ class ProviderReply:
         ]
 
 
+def _error_type(exc: anthropic.APIStatusError) -> str:
+    body = exc.body if isinstance(exc.body, dict) else {}
+    error = body.get("error") if isinstance(body.get("error"), dict) else {}
+    return str(error.get("type") or "unknown")
+
+
 class ClaudeProvider:
     def __init__(self, settings: Settings):
         self.model = settings.claude_model
@@ -88,6 +94,11 @@ class ClaudeProvider:
             raise ProviderUnavailable("rate_limited") from None
         except anthropic.AuthenticationError:
             raise ProviderUnavailable("authentication") from None
+        except anthropic.BadRequestError as exc:
+            # Our request is wrong (model name, setting, tool schema), not Claude being down: the
+            # rules still answer, but this is logged as an error so it is fixed, not ignored.
+            logger.error("claude rejected the request status=400 type=%s", _error_type(exc))
+            raise ProviderUnavailable("bad_request") from None
         except anthropic.APIStatusError as exc:
             raise ProviderUnavailable(f"http_{exc.status_code}") from None
 

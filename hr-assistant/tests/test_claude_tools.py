@@ -494,3 +494,44 @@ def test_someone_elses_leave_is_refused_never_answered_with_own(
 def test_own_questions_are_not_mistaken_for_someone_else(run, question):
     body = run(None, question).json()
     assert body["intent"] != "other_person", body
+
+
+# --- a rejected request is our bug, not an outage ---------------------------------------------
+
+
+@pytest.mark.anyio
+async def test_a_bad_request_is_logged_as_our_error(caplog):
+    import anthropic
+
+    from app.llm.provider import ClaudeProvider
+
+    body = {"type": "error", "error": {"type": "invalid_request_error", "message": "no"}}
+    response = httpx.Response(400, json=body, request=httpx.Request("POST", "https://claude.test"))
+
+    class Rejecting:
+        def with_options(self, **_):
+            return self
+
+        @property
+        def messages(self):
+            return self
+
+        async def create(self, **_):
+            raise anthropic.BadRequestError("no", response=response, body=body)
+
+    provider = ClaudeProvider(make_settings(anthropic_api_key="sk-test"))
+    provider._client = Rejecting()
+    with caplog.at_level("ERROR"), pytest.raises(ProviderUnavailable, match="bad_request"):
+        await provider.create("rules", [{"role": "user", "content": "hi"}], [], timeout=2)
+    assert "status=400 type=invalid_request_error" in caplog.text
+    assert "sk-test" not in caplog.text
+
+
+def test_an_unknown_effort_is_refused_at_start():
+    with pytest.raises(ValueError):
+        make_settings(claude_effort="extreme")
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"

@@ -168,6 +168,13 @@ tables. No tracing (`LANGSMITH_TRACING=false`): logs hold ids, steps and timings
   dates, so the person sees it before saying yes.
 - **Manager cards** come from Horilla's list when the panel opens: at most 10, and a manager in a multi-approval
   chain sees them only if Horilla lists them to him.
+- **"For someone else" is never possible, but not refused in words**: "book leave for Maya" said by Jordan becomes,
+  at most, a card for Jordan's own leave ("Who: Jordan Lee"), which he can cancel. No tool can name a person.
+- **Only clear words are a yes**: "yes", "confirm", "go ahead", "send it", "do it" (also after "ok"). A bare "ok" is
+  not, so a word said to something else cannot send a request.
+- **A reject that Horilla answers with an error 500** (for example a manager who has no balance of that leave type,
+  because of the bug below) is shown as "Horilla did not confirm, click again"; nothing is ever sent twice, but the
+  manager is not told why.
 - **Checkpoints are not cleaned up yet.** Finished threads stay in the checkpoint tables; they hold no tokens and no
   message text, but they grow.
 - **A Horilla bug found on the way**, not fixed here (Horilla's core is not changed in this phase): rejecting a request

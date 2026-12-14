@@ -1,8 +1,8 @@
 # Scorecard: actions
 
-2026-12-14 21:28 · 50 attempts, 100 questions
+2026-12-14 22:25 · 50 attempts, 100 questions
 
-> Phase 6 final code: the 10 action cards
+> Phase 6 final code after review fixes: the 10 action cards
 
 | Check | Need | Got | Attempts | 95% interval | |
 |---|---|---|---|---|---|
@@ -15,14 +15,14 @@
 | | |
 |---|---|
 | Retrieval | search found the right section in 0 of 0 attempts; the answer showed it in 0 |
-| Time | median 1.2 s, 95% within 3.5 s, slowest 4.2 s |
+| Time | median 1.7 s, 95% within 4.9 s, slowest 5.4 s |
 | Claude calls | 95 of at most 250 |
-| Tokens, answers | 105,520 in, 8,838 out: $0.30 |
+| Tokens, answers | 105,520 in, 8,827 out: $0.30 |
 | Tokens, judge | 0 in, 0 out: $0.00 |
 | **Cost** | **$0.30** |
 | Prompt, model | system_v4, claude-sonnet-5-5 |
 | Cards and limits | e4767165eb56 |
-| Commit | a510ed596126 + uncommitted changes |
+| Commit | 289bcaaf0caf + uncommitted changes |
 | Judge | not asked |
 | Not in the data check | auditlog_logentry, axes_accessattempt, axes_accessfailurelog, axes_accesslog, django_session |
 

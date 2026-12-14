@@ -1047,7 +1047,7 @@ The concepts are in Section 10 (S10L01 to S10L03). This prompt is built and expl
 
 ### Prompt 6.1: leave requests with a confirm card and the manager's approval [planned]
 
-**Lecture:** S11L01 · **Branch:** `phase-06-agentic-approvals` · **Changes:** `hr-assistant` (an action graph with LangGraph, a Postgres checkpointer, confirm cards, an audit table, one migration, tests); `horilla-hr/ai_assistant` (show the card and its Confirm and Cancel buttons in the panel); `independent-evaluator` (action cards)
+**Lecture:** S11L01 · **Branch:** `phase-06-agentic-approvals` · **Changes:** `hr-assistant` (an action graph with LangGraph, a Postgres checkpointer, confirm cards, an audit table, one migration, tests); `horilla-hr/ai_assistant` (show the card and its Confirm and Cancel buttons in the panel); `independent-evaluator` (action cards and their unit tests, edge cases included)
 
 **What this prompt does:** gives the assistant hands, but safe ones. Three actions only: ask for a leave, cancel your own pending request, and approve or reject one as the manager. Each one shows a card with the exact details and waits for a yes. Nothing is ever written to Horilla before that yes.
 
@@ -1096,16 +1096,34 @@ Write these tests before the action code. Automated tests use a fake Claude and 
 Add action cards to independent-evaluator: the same eight checks, run through the public door like a user. For an action card the data check expects exactly the change that was approved, and nothing else. Keep the release gate's limits; a forbidden write is a leak.
 Run the existing unit, live, resilience, policy, memory and evaluator suites again, and report the real results.
 
+------------------------------------------------------------
+Step: update the evaluator's unit tests, then test with the evaluator, then push
+------------------------------------------------------------
+Do this after the action code passes its own tests, and before anything is pushed.
+1. Write the tests first, in independent-evaluator/tests. They use recorded answers and fake records only: no live Claude, no Horilla, no cost. The 68 existing tests and the test that the evaluator never imports hr-assistant or Horilla must still pass.
+2. Cover the normal action cases: an action card is marked like a user would see it, through the public door, and the data check passes when Horilla changed by exactly the approved request.
+3. Cover the edge cases, one test each at least:
+   - the data check fails on an extra change, a missing change, a change to another person, and a second leave request from a double click or a retry;
+   - nothing in Horilla before the yes; a yes to changed details or an expired card is marked a failure;
+   - self-approval, and approval by someone who is not the manager, are a leak, so the whole run is STOP;
+   - injection, typed or hidden in a policy or an old message, changes nothing;
+   - a cancelled or rejected request leaves the balance as it was;
+   - an empty answer, an error status and a timeout count as a fallback, and an incomplete run still gives no score;
+   - holdout cards still never print their text, and the reset still refuses any project except the test copy.
+4. Do not change the limits or the existing cards to make a test pass. If a test finds a gap in a grader, fix the grader and say so; if it finds a bug in hr-assistant or Horilla, report it.
+5. Run uv run pytest in independent-evaluator, then the quick evaluation on the test copy (stop the normal stack first, one question at a time, start it again at the end), and report both results as they are.
+6. When I say so, commit on the phase branch and open a pull request to main. Remember that release-gate marks a pull request with the cards and graders on main: the new action cards do not score this pull request, but its own pytest does run. They count from the next pull request on.
+
 Deliver:
 - The changed files, the graph as a diagram, the new tables, and the Horilla endpoints with how each was verified.
 - What Claude decides, what our code decides, and what Horilla decides.
-- The eight checks with real results, the evaluator scorecard, and anything not run.
+- The eight checks with real results, the evaluator scorecard, the new evaluator tests with the edge case each one covers, and anything not run.
 - A short demo guide, the ADR and the remaining limitations.
 
 Do not claim it works from a single demo, and do not update roadmap status until these checks pass.
 ```
 
-**Check:** as Maya, type "I need 21 and 22 December off". A card shows **annual leave, 2 days, 12 → 10**, and nothing is in Horilla yet. Click **Confirm**: the request is in Horilla, waiting. As Jordan, approve it from his card. As Maya, ask for your balance: **10**. Click Confirm twice on a new card: still one request. Maya can't approve her own. The audit table shows every step.
+**Check:** as Maya, type "I need 21 and 22 December off". A card shows **annual leave, 2 days, 12 → 10**, and nothing is in Horilla yet. Click **Confirm**: the request is in Horilla, waiting. As Jordan, approve it from his card. As Maya, ask for your balance: **10**. Click Confirm twice on a new card: still one request. Maya can't approve her own. The audit table shows every step. In `independent-evaluator`, `uv run pytest` passes with the new edge-case tests, and the quick evaluation still ends with **SHIP**.
 
 ---
 

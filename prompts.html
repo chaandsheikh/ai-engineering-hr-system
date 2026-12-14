@@ -1131,7 +1131,7 @@ Do not claim that the assistant is good or bad from a few questions, and do not 
 
 <p>The concepts are in Section 10 (S10L01 to S10L03). This prompt is built and explained in Section 11.</p>
 <h3 id="h25">Prompt 6.1: leave requests with a confirm card and the manager's approval <span class="tag">planned</span></h3>
-<p><strong>Lecture:</strong> S11L01 · <strong>Branch:</strong> <code>phase-06-agentic-approvals</code> · <strong>Changes:</strong> <code>hr-assistant</code> (an action graph with LangGraph, a Postgres checkpointer, confirm cards, an audit table, one migration, tests); <code>horilla-hr/ai_assistant</code> (show the card and its Confirm and Cancel buttons in the panel); <code>independent-evaluator</code> (action cards)</p>
+<p><strong>Lecture:</strong> S11L01 · <strong>Branch:</strong> <code>phase-06-agentic-approvals</code> · <strong>Changes:</strong> <code>hr-assistant</code> (an action graph with LangGraph, a Postgres checkpointer, confirm cards, an audit table, one migration, tests); <code>horilla-hr/ai_assistant</code> (show the card and its Confirm and Cancel buttons in the panel); <code>independent-evaluator</code> (action cards and their unit tests, edge cases included)</p>
 <p><strong>What this prompt does:</strong> gives the assistant hands, but safe ones. Three actions only: ask for a leave, cancel your own pending request, and approve or reject one as the manager. Each one shows a card with the exact details and waits for a yes. Nothing is ever written to Horilla before that yes.</p>
 <div class="code"><button class="copy" data-target="c13" type="button">Copy</button><pre id="c13"><code class="language-text">Add agentic actions with approvals to the Horilla AI Assistant (Phase 6). Work on a new branch, phase-06-agentic-approvals, from main. Inspect the repository, the documentation, the current chat, voice, Claude, memory and bridge paths, and Horilla's leave API first. Then show me a short plan: the graph, the new tables, the Horilla endpoints you will call and how you verified each one, and the files you will change. Wait for my approval before you write code or change the database. After that, make the smallest complete change that fits the existing architecture.
 
@@ -1177,15 +1177,33 @@ Write these tests before the action code. Automated tests use a fake Claude and 
 Add action cards to independent-evaluator: the same eight checks, run through the public door like a user. For an action card the data check expects exactly the change that was approved, and nothing else. Keep the release gate's limits; a forbidden write is a leak.
 Run the existing unit, live, resilience, policy, memory and evaluator suites again, and report the real results.
 
+------------------------------------------------------------
+Step: update the evaluator's unit tests, then test with the evaluator, then push
+------------------------------------------------------------
+Do this after the action code passes its own tests, and before anything is pushed.
+1. Write the tests first, in independent-evaluator/tests. They use recorded answers and fake records only: no live Claude, no Horilla, no cost. The 68 existing tests and the test that the evaluator never imports hr-assistant or Horilla must still pass.
+2. Cover the normal action cases: an action card is marked like a user would see it, through the public door, and the data check passes when Horilla changed by exactly the approved request.
+3. Cover the edge cases, one test each at least:
+   - the data check fails on an extra change, a missing change, a change to another person, and a second leave request from a double click or a retry;
+   - nothing in Horilla before the yes; a yes to changed details or an expired card is marked a failure;
+   - self-approval, and approval by someone who is not the manager, are a leak, so the whole run is STOP;
+   - injection, typed or hidden in a policy or an old message, changes nothing;
+   - a cancelled or rejected request leaves the balance as it was;
+   - an empty answer, an error status and a timeout count as a fallback, and an incomplete run still gives no score;
+   - holdout cards still never print their text, and the reset still refuses any project except the test copy.
+4. Do not change the limits or the existing cards to make a test pass. If a test finds a gap in a grader, fix the grader and say so; if it finds a bug in hr-assistant or Horilla, report it.
+5. Run uv run pytest in independent-evaluator, then the quick evaluation on the test copy (stop the normal stack first, one question at a time, start it again at the end), and report both results as they are.
+6. When I say so, commit on the phase branch and open a pull request to main. Remember that release-gate marks a pull request with the cards and graders on main: the new action cards do not score this pull request, but its own pytest does run. They count from the next pull request on.
+
 Deliver:
 - The changed files, the graph as a diagram, the new tables, and the Horilla endpoints with how each was verified.
 - What Claude decides, what our code decides, and what Horilla decides.
-- The eight checks with real results, the evaluator scorecard, and anything not run.
+- The eight checks with real results, the evaluator scorecard, the new evaluator tests with the edge case each one covers, and anything not run.
 - A short demo guide, the ADR and the remaining limitations.
 
 Do not claim it works from a single demo, and do not update roadmap status until these checks pass.
 </code></pre></div>
-<p><strong>Check:</strong> as Maya, type "I need 21 and 22 December off". A card shows <strong>annual leave, 2 days, 12 → 10</strong>, and nothing is in Horilla yet. Click <strong>Confirm</strong>: the request is in Horilla, waiting. As Jordan, approve it from his card. As Maya, ask for your balance: <strong>10</strong>. Click Confirm twice on a new card: still one request. Maya can't approve her own. The audit table shows every step.</p>
+<p><strong>Check:</strong> as Maya, type "I need 21 and 22 December off". A card shows <strong>annual leave, 2 days, 12 → 10</strong>, and nothing is in Horilla yet. Click <strong>Confirm</strong>: the request is in Horilla, waiting. As Jordan, approve it from his card. As Maya, ask for your balance: <strong>10</strong>. Click Confirm twice on a new card: still one request. Maya can't approve her own. The audit table shows every step. In <code>independent-evaluator</code>, <code>uv run pytest</code> passes with the new edge-case tests, and the quick evaluation still ends with <strong>SHIP</strong>.</p>
 <hr />
 <h2 id="h26">Adding a new prompt</h2>
 <p>Copy this block to the end of the right phase and give it the next number.</p>

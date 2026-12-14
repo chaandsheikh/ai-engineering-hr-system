@@ -39,7 +39,13 @@ def make_http_client(settings: Settings) -> httpx.AsyncClient:
 async def get_json(http: httpx.AsyncClient, path: str, token: str) -> Any:
     """GET a Horilla API path with the user's token and map failures to our errors."""
     try:
-        response = await http.get(path, headers={"Authorization": f"Bearer {token}"})
+        try:
+            response = await http.get(path, headers={"Authorization": f"Bearer {token}"})
+        except httpx.RemoteProtocolError:
+            # Horilla closed a kept-alive connection just as it was reused (seen on the test copy,
+            # 14 Dec 2026). A read is safe to send once more; a write never is (see write()).
+            logger.info("horilla closed the connection, asking once more path=%s", path)
+            response = await http.get(path, headers={"Authorization": f"Bearer {token}"})
     except httpx.TimeoutException:
         logger.warning("horilla timeout path=%s", path)
         raise Unavailable("Horilla took too long to answer.") from None
@@ -83,3 +89,24 @@ def _safe_json(response: httpx.Response) -> Any:
         return response.json()
     except ValueError:
         return None
+
+
+async def write(http: httpx.AsyncClient, method: str, path: str, token: str, body=None):
+    """One write, as the user. Returns (status, json or None). Only app/actions/horilla_leave.py
+    calls this, with fixed paths; a timeout is Unavailable, because the write may have happened."""
+    try:
+        response = await http.request(
+            method, path, headers={"Authorization": f"Bearer {token}"}, json=body
+        )
+    except httpx.TimeoutException:
+        logger.warning("horilla write timeout path=%s", path)
+        raise Unavailable("Horilla took too long to answer.") from None
+    except httpx.TransportError as exc:
+        logger.warning("horilla write unreachable path=%s error=%s", path, type(exc).__name__)
+        raise Unavailable("Horilla cannot be reached right now.") from None
+    logger.info("horilla write method=%s path=%s status=%s", method, path, response.status_code)
+    if response.status_code == 401 and not isinstance(_safe_json(response), dict):
+        raise NotSignedIn("Please sign in to Horilla again.")
+    if response.status_code >= 500:
+        raise Unavailable("Horilla could not answer right now.")
+    return response.status_code, _safe_json(response)

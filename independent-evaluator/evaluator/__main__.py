@@ -10,14 +10,23 @@ from dataclasses import asdict
 
 import yaml
 
-from evaluator import cards, judge, report, testcopy
+from evaluator import actions, cards, judge, report, testcopy
 from evaluator.cards import ROOT, BadCards
 from evaluator.runner import CallLimit, Door, Log, run_cards
 
-RUNS = ("quick", "full", "release", "carry-over")
+RUNS = ("quick", "full", "release", "carry-over", "actions")
+
+
+def choose_actions(command: str) -> list[actions.ActionCard]:
+    """Action cards (Phase 6). They write to the test copy, which is put back after each attempt."""
+    if command in ("full", "release", "actions"):
+        return actions.load()
+    return [c for c in actions.load() if c.quick] if command == "quick" else []
 
 
 def choose(command: str) -> list[cards.Card]:
+    if command == "actions":
+        return []
     both = cards.load("development") + cards.load("regression")
     if command == "quick":
         return [c for c in both if c.quick]
@@ -33,16 +42,17 @@ def choose(command: str) -> list[cards.Card]:
 
 def run(command: str) -> int:
     config = yaml.safe_load((ROOT / "limits.yaml").read_text("utf-8"))
-    chosen = choose(command)
+    chosen, acting = choose(command), choose_actions(command)
     testcopy.need_alone()
     password = testcopy.login()
     folder = ROOT / "runs" / f"{report.stamp()}-{command}"
     folder.mkdir(parents=True)
-    budget, log = CallLimit(config["claude_calls"][command]), Log()
+    calls = config["claude_calls"]
+    budget, log = CallLimit(calls.get(command, calls["quick"])), Log()
     door = Door(password, budget, log)
     stopped, attempts, start = None, [], time.monotonic()
     try:
-        for who in sorted({c.who for c in chosen}):
+        for who in sorted({c.who for c in chosen} | ({"maya", "jordan", "ravi"} if acting else set())):
             door.sign_in(who)
         before = testcopy.fingerprint()
         with (folder / "raw.jsonl").open("w", encoding="utf-8") as raw:
@@ -60,6 +70,8 @@ def run(command: str) -> int:
             try:
                 _, stopped = run_cards(chosen, door, budget, config["attempts"],
                                        config["limits"]["answer_seconds"], record)  # fmt: skip
+                if acting and not stopped:
+                    _, stopped = actions.run_cards(acting, door, testcopy, budget, config["attempts"]["normal"], record)
             except Exception as exc:  # whatever happened, the run is not a score
                 stopped = f"the run broke off ({type(exc).__name__})"
         changed = testcopy.changed(before, testcopy.fingerprint())
@@ -72,7 +84,7 @@ def run(command: str) -> int:
         if config["judge_model"] != door.model:
             seen = {}
             for a in attempts:
-                if a.card.set != "holdout":
+                if a.card.set not in ("holdout", "actions"):  # the judge marks answers, not actions
                     seen.setdefault(a.card.id, a)
             for a in seen.values():
                 if not budget.reached:

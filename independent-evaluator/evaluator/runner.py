@@ -54,24 +54,36 @@ def run_cards(
 class Log:
     """Follows the assistant's log. Only counts, tool names and section numbers are read."""
 
-    def __init__(self, container: str = CONTAINER):
+    def __init__(self, container: str = CONTAINER, command: Callable[[str | None], list[str]] | None = None):
         self.lines: list[dict] = []
-        self.process = subprocess.Popen(
-            ["docker", "logs", "-f", "--tail", "0", container],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-        )  # fmt: skip
+        self.closed = False
+        # A restart of the assistant (action card A06) ends `docker logs -f`: follow again from where it ended.
+        self.command = command or (lambda since: ["docker", "logs", "-f", *(["--since", since] if since else
+                                                                                ["--tail", "0"]), container])  # fmt: skip
+        self.process = self._follow(None)
         threading.Thread(target=self._read, daemon=True).start()
 
+    def _follow(self, since: str | None) -> subprocess.Popen:
+        return subprocess.Popen(self.command(since), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                encoding="utf-8")  # fmt: skip
+
     def _read(self):
-        for line in self.process.stdout:
-            try:
-                entry = json.loads(line)
-                if isinstance(entry, dict):
-                    self.lines.append({k: str(entry.get(k, "")) for k in ("logger", "request_id", "message")})
-            except ValueError:
-                pass
+        while True:
+            for line in self.process.stdout:
+                try:
+                    entry = json.loads(line)
+                    if isinstance(entry, dict):
+                        self.lines.append({k: str(entry.get(k, "")) for k in ("logger", "request_id", "message")})
+                except ValueError:
+                    pass
+            if self.closed:
+                return
+            ended = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 1))  # a line twice beats none
+            time.sleep(1)
+            self.process = self._follow(ended)
 
     def close(self):
+        self.closed = True
         self.process.terminate()
 
 
@@ -133,6 +145,29 @@ class Door:
             status, str(body.get("reply", "")), str(body.get("route", "")), list(body.get("tools_used", [])),
             list(body.get("sources", [])), seconds, counted["tokens_in"], counted["tokens_out"], counted["found"],
         )  # fmt: skip
+
+    def act(self, who: str, method: str, path: str, body: dict | None = None) -> tuple[int, dict, float, str]:
+        """An action step through the panel's own addresses: /ai-assistant/ask/ or /ai-assistant/actions/."""
+        client, headers = self.sign_in(who)
+        asked, started = len(self.log.lines), time.perf_counter()
+        try:
+            answer = client.request(method, path, json=body, headers=headers)
+            status = answer.status_code
+            data = answer.json()
+        except (httpx.HTTPError, ValueError):
+            status, data = 0, {}
+        seconds = time.perf_counter() - started
+        if path.endswith("/ask/"):
+            self._wait_for_notes(asked)
+        lines = self.log.lines[self.mark :]
+        counted = count(lines)
+        self.mark = len(self.log.lines)
+        self.budget.used += counted["calls"]
+        for line in lines:
+            if self.model == "unknown" and (m := re.search(r"^claude .*\bmodel=(\S+)", line["message"])):
+                self.model = m[1]
+        data = data if isinstance(data, dict) else {}
+        return status, data | {"_tokens": (counted["tokens_in"], counted["tokens_out"])}, seconds, str(data.get("route", ""))
 
     def _wait_for_notes(self, asked: int) -> None:
         """The assistant writes its chat notes after the answer: let that end before the next question."""

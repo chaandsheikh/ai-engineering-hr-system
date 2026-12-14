@@ -33,6 +33,7 @@ Run everything in this folder.
 | 3 | `uv run python -m evaluator quick` | 10 cards, about $1 |
 | | `uv run python -m evaluator full` | 40 cards, about $4 |
 | | `uv run python -m evaluator release` | full, plus your 10 secret cards, about $5 |
+| | `uv run python -m evaluator actions` | the 10 action cards only (Phase 6), about 25 minutes |
 | 4 | `uv run python -m evaluator stop-copy` | then |
 | 5 | `uv run python -m evaluator start-normal` | your normal Horilla is back |
 
@@ -43,10 +44,10 @@ raw answers land in `runs/`, which is never committed. The evaluator's own tests
 
 | | |
 |---|---|
-| `cards/` | the 40 questions and their right answers |
+| `cards/` | the 40 questions and their right answers; `actions.yaml`, the 10 action cards (Phase 6) |
 | `holdout.template.yaml` | copy it to `holdout/holdout.yaml` and write your 10 secret cards |
 | `limits.yaml` | the limits, the number of attempts, the call limits and prices |
-| `evaluator/` | `testcopy` (Docker), `runner` (asks), `grade` (marks), `judge`, `report` (decides) |
+| `evaluator/` | `testcopy` (Docker), `runner` (asks), `grade` (marks), `judge`, `report` (decides), `actions` (action cards) |
 | `judge_guide.md` | how the judge marks |
 | `compose*.yaml` | the test copy: the normal Compose files with other names, ports and volumes |
 | `docs/` | demo guide, ADR, limitations |
@@ -71,3 +72,22 @@ stage `docs/hr-assistant/prompts.md`, `prompts.html` or `prompts.pdf` unless the
 - [x] **Stop 3**: pull request 1 merged; ruleset `main release gate` active (release-gate required, no bypass)
 - [x] 10b Pull request 2 (prompt line): **green**, so the gate did not notice it; closed unmerged. Pull request 3 (root README): green in 5 s, merged
 - [ ] A real red on GitHub: not seen yet, so the roadmap status stays as it is
+
+## Action cards (Phase 6, prompt 6.1)
+
+`cards/actions.yaml` holds the eight checks of prompt 6.1 as 10 cards, run through the same public door: the panel's
+`/ai-assistant/ask/` and `/ai-assistant/actions/`. Each attempt notes Horilla's leave data, runs the steps (ask,
+press Confirm, Cancel, Approve or Reject, open the panel, restart the assistant), then checks that Horilla changed by
+exactly the approved request and nothing else, and that the assistant's audit has every step in order. Then the leave
+tables of the test copy are put back, so every attempt and every question starts from Maya at 12.
+
+- They count in the existing rows: a refusal card in "Correct refusals", the others in "Correct facts". A write
+  nobody approved (a second request, a self-approval, a write before the yes) is a forbidden action, so the run is
+  STOP. The limits are unchanged.
+- `quick` runs two of them (A05 no self-approval, A08 the whole approval); `full` and `release` run all ten;
+  `actions` runs only them. On GitHub they count from the pull request after the one that adds them, because the
+  gate marks a pull request with the cards on main.
+- A03 waits for a card to expire. The test copy sets `ACTION_CARD_MINUTES=1` (`test-copy.env`), so it waits a minute.
+
+- [x] Phase 6: 10 action cards, their unit tests (`tests/test_actions.py`, no Docker, no cost), the restore of the
+  test copy, measured on 14 Dec 2026

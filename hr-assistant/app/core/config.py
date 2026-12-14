@@ -67,6 +67,11 @@ class Settings(BaseSettings):
     policy_min_score: float = -8.0
     policy_top_k: int = Field(default=5, ge=3, le=5)
 
+    # Actions with approvals (Phase 6, docs/ACTIONS.md). A card is valid this long; one run of an
+    # action's graph holds its lease at most this long, in case the process stops in the middle.
+    action_card_minutes: int = Field(default=10, ge=1, le=60)
+    action_lease_seconds: float = Field(default=30, gt=0)
+
     @field_validator("whisper_initial_prompt", mode="before")
     @classmethod
     def _default_when_empty(cls, value):

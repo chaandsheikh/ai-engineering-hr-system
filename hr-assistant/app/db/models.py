@@ -158,3 +158,56 @@ class PolicyAudit(SQLModel, table=True):
     document_id: uuid.UUID
     company_id: int
     document: str
+
+
+class ActionRequest(SQLModel, table=True):
+    """One action, one LangGraph thread (docs/ACTIONS.md): the exact details, the card a yes is
+    bound to, and the send ledger with its request key. Who acts is the verified login."""
+
+    __tablename__ = "action_request"
+
+    thread_id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    kind: str  # request, cancel, decide
+    actor_employee_id: int
+    horilla_request_id: int | None = None
+    args: dict = Field(default_factory=dict, sa_column=Column(JSONB, nullable=False))
+    args_hash: str = ""
+    card_id: uuid.UUID | None = None
+    card: dict | None = Field(default=None, sa_column=Column(JSONB))
+    card_expires_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True))
+    )
+    # open, confirmed, sending, waiting, done, declined, superseded, failed
+    status: str = "open"
+    request_key: uuid.UUID = Field(default_factory=uuid.uuid4, unique=True)
+    lease_until: datetime | None = Field(default=None, sa_column=Column(DateTime(timezone=True)))
+    created_at: datetime = Field(
+        default_factory=_now, sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+    updated_at: datetime = Field(
+        default_factory=_now, sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+
+
+class ActionAudit(SQLModel, table=True):
+    """Every step of every action, append-only (a trigger refuses UPDATE, DELETE and TRUNCATE).
+    Ids, hashes, the card, the answer and Horilla's status: never message text or tokens."""
+
+    __tablename__ = "action_audit"
+
+    id: int | None = Field(default=None, sa_column=Column(BigInteger, Identity(), primary_key=True))
+    at: datetime = Field(
+        default_factory=_now, sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+    thread_id: uuid.UUID
+    kind: str
+    actor_employee_id: int
+    step: str
+    answer: str | None = None
+    args_hash: str | None = None
+    card_id: uuid.UUID | None = None
+    card: dict | None = Field(default=None, sa_column=Column(JSONB))
+    horilla_status: int | None = None
+    horilla_request_id: int | None = None
+    detail: str | None = None
+    event_key: str = Field(unique=True)

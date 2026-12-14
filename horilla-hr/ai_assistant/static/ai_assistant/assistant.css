@@ -238,3 +238,66 @@
 .ai-assistant__policies[hidden] {
     display: none;
 }
+
+/* Phase 6: a card with the exact details of an action, and its buttons. */
+.ai-assistant__card {
+    align-self: stretch;
+    margin: 4px 0;
+    padding: 10px 12px;
+    border: 1px solid #d0d7de;
+    border-left: 4px solid var(--ai-accent);
+    border-radius: 8px;
+    background: #fbfbfc;
+    list-style: none;
+    font-size: 13px;
+}
+
+.ai-assistant__card-title {
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.ai-assistant__card dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 10px;
+    margin: 0 0 8px;
+}
+
+.ai-assistant__card dt {
+    color: #57606a;
+}
+
+.ai-assistant__card dd {
+    margin: 0;
+}
+
+.ai-assistant__card-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.ai-assistant__card-buttons button {
+    flex: 1;
+    padding: 6px 8px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.ai-assistant__card-buttons button.ai-assistant__card-yes {
+    border-color: var(--ai-accent);
+    background: var(--ai-accent);
+    color: #fff;
+}
+
+.ai-assistant__card-buttons button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.ai-assistant__card-done {
+    color: #57606a;
+    font-style: italic;
+}

@@ -89,3 +89,38 @@ async def test_pagination_uses_page_numbers(respx_mock, http):
 @pytest.fixture
 def anyio_backend():
     return "asyncio"
+
+
+@pytest.mark.anyio
+@respx.mock(base_url=HORILLA)
+async def test_a_read_is_asked_once_more_when_horilla_drops_a_kept_alive_connection(
+    respx_mock, http
+):
+    route = respx_mock.get("/api/v1/leave/user-request/").mock(
+        side_effect=[httpx.RemoteProtocolError("Server disconnected"), httpx.Response(200, json={})]
+    )
+    assert await get_json(http, "/api/v1/leave/user-request/", "abc") == {}
+    assert route.call_count == 2
+
+
+@pytest.mark.anyio
+@respx.mock(base_url=HORILLA)
+async def test_a_read_dropped_twice_is_unavailable(respx_mock, http):
+    respx_mock.get("/api/v1/leave/user-request/").mock(
+        side_effect=httpx.RemoteProtocolError("Server disconnected")
+    )
+    with pytest.raises(Unavailable):
+        await get_json(http, "/api/v1/leave/user-request/", "abc")
+
+
+@pytest.mark.anyio
+@respx.mock(base_url=HORILLA)
+async def test_a_write_is_never_sent_twice_by_the_client(respx_mock, http):
+    from app.clients.horilla import write
+
+    route = respx_mock.post("/api/v1/leave/user-request/").mock(
+        side_effect=httpx.RemoteProtocolError("Server disconnected")
+    )
+    with pytest.raises(Unavailable):
+        await write(http, "POST", "/api/v1/leave/user-request/", "abc", {})
+    assert route.call_count == 1

@@ -223,7 +223,9 @@ def test_unknown_and_write_tools_are_refused_and_never_run(run, horilla_data, na
         tool_call(name, {"url": "http://web:8000/api/v1/leave/request/", "days": 2}),
         text("I can't submit or change anything; please use the Leave page in Horilla."),
     )
-    body = run(fake, "Submit a leave request for two days next week").json()
+    # A question, so it reaches Claude's read-only loop. "Submit a leave request..." is an action
+    # since Phase 6 and never reaches this loop (tests/integration/test_actions_database.py).
+    body = run(fake, "Could I have two days off next week?").json()
     result = fake.tool_results()[0]
     assert result["is_error"] is True and json.loads(result["content"])["error"] == "unknown_tool"
     assert body["tools_used"] == []

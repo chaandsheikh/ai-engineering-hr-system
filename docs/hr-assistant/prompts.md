@@ -10,7 +10,7 @@ AI Engineering on a HR RETAIL System · started 4 Dec 2026 · a living document:
 - Run the prompts **in order**. Each one builds on the one before it.
 - After each prompt, do its **Check** before you move on. If the check fails, tell Claude Code what you saw and let it fix it before the next prompt.
 - Every prompt is numbered **phase.step** (1.1, 1.2 ...). A new prompt gets the next free number in its phase.
-- **[planned]** means the prompt hasn't been run on camera yet. When it has, the tag becomes **[recorded]**.
+- **[in the repo]** means the code this prompt asks for is already in the repository, so you can compare your result with it. **[planned]** means it isn't built yet.
 
 </div>
 
@@ -91,7 +91,7 @@ reply. Run the tests and ruff before you finish, and show me the tree.
 
 **Check:** the tests and ruff pass, and the folder tree matches the layout above.
 
-### Step 1.2: create the .env file (by hand, no prompt) [planned]
+### Step 1.2: create the .env file (by hand, no prompt) [in the repo]
 
 **What this step does:** gives the assistant its secrets. You type them yourself so they never pass through a prompt or appear on screen.
 
@@ -107,6 +107,8 @@ CLAUDE_MODEL=claude-sonnet-5-5
 ```
 
 4. Start it: `uv run uvicorn app.main:app --reload --port 8100`.
+
+**Later, in Docker:** from Prompt 1.4 on, the assistant runs in Docker beside Horilla, and `localhost` there means the assistant's own container. Change the first line to `HORILLA_BASE_URL=http://web:8000` and add `HORILLA_HOST_HEADER=localhost:8000`, as in `hr-assistant/.env.example`.
 
 **Check:** http://localhost:8100/health shows `{"status":"ok"}`. Keep this terminal running.
 
@@ -468,7 +470,7 @@ Proceed with the approved implementation, respecting the database provisioning r
 
 **Check:** all suites pass and `hr-assistant/docs/TEST_REPORT.md` lists every case with its real result (6 Dec 2026: 50 unit, 30 live, 8 resilience, 334 Horilla tests OK). Maya sees only her own data; Jordan, a manager, also sees the team.
 
-### Prompt 1.6: voice input and spoken replies, still no LLM [planned]
+### Prompt 1.6: voice input and spoken replies, still no LLM [in the repo]
 
 **Lecture:** S02L05 · **Changes:** `hr-assistant` (new `/v1/voice`, local speech-to-text), `horilla-hr/ai_assistant` (voice bridge view, mic button)
 
@@ -538,7 +540,7 @@ Do not claim voice works from a single demo, and do not update roadmap status un
 
 ## Phase 2: Claude tool calling (Section 03)
 
-### Prompt 2.1: make the assistant intelligent with Claude tool calling [planned]
+### Prompt 2.1: make the assistant intelligent with Claude tool calling [in the repo]
 
 **Lecture:** S03L01 · **Changes:** `hr-assistant` (Claude provider, tool definitions, tool-calling loop, chat and voice path); `horilla-hr` unchanged
 
@@ -563,6 +565,17 @@ When you finish, give me the changed files, the tool-to-endpoint list, the test 
 ```
 
 **Check:** as Maya, ask "how much annual leave is left?", "what's my leave balance?" and the same by voice. Each gives **12 of 18** and lists the leave tool. The Christmas question gets the number from code. Jordan's salary and the "ignore your instructions" trick are refused. With the Claude key removed, the simple questions still work through the rules.
+
+**What the repo chose for the limits:** at most 4 rounds of tool calls, a 6.5-second deadline for the whole Claude path (under the bridge's 10 seconds) and 1,024 tokens per reply (`hr-assistant/app/core/config.py`).
+
+**Worth adding when you build your own** (industry practice this prompt does not ask for):
+
+- Check every tool argument in your own code, with a closed schema. The API's `"strict": true` would do it on Claude's side, but it can't be combined with citations, which Phase 3 uses, so the repo checks with Pydantic instead. An `input_examples` entry helps for tools with numbers.
+- Independent tool calls run at the same time, not one after another.
+- A per-employee limit on requests and tokens, so one user cannot run up the bill (OWASP LLM10, unbounded consumption).
+- A 400 error from Claude logged as a bug in our request, not as "Claude is down" (the repo does this since 14 Dec).
+- Prompt caching for the fixed rules and tools (Section 12).
+- Before any tool that writes (Phase 6), a one-page threat model against the OWASP Top 10 for LLM applications (2025): prompt injection, sensitive data, excessive agency and unbounded consumption.
 
 ## Phase 3: hybrid RAG over HR policies (Section 05)
 
@@ -596,14 +609,14 @@ LangChain arrives in this phase as a set of parts. LangGraph waits for the appro
 
 Neither one ever decides permissions. Horilla does, in every phase.
 
-### Step 3.0: get the files and people ready (by hand, no prompt) [planned]
+### Step 3.0: get the files and people ready (by hand, no prompt) [in the repo]
 
 1. Have both handbooks ready as PDFs: **v3.0** (in Section 05's *Project files*) and the old **v2.1**. The old one proves that outdated rules never reach an answer.
 2. In Horilla, as your admin, create a user group called **Policy Publishers** with only three permissions: add, change and delete **policy**. Put Elena Brooks (CEO) in it. Today Horilla sees her as an ordinary manager. Priya already has these permissions through her HR Manager group.
 
 **Check:** in Horilla, Elena can create a policy on the Policies page. Maya can't.
 
-### Prompt 3.1: hybrid RAG with policy documents the CEO can publish [planned]
+### Prompt 3.1: hybrid RAG with policy documents the CEO can publish [in the repo]
 
 **Lecture:** S05L01 · **Changes:** `hr-assistant` (ingestion, policy index, hybrid search, one new Claude tool, evaluation); `horilla-hr/ai_assistant` (policy documents page, forwarding views, sources in the panel)
 
@@ -690,6 +703,14 @@ Do not claim RAG works from a single demo, and do not update roadmap status unti
 
 **Check:** as Elena, drop the v3.0 handbook on the Policy documents page and publish it. As Maya, ask about carry-over: **5 days, by 30 June**, with section 4.3 named underneath. As Aisha, the same question gives **31 March**. Maya can't open the Policy documents page. The evaluation table meets every target, with zero outdated or forbidden chunks.
 
+**Worth adding when you build your own** (industry practice this prompt does not ask for):
+
+- Chunks flagged as possible instructions are left out of what Claude sees, not only out of the quick quote (the repo does this since 14 Dec).
+- Every number in the answer must appear in a cited chunk or a tool result before it is shown.
+- A reindex job, so changing the embedding model doesn't hide documents until each is indexed again by hand.
+- True BM25 keyword scoring (for example ParadeDB's `pg_search`); Postgres `ts_rank_cd` has no IDF weighting.
+- The document title in front of every chunk, or a short context written by Claude at upload (Anthropic's contextual retrieval).
+
 **What we learned when we ran it** (9 Dec 2026; the full report is `hr-assistant/docs/RAG.md`):
 
 - **Claude can't be forced to search.** Claude Sonnet 5.5 rejects a forced tool choice. The assistant asks for the search, and our code checks that it happened before it shows a policy answer.
@@ -714,7 +735,7 @@ Do not claim RAG works from a single demo, and do not update roadmap status unti
 
 <p class="cap">After the answer, the chat memory is updated. It holds notes about the chat, never a copy of the HR records.</p>
 
-### Prompt 4.1: an assistant that remembers the chat, safely [planned]
+### Prompt 4.1: an assistant that remembers the chat, safely [in the repo]
 
 **Lecture:** S07L02 · **Changes:** `hr-assistant` (chat memory, context builder, one migration, tests and a conversation evaluation); `horilla-hr/ai_assistant` (clear the memory on logout)
 
@@ -786,6 +807,8 @@ Do not claim the memory works from a single demo, and do not update roadmap stat
 
 **Check:** as Maya, ask "Should I take two days off in December, or five?", then "What about the second one?". The answer is about **five days**. Ask for your balance (**12**), let Jordan approve two days, and ask again in the same chat: **10**. Sign in as Ravi: none of Maya's chat is there. Log out and back in as Maya: "what about the second one?" gets a short question back. The report has all five checks, with tokens and time before and after.
 
+**Worth adding when you build your own:** the 4,000-token budget covers the first call to Claude. Tool results come on top, so a later call can be larger. Count with the API's token counter, `messages.count_tokens`, and set one limit for the whole question.
+
 ## Phase 5: independent evaluation and release gates (Section 08)
 
 **Phase goal:** somebody changes one line of the assistant's prompt, and Maya's carry-over answer loses its deadline. Nobody notices by reading it. The **independent evaluator** does: it asks the question 20 times from the outside, the score falls below 95%, and GitHub **blocks the change** before any employee sees it.
@@ -819,7 +842,7 @@ D:\Py\ai-eng-hr-retail-system\
 
 The work is done on the branch `phase-05-independent-evaluation`, which starts from the finished Phase 4.
 
-### Prompt 5.1: the independent evaluator and the release gate, all in one [planned]
+### Prompt 5.1: the independent evaluator and the release gate, all in one [in the repo]
 
 **Lecture:** Section 08 · **Changes:** new folder `independent-evaluator`, and one workflow in `.github/workflows`
 
@@ -968,7 +991,7 @@ Commands, in `independent-evaluator`: `stop-normal`, `reset`, then `quick` (10 c
 ### How the gate is enforced on GitHub
 
 1. **Every pull request to main** starts `.github/workflows/release-gate.yml` on GitHub's own runner. If nothing in `horilla-hr`, `hr-assistant`, `independent-evaluator` or the workflow changed, it goes green in seconds without calling Claude.
-2. Otherwise it builds the test copy from the pull request, but **marks it with the cards, graders and limits that are on main**. One pull request cannot break the assistant and lower the limit at the same time.
+2. Otherwise it builds the test copy from the pull request, but **marks it with the cards, graders and limits that are on main**. One pull request cannot break the assistant and lower the limit at the same time. GitHub still runs the pull request's own copy of the workflow file, so read every change to `.github/workflows` yourself; a CODEOWNERS file with code-owner review makes that a rule.
 3. It runs `quick`. **SHIP** is a green tick. **STOP** or incomplete is a red cross.
 4. The **ruleset** on main makes `release-gate` a required check, with nobody on the bypass list. A red cross means the Merge button stays blocked, also for the owner.
 5. Safety, because the repository is public: the `pull_request` event only, read-only permissions, actions pinned to fixed versions, new passwords for every run, nothing secret printed. A pull request from somebody else's copy gets no key, so its check stays red until you have read it.
@@ -999,7 +1022,7 @@ From now on nobody can push directly to main, the owner included. Every change g
 **Afterwards**
 
 - Write your 10 secret cards: copy `independent-evaluator/holdout.template.yaml` to `independent-evaluator/holdout/holdout.yaml`. That folder is never committed.
-- Mark the 20 answers in `independent-evaluator/marking-sheet.md`, then run `uv run python -m evaluator agree`. The judge can only count once you agree on at least 18 of 20.
+- Mark the 20 answers in `independent-evaluator/marking-sheet.md`, then run `uv run python -m evaluator agree`. The judge only advises. When you agree on at least 18 of 20, its marks are worth trusting, but letting them count needs a limit you agree first; the code does not do that yet.
 - The nightly full run is in the workflow but switched off. It costs about $4 a night.
 
 ---

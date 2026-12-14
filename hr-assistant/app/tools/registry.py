@@ -1,6 +1,8 @@
 """The approved, read-only tools Claude may ask for. Each one:
-  * has a strict JSON schema with no field that could name a person, company or role, so
-    "my" is always the verified user from the forwarded token;
+  * has a closed JSON schema (no extra fields) with no field that could name a person, company
+    or role, so "my" is always the verified user from the forwarded token. The API's
+    `strict: true` is not used: it cannot be combined with the citations that
+    search_hr_policies returns, so Pydantic checks every argument here instead;
   * is validated again here (unknown tool, unknown or bad arguments, identity fields -> refused);
   * calls Horilla with the user's own token, so Horilla's permissions decide what comes back;
   * returns only the fields an answer needs, as data.

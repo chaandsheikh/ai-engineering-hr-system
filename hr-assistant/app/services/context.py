@@ -202,7 +202,8 @@ def dumps(state: dict) -> str:
 
 
 def _noted(state: dict) -> list[str]:
-    return [*state.get("facts", []), *state.get("options", [])]
+    """What was already accepted from earlier messages, so a new note may build on it."""
+    return [state.get("topic", ""), *state.get("facts", []), *state.get("options", [])]
 
 
 def _fits(text, said: str) -> bool:

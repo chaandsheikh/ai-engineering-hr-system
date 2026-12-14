@@ -1,0 +1,5 @@
+# Who must review a change to the release gate and what it measures.
+# GitHub runs a pull request's own copy of the workflow file, so these paths need a careful read.
+/.github/workflows/      @chaandsheikh
+/.github/CODEOWNERS      @chaandsheikh
+/independent-evaluator/  @chaandsheikh

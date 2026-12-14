@@ -533,7 +533,10 @@ async def _search(policies: PolicySearch, user, query: str, searches: list) -> s
     except SearchUnavailable:
         raise registry.ToolRefused("unavailable", replies.POLICY_UNAVAILABLE) from None
     searches.append(found)
-    if not found.documents:
+    # Text that reads like instructions to a model is flagged when the document is parsed. It is
+    # never shown to Claude; HR reviews the document instead (indirect prompt injection).
+    shown = [d for d in found.documents if not d.metadata["suspicious"]]
+    if not shown:
         return "No policy that applies to this employee answers this. " + _nothing_found(found)
     return [
         {
@@ -543,7 +546,7 @@ async def _search(policies: PolicySearch, user, query: str, searches: list) -> s
             "content": [{"type": "text", "text": f"{d.metadata['path']}\n{d.page_content}"}],
             "citations": {"enabled": True},
         }
-        for d in found.documents
+        for d in shown
     ]
 
 

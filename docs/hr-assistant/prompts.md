@@ -574,7 +574,7 @@ When you finish, give me the changed files, the tool-to-endpoint list, the test 
 - Independent tool calls run at the same time, not one after another.
 - A per-employee limit on requests and tokens, so one user cannot run up the bill (OWASP LLM10, unbounded consumption).
 - A 400 error from Claude logged as a bug in our request, not as "Claude is down" (the repo does this since 14 Dec).
-- Prompt caching for the fixed rules and tools (Section 12).
+- Prompt caching for the fixed rules and tools (Section 13).
 - Before any tool that writes (Phase 6), a one-page threat model against the OWASP Top 10 for LLM applications (2025): prompt injection, sensitive data, excessive agency and unbounded consumption.
 
 ## Phase 3: hybrid RAG over HR policies (Section 05)

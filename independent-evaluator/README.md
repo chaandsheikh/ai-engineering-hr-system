@@ -68,5 +68,6 @@ stage `docs/hr-assistant/prompts.md`, `prompts.html` or `prompts.pdf` unless the
 - [x] Normal stack started again
 - [x] **Stop 2**: owner said yes; key added as the GitHub secret ANTHROPIC_API_KEY
 - [x] 10a Pull request 1: quick SHIP on GitHub, $0.90
-- [ ] **Stop 3**: owner merges and makes release-gate required
-- [ ] 10b Pull request 2 (red, closed), pull request 3 (root README, green)
+- [x] **Stop 3**: pull request 1 merged; ruleset `main release gate` active (release-gate required, no bypass)
+- [x] 10b Pull request 2 (prompt line): **green**, so the gate did not notice it; closed unmerged. Pull request 3 (root README): green in 5 s, merged
+- [ ] A real red on GitHub: not seen yet, so the roadmap status stays as it is

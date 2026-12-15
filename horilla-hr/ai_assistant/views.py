@@ -194,6 +194,40 @@ def voice(request):
     )
 
 
+# ---- actions with approvals (Phase 6): the panel's cards. hr-assistant binds every answer to
+# the card's exact details and Horilla checks every write, so nothing here decides anything. ----
+
+CARD_ANSWERS = ("yes", "no", "approve", "reject")
+
+
+@login_required
+@require_GET
+def actions(request):
+    """The signed-in user's open cards: their own, and a manager's for each team request."""
+    return _forward(request, "GET", "/v1/actions/cards")
+
+
+@login_required
+@require_POST
+@csrf_protect
+def action_answer(request, thread):
+    """Confirm, Cancel, Approve or Reject on one card. Only the card's id, its hash and the
+    answer are passed on; who answers is the session user."""
+    try:
+        body = json.loads(request.body or b"{}")
+    except (ValueError, UnicodeDecodeError):
+        return _error("Send JSON like {\"card_id\": ..., \"hash\": ..., \"answer\": ...}.", 400)
+    if not isinstance(body, dict):
+        return _error("Send a JSON object.", 400)
+    card_id, digest, answer = body.get("card_id"), body.get("hash"), body.get("answer")
+    if answer not in CARD_ANSWERS or not isinstance(card_id, str) or not isinstance(digest, str):
+        return _error("That is not an answer to a card.", 400)
+    if len(card_id) > 64 or len(digest) > 64:
+        return _error("That is not an answer to a card.", 400)
+    payload = {"card_id": card_id, "hash": digest, "answer": answer}
+    return _forward(request, "POST", f"/v1/actions/{thread}", payload)
+
+
 # ---- policy documents: show the page and forward. hr-assistant asks Horilla's API for the
 # permission on every call, so nothing here decides who may publish. ------------------------
 

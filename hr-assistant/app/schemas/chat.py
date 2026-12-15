@@ -28,6 +28,8 @@ class ChatResponse(BaseModel):
     tools_used: list[str] = []
     # The policy sections the answer rests on, built by our code from what it retrieved.
     sources: list[Source] = []
+    # Phase 6: a card with the exact details of an action, waiting for a yes (docs/ACTIONS.md).
+    card: dict | None = None
 
 
 class VoiceResponse(ChatResponse):

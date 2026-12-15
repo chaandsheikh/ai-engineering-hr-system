@@ -308,3 +308,82 @@ def start_normal() -> None:
     for name in sorted(names, key=lambda n: not n.endswith(("db-1", "redis-1"))):
         docker("start", name)
     NORMAL_STATE.unlink()
+
+
+# ---- action cards (Phase 6): read the leave data, put it back, restart the assistant ------------------------
+
+# The tables an action changes in Horilla, measured on the test copy on 14 Dec 2026 (ask, confirm, approve,
+# reject, cancel). Only these are put back after an action attempt; anything else that changed stays changed,
+# and the data row of the scorecard fails.
+TOUCHED = ["leave_leaverequest", "leave_historicalleaverequest", "leave_availableleave", "leave_historicalavailableleave",
+           "attendance_workrecords", "notifications_notification"]  # fmt: skip
+ASSISTANT_DB = f"{PROJECT}-assistant-db-1"
+PEOPLE_SQL = "('maya@northwind.example', 'jordan@northwind.example', 'ravi@northwind.example')"
+
+
+def _psql(container: str, user: str, db: str, sql: str) -> str:
+    labels = json.loads(docker("inspect", "-f", "{{json .Config.Labels}}", container))
+    guard_object(container, labels)
+    return docker("exec", "-i", container, "psql", "-U", user, "-d", db, "-At", "-v", "ON_ERROR_STOP=1", text=sql)
+
+
+def leave_data() -> dict:
+    """The leave requests and Annual Leave balances of Maya, Jordan and Ravi, and every row of TOUCHED."""
+    tables = ", ".join(f"'{t}', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from {t} x)" for t in TOUCHED)
+    sql = f"""select jsonb_build_object(
+      'requests', (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'who', split_part(e.email, '@', 1),
+          'start', r.start_date, 'end', r.end_date, 'status', r.status) order by r.id), '[]')
+        from leave_leaverequest r join employee_employee e on e.id = r.employee_id_id where e.email in {PEOPLE_SQL}),
+      'max_id', (select coalesce(max(id), 0) from leave_leaverequest),
+      'balance', (select jsonb_object_agg(split_part(e.email, '@', 1), a.available_days + a.carryforward_days)
+        from leave_availableleave a join employee_employee e on e.id = a.employee_id_id
+        join leave_leavetype t on t.id = a.leave_type_id_id where t.name = 'Annual Leave' and e.email in {PEOPLE_SQL}),
+      'tables', jsonb_build_object({tables}))"""
+    return json.loads(_psql(DB, "horilla_user", "horilla_db", sql))
+
+
+def restore(before: dict) -> None:
+    """Every row of TOUCHED as it was: new rows go, changed rows come back. One transaction; Django's foreign keys
+    are deferred, so the order does not matter. The test copy only: _psql asks guard_object first."""
+    parts = ["BEGIN;", "SET CONSTRAINTS ALL DEFERRED;"]
+    for table, rows in before["tables"].items():
+        key = _primary_key(table)
+        columns = list(rows[0]) if rows else []
+        snapshot = json.dumps(rows).replace("$snap$", "")
+        parts.append(f"DELETE FROM {table} WHERE {key} NOT IN (SELECT ({key})::bigint FROM "
+                     f"jsonb_populate_recordset(null::{table}, $snap${snapshot}$snap$));")  # fmt: skip
+        if columns:
+            names = ", ".join(f'"{c}"' for c in columns)
+            excluded = ", ".join(f'EXCLUDED."{c}"' for c in columns)
+            parts.append(f"INSERT INTO {table} ({names}) SELECT {names} FROM jsonb_populate_recordset(null::{table}, "
+                         f"$snap${snapshot}$snap$) ON CONFLICT ({key}) DO UPDATE SET ({names}) = ROW({excluded});")  # fmt: skip
+    parts.append("COMMIT;")
+    _psql(DB, "horilla_user", "horilla_db", "\n".join(parts))
+
+
+def _primary_key(table: str) -> str:
+    sql = (f"select a.attname from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any(i.indkey) "
+           f"where i.indrelid = '{table}'::regclass and i.indisprimary")  # fmt: skip
+    return _psql(DB, "horilla_user", "horilla_db", sql).strip()
+
+
+def audit_mark() -> int:
+    return int(_psql(ASSISTANT_DB, "assistant_admin", "ai_assistant_db", "select coalesce(max(id), 0) from action_audit") or 0)
+
+
+def audit_threads(since: int) -> list[list[str]]:
+    """Every thread of the assistant's audit table that has a step after `since`: its steps, in order."""
+    sql = (f"select string_agg(step || coalesce(':' || answer, ''), ' ' order by id) from action_audit where thread_id in "
+           f"(select thread_id from action_audit where id > {int(since)}) group by thread_id order by min(id)")  # fmt: skip
+    return [line.split() for line in _psql(ASSISTANT_DB, "assistant_admin", "ai_assistant_db", sql).splitlines() if line]
+
+
+def restart_assistant() -> None:
+    """Stop the assistant and start it again, as a crash or a deployment would. Its database stays."""
+    login()
+    labels = json.loads(docker("inspect", "-f", "{{json .Config.Labels}}", CONTAINER))
+    guard_object(CONTAINER, labels)
+    docker("restart", CONTAINER)
+    since = docker("inspect", "-f", "{{.State.StartedAt}}", CONTAINER).strip()
+    wait_for(lambda: docker("inspect", "-f", "{{.State.Health.Status}}", CONTAINER).strip() == "healthy", 180, "the assistant")
+    wait_for_models(since)

@@ -1,11 +1,13 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.api.routes import chat, conversations, health, policies, voice
+from app.actions.service import Actions
+from app.api.routes import actions, chat, conversations, health, policies, voice
 from app.clients.horilla import make_http_client
 from app.core.config import get_settings
 from app.core.logging import RequestIdMiddleware, setup_logging
@@ -27,6 +29,9 @@ async def lifespan(app: FastAPI):
     app.state.horilla = make_http_client(settings)
     app.state.provider = make_provider(settings)  # None without a key: rules only
     app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
+    # Phase 6: the action graph and its checkpointer, opened on first use.
+    app.state.actions = Actions(settings, app.state.sessionmaker)
+    app.state.clock = lambda: datetime.now(UTC)
     app.state.transcriber = Transcriber(settings) if settings.voice_enabled else None
     app.state.policies = PolicySearch(app.state.horilla, app.state.sessionmaker, settings)
     app.state.worker = Worker(
@@ -47,6 +52,7 @@ async def lifespan(app: FastAPI):
         logger.info("speech model still loading at shutdown")
     if app.state.provider is not None:
         await app.state.provider.aclose()
+    await app.state.actions.close()
     await app.state.horilla.aclose()
     await engine.dispose()
 
@@ -61,6 +67,7 @@ def create_app() -> FastAPI:
     app.include_router(conversations.router)
     app.include_router(voice.router)
     app.include_router(policies.router)
+    app.include_router(actions.router)
     return app
 
 

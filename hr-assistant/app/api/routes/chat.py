@@ -4,13 +4,16 @@ from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.actions import rules as action_rules
+from app.actions.service import Busy, Reply
 from app.clients.horilla import NotSignedIn, Unavailable
 from app.core.identity import CurrentUser, CurrentUserDep
 from app.db.repository import save_exchange
 from app.db.session import SessionDep
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services import memory
-from app.services.assistant import answer
+from app.services import reply_service as replies
+from app.services.assistant import Answer, answer
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1", tags=["chat"])
@@ -26,18 +29,24 @@ async def answer_and_save(
     provider = getattr(request.app.state, "provider", None)
     quiet = settings.chat_quiet_minutes
     remembered = await memory.recall(maker, user.employee_id, quiet)
+    card = None
     try:
-        result = await answer(
-            request.app.state.horilla,
-            user,
-            question,
-            provider,
-            settings.claude_max_rounds,
-            settings.claude_deadline_seconds,
-            getattr(request.app.state, "policies", None),
-            remembered,
-            settings.context_token_budget,
-        )
+        acted = await act(request, user, provider, question)
+        if acted is not None:
+            result = Answer(acted.reply, f"action_{acted.outcome}", "action")
+            card = acted.card
+        else:
+            result = await answer(
+                request.app.state.horilla,
+                user,
+                question,
+                provider,
+                settings.claude_max_rounds,
+                settings.claude_deadline_seconds,
+                getattr(request.app.state, "policies", None),
+                remembered,
+                settings.context_token_budget,
+            )
     except NotSignedIn as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(exc)) from None
     except Unavailable as exc:
@@ -77,7 +86,37 @@ async def answer_and_save(
         route=result.route,
         tools_used=result.tools_used,
         sources=result.sources,
+        card=card,
     )
+
+
+async def act(request: Request, user: CurrentUser, provider, question: str) -> Reply | None:
+    """Phase 6: a request to act, or a short answer to an open card. None: a question, which
+    keeps its Phase 1-5 path. Without Claude, actions are simply not offered."""
+    if provider is None:
+        if action_rules.wants_action(question):
+            return Reply(replies.READ_ONLY, "not_offered")
+        return None
+    actions = getattr(request.app.state, "actions", None)
+    if actions is None:
+        return None
+    try:
+        return await actions.chat(
+            request.app.state.horilla, user, provider, question, request.app.state.clock()
+        )
+    except Busy:
+        return Reply("That card is being sent right now.", "busy")
+    except (SQLAlchemyError, OSError) as exc:
+        logger.warning(
+            "actions unavailable employee=%s error=%s", user.employee_id, type(exc).__name__
+        )
+        if action_rules.wants_action(question):
+            return Reply(
+                "Leave requests can't be made from here right now. "
+                "Please use the Leave page in Horilla.",
+                "unavailable",
+            )
+        return None
 
 
 @router.post("/chat")

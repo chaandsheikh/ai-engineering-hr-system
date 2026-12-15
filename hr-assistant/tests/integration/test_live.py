@@ -358,10 +358,11 @@ def test_migrations_live_only_in_assistant_db():
         psql(
             "horilla_user",
             "horilla_db",
-            "select to_regclass('public.conversation'), to_regclass('public.alembic_version')",
+            "select to_regclass('public.conversation'), to_regclass('public.alembic_version'), "
+            "to_regclass('public.action_audit'), to_regclass('public.checkpoints')",
             container=HORILLA_DB,
         ).stdout.strip()
-        == "|"
+        == "|||"
     )
     assert (
         psql(
@@ -370,7 +371,7 @@ def test_migrations_live_only_in_assistant_db():
             "select version_num from alembic_version",
             password=db_password(),
         ).stdout.strip()
-        == "0003"
+        == "0004"
     )
 
 

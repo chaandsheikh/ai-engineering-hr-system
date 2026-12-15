@@ -1,6 +1,6 @@
 {% load static %}
 <link rel="stylesheet" href="{% static 'ai_assistant/assistant.css' %}">
-<div id="ai-assistant" data-ask-url="{% url 'ai-assistant-ask' %}" data-history-url="{% url 'ai-assistant-history' %}" data-voice-url="{% url 'ai-assistant-voice' %}" data-policies-access-url="{% url 'ai-assistant-policies-access' %}" data-csrf="{{ csrf_token }}">
+<div id="ai-assistant" data-ask-url="{% url 'ai-assistant-ask' %}" data-history-url="{% url 'ai-assistant-history' %}" data-actions-url="{% url 'ai-assistant-actions' %}" data-voice-url="{% url 'ai-assistant-voice' %}" data-policies-access-url="{% url 'ai-assistant-policies-access' %}" data-csrf="{{ csrf_token }}">
     <button type="button" class="ai-assistant__button" aria-controls="ai-assistant-panel"
         aria-expanded="false" aria-label="Open the AI assistant">AI</button>
     <section id="ai-assistant-panel" class="ai-assistant__panel" role="dialog"

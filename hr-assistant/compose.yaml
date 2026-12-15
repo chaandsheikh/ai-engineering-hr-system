@@ -76,6 +76,8 @@ services:
       POLICY_FILES_DIR: /policy-files
       POLICY_MODEL_CACHE: /models
       POLICY_PRELOAD: ${POLICY_PRELOAD:-true}
+      # Phase 6: how long a confirm card is valid. No tracing: traces would hold HR data.
+      ACTION_CARD_MINUTES: ${ACTION_CARD_MINUTES:-10}
       LANGSMITH_TRACING: "false"
     volumes:
       # Model files only (about 330 MB: speech and search). Never audio: clips stay in memory.

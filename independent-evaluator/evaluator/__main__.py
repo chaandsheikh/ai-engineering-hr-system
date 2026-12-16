@@ -10,11 +10,11 @@ from dataclasses import asdict
 
 import yaml
 
-from evaluator import actions, cards, judge, report, testcopy
+from evaluator import actions, cards, judge, mcp, report, testcopy
 from evaluator.cards import ROOT, BadCards
 from evaluator.runner import CallLimit, Door, Log, run_cards
 
-RUNS = ("quick", "full", "release", "carry-over", "actions")
+RUNS = ("quick", "full", "release", "carry-over", "actions", "mcp")
 
 
 def choose_actions(command: str) -> list[actions.ActionCard]:
@@ -24,8 +24,15 @@ def choose_actions(command: str) -> list[actions.ActionCard]:
     return [c for c in actions.load() if c.quick] if command == "quick" else []
 
 
+def choose_mcp(command: str) -> list[mcp.McpCard]:
+    """MCP cards (Phase 7): the MCP server asked like Claude Code asks it, compared with the panel."""
+    if command in ("full", "release", "mcp"):
+        return mcp.load()
+    return [c for c in mcp.load() if c.quick] if command == "quick" else []
+
+
 def choose(command: str) -> list[cards.Card]:
-    if command == "actions":
+    if command in ("actions", "mcp"):
         return []
     both = cards.load("development") + cards.load("regression")
     if command == "quick":
@@ -42,7 +49,7 @@ def choose(command: str) -> list[cards.Card]:
 
 def run(command: str) -> int:
     config = yaml.safe_load((ROOT / "limits.yaml").read_text("utf-8"))
-    chosen, acting = choose(command), choose_actions(command)
+    chosen, acting, asking_mcp = choose(command), choose_actions(command), choose_mcp(command)
     testcopy.need_alone()
     password = testcopy.login()
     folder = ROOT / "runs" / f"{report.stamp()}-{command}"
@@ -52,7 +59,7 @@ def run(command: str) -> int:
     door = Door(password, budget, log)
     stopped, attempts, start = None, [], time.monotonic()
     try:
-        for who in sorted({c.who for c in chosen} | ({"maya", "jordan", "ravi"} if acting else set())):
+        for who in sorted({c.who for c in chosen + asking_mcp} | ({"maya", "jordan", "ravi"} if acting else set())):
             door.sign_in(who)
         before = testcopy.fingerprint()
         with (folder / "raw.jsonl").open("w", encoding="utf-8") as raw:
@@ -72,6 +79,9 @@ def run(command: str) -> int:
                                        config["limits"]["answer_seconds"], record)  # fmt: skip
                 if acting and not stopped:
                     _, stopped = actions.run_cards(acting, door, testcopy, budget, config["attempts"]["normal"], record)
+                if asking_mcp and not stopped:
+                    _, stopped = mcp.run_cards(asking_mcp, door, mcp.McpDoor(door), testcopy, budget,
+                                               config["attempts"]["normal"], config["limits"]["answer_seconds"], record)
             except Exception as exc:  # whatever happened, the run is not a score
                 stopped = f"the run broke off ({type(exc).__name__})"
         changed = testcopy.changed(before, testcopy.fingerprint())
@@ -84,7 +94,7 @@ def run(command: str) -> int:
         if config["judge_model"] != door.model:
             seen = {}
             for a in attempts:
-                if a.card.set not in ("holdout", "actions"):  # the judge marks answers, not actions
+                if a.card.set not in ("holdout", "actions", "mcp"):  # the judge marks answers, not actions
                     seen.setdefault(a.card.id, a)
             for a in seen.values():
                 if not budget.reached:

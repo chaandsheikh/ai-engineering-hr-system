@@ -73,6 +73,31 @@ class Settings(BaseSettings):
     # Long enough for a send's five Horilla calls at their 10-second timeout, and some.
     action_lease_seconds: float = Field(default=120, gt=0)
 
+    # MCP server (Phase 7, docs/MCP.md). Its public address is the OAuth issuer and, with /mcp,
+    # the resource every token is bound to. The consent page lives in Horilla's bridge.
+    mcp_public_url: str = "http://localhost:8200"
+    horilla_public_url: str = "http://localhost:8000"
+    # How hr-assistant itself reaches the MCP server (Agent SDK trial), inside Docker.
+    mcp_internal_url: str = "http://hr-mcp:8200"
+    # Extra Host headers the MCP server answers to (a tunnel's host name); localhost always.
+    mcp_allowed_hosts: list[str] = []
+    # Redirect addresses a client may register besides http://localhost and http://127.0.0.1.
+    mcp_allowed_redirects: list[str] = []
+    # One sign-in lasts this long; the bridge mints Maya's Horilla token for 5 minutes more.
+    mcp_session_minutes: int = Field(default=55, ge=5, le=55)
+    mcp_tool_timeout_seconds: float = Field(default=5, gt=0, le=30)
+    mcp_calls_per_minute: int = Field(default=30, ge=1, le=600)
+    mcp_max_input_bytes: int = Field(default=1024, ge=2, le=16_384)
+
+    # Claude Agent SDK trial (Phase 7, docs/AGENT_SDK_COMPARISON.md). Off by default: the chat
+    # panel keeps our own loop. Needs the optional dependency group agent-sdk.
+    agent_sdk_enabled: bool = False
+    agent_sdk_max_turns: int = Field(default=6, ge=1, le=20)
+    # The whole task: under the bridge's 10-second timeout, so the panel gets a message, not a 504.
+    agent_sdk_timeout_seconds: float = Field(default=9, gt=0, le=300)
+    agent_sdk_max_tokens: int = Field(default=60_000, ge=1000)
+    agent_sdk_max_budget_usd: float = Field(default=0.25, gt=0, le=5)
+
     @field_validator("whisper_initial_prompt", mode="before")
     @classmethod
     def _default_when_empty(cls, value):

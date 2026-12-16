@@ -1,4 +1,6 @@
-"""The approved, read-only tools Claude may ask for. Each one:
+"""The one HR tool layer (Phase 7): every approved, read-only tool is written here once. Two thin
+adapters use it: the direct path (app/services/assistant.py, Claude tool calling in our own loop)
+and the MCP server (app/mcp/server.py). Each tool:
   * has a closed JSON schema (no extra fields) with no field that could name a person, company
     or role, so "my" is always the verified user from the forwarded token. The API's
     `strict: true` is not used: it cannot be combined with the citations that
@@ -101,9 +103,14 @@ async def _balance(http, user, _args) -> dict:
     return {"balances": [asdict(b) for b in rows]}
 
 
+# Horilla lists newest first; a longer history is cut here, and the answer says so.
+MAX_REQUESTS = 20
+
+
 async def _requests(http, user, _args) -> dict:
     rows = await hr.my_leave_requests(http, user)
-    return {"requests": [{k: v for k, v in asdict(r).items() if k != "employee"} for r in rows]}
+    out = [{k: v for k, v in asdict(r).items() if k != "employee"} for r in rows[:MAX_REQUESTS]]
+    return {"requests": out, "truncated": len(rows) > MAX_REQUESTS}
 
 
 async def _profile(http, user, _args) -> dict:
@@ -234,15 +241,20 @@ def validate(name: str, raw: Any) -> tuple[Tool, BaseModel]:
         raise ToolRefused("invalid_arguments", f"Invalid arguments: {fields}.") from None
 
 
-async def execute(http: httpx.AsyncClient, user: CurrentUser, tool: Tool, args: BaseModel) -> str:
-    """Run one validated tool as the user; return the JSON data for the tool_result."""
+async def run(http: httpx.AsyncClient, user: CurrentUser, tool: Tool, args: BaseModel) -> dict:
+    """Run one validated tool as the user and return its data. Both adapters call this."""
     try:
         data = await tool.run(http, user, args)
     except (NotAllowed, NotFound):
         raise ToolRefused(
             "not_allowed", "Horilla's permissions do not show this to the user."
         ) from None
-    return json.dumps({"data": _whole_numbers(data)}, default=str)
+    return _whole_numbers(data)
+
+
+async def execute(http: httpx.AsyncClient, user: CurrentUser, tool: Tool, args: BaseModel) -> str:
+    """The direct path's adapter: the JSON text of the tool_result Claude reads."""
+    return json.dumps({"data": await run(http, user, tool, args)}, default=str)
 
 
 def _whole_numbers(value):

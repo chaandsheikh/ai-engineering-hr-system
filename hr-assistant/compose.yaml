@@ -44,7 +44,10 @@ services:
     restart: "no"
 
   hr-assistant:
-    build: .
+    build:
+      context: .
+      args:
+        AGENT_SDK: ${AGENT_SDK_IMAGE:-0}
     environment:
       <<: *db_env
       HORILLA_BASE_URL: ${HORILLA_BASE_URL:-http://web:8000}
@@ -78,6 +81,11 @@ services:
       POLICY_PRELOAD: ${POLICY_PRELOAD:-true}
       # Phase 6: how long a confirm card is valid. No tracing: traces would hold HR data.
       ACTION_CARD_MINUTES: ${ACTION_CARD_MINUTES:-10}
+      # Phase 7: the Claude Agent SDK trial, off by default. The image has the SDK only when
+      # built with AGENT_SDK=1 (Dockerfile); it reaches the MCP server at MCP_INTERNAL_URL.
+      AGENT_SDK_ENABLED: ${AGENT_SDK_ENABLED:-false}
+      MCP_INTERNAL_URL: ${MCP_INTERNAL_URL:-http://hr-mcp:8200}
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-http://localhost:8200}
       LANGSMITH_TRACING: "false"
     volumes:
       # Model files only (about 330 MB: speech and search). Never audio: clips stay in memory.
@@ -101,6 +109,48 @@ services:
     # Measured 10 Dec 2026 with speech and the two search models loaded, four questions at once
     # (some spoken) during a reindex: 960 MiB peak, about 500 MiB between questions.
     mem_limit: 1280m
+
+  hr-mcp:
+    # Phase 7: the Horilla MCP server (docs/MCP.md). The same image, its own process and port.
+    # Started with the profile "mcp" (COMPOSE_PROFILES=mcp in .env), so a stack without it is
+    # exactly the Phase 6 stack. No speech or search model: it needs Horilla and its own tables.
+    build: .
+    profiles: ["mcp"]
+    command: ["uvicorn", "app.mcp.main:app", "--host", "0.0.0.0", "--port", "8200", "--proxy-headers"]
+    environment:
+      <<: *db_env
+      HORILLA_BASE_URL: ${HORILLA_BASE_URL:-http://web:8000}
+      HORILLA_HOST_HEADER: ${HORILLA_HOST_HEADER:-localhost:8000}
+      # The OAuth issuer and resource: what a client like Claude Code uses to reach this server.
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-http://localhost:8200}
+      # Where the browser finds Horilla's consent page ("Authorise access").
+      HORILLA_PUBLIC_URL: ${HORILLA_PUBLIC_URL:-http://localhost:8000}
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-[]}
+      MCP_ALLOWED_REDIRECTS: ${MCP_ALLOWED_REDIRECTS:-[]}
+      MCP_SESSION_MINUTES: ${MCP_SESSION_MINUTES:-55}
+      MCP_TOOL_TIMEOUT_SECONDS: ${MCP_TOOL_TIMEOUT_SECONDS:-5}
+      MCP_CALLS_PER_MINUTE: ${MCP_CALLS_PER_MINUTE:-30}
+      LANGSMITH_TRACING: "false"
+    ports:
+      # Loopback only. A temporary tunnel for ChatGPT goes to the test copy, never to this.
+      - "127.0.0.1:8200:8200"
+    networks:
+      assistant: {}
+      horilla:
+        aliases: [hr-mcp]
+    depends_on:
+      assistant-db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+    mem_limit: 256m
 
 volumes:
   assistant-pgdata:

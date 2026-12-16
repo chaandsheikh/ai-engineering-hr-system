@@ -30,4 +30,6 @@
     </section>
 </div>
 {% load ai_demo %}{% ai_demo_accounts %}
+{% load ai_mcp %}{% ai_mcp_url as mcp_url %}
+<footer class="ai-mcp-footer">MCP server: <a href="{{ mcp_url }}" target="_blank" rel="noopener">{{ mcp_url }}</a></footer>
 <script src="{% static 'ai_assistant/assistant.js' %}" defer></script>

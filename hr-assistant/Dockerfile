@@ -6,7 +6,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+# AGENT_SDK=1 adds the Claude Agent SDK (Phase 7 trial, with its bundled CLI); 0 leaves it out.
+ARG AGENT_SDK=0
+RUN if [ "$AGENT_SDK" = "1" ]; then uv sync --frozen --no-dev --group agent-sdk --no-install-project; \
+  else uv sync --frozen --no-dev --no-install-project; fi
 COPY app ./app
 COPY migrations ./migrations
 COPY alembic.ini ./

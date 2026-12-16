@@ -8,6 +8,8 @@ services:
     environment:
       SECRET_KEY: ${EVAL_SECRET_KEY:?}
       CSRF_TRUSTED_ORIGINS: http://localhost:8001
+      # Phase 7: the MCP server address in the page footer (the test copy's own port).
+      AI_ASSISTANT_MCP_PUBLIC_URL: http://localhost:8201/mcp
       DATABASE_URL: postgres://horilla_user:${EVAL_DB_PASSWORD:?}@db:5432/horilla_db
       DB_INIT_PASSWORD: ${EVAL_DB_PASSWORD:?}
       REDIS_URL: redis://:${EVAL_REDIS_PASSWORD:?}@redis:6379/0

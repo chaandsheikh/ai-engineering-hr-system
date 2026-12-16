@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Authorise access · Horilla</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f5f6f8; color: #1d2433; margin: 0; }
+    main { max-width: 440px; margin: 10vh auto; background: #fff; border-radius: 12px;
+           padding: 28px 32px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+    h1 { font-size: 1.3rem; margin: 0 0 12px; }
+    p, li { line-height: 1.5; }
+    .who { color: #5b6476; font-size: .95rem; }
+    .row { display: flex; gap: 12px; margin-top: 24px; }
+    button { flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid #c9ced8;
+             font-size: 1rem; cursor: pointer; background: #fff; }
+    button.allow { background: #e8443b; border-color: #e8443b; color: #fff; }
+    .error { color: #a1271f; }
+  </style>
+</head>
+<body>
+<main>
+  {% if error %}
+    <h1>Sign-in not possible</h1>
+    <p class="error">{{ error }}</p>
+  {% else %}
+    <h1>Authorise access</h1>
+    <p><strong>{{ client_name }}</strong> wants to use the Horilla HR tools as you.</p>
+    <p class="who">Signed in as {{ user_name }}. The answer goes back to <strong>{{ redirect_host }}</strong>.</p>
+    <p>It will be able to:</p>
+    <ul>{% for scope in scopes %}<li>{{ scope }}</li>{% endfor %}</ul>
+    <p class="who">Read-only: it cannot request, approve, cancel or change leave. Access ends
+      within an hour, when you log out of Horilla, or when the app signs out.</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="request" value="{{ request_id }}">
+      <div class="row">
+        <button type="submit" name="decision" value="deny">Deny</button>
+        <button type="submit" name="decision" value="allow" class="allow">Authorise access</button>
+      </div>
+    </form>
+  {% endif %}
+</main>
+</body>
+</html>

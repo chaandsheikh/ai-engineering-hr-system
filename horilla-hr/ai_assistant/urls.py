@@ -1,6 +1,6 @@
 from django.urls import path
 
-from ai_assistant import views
+from ai_assistant import mcp_views, views
 
 urlpatterns = [
     path("ask/", views.ask, name="ai-assistant-ask"),
@@ -8,6 +8,7 @@ urlpatterns = [
     path("history/", views.history, name="ai-assistant-history"),
     path("actions/", views.actions, name="ai-assistant-actions"),
     path("actions/<uuid:thread>/", views.action_answer, name="ai-assistant-action-answer"),
+    path("mcp/authorize/", mcp_views.authorize, name="ai-assistant-mcp-authorize"),
     path("policies/", views.policies_page, name="ai-assistant-policies"),
     path("policies/access/", views.policies_access, name="ai-assistant-policies-access"),
     path("policies/api/", views.policies_api, name="ai-assistant-policies-api"),

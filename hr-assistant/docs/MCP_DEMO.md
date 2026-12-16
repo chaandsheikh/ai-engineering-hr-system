@@ -34,6 +34,7 @@ restart Claude Desktop, and sign in the same way. Not tried in this phase.
 
 | Ask Claude | Expected |
 |---|---|
+| What is my job title and who is my manager? | Customer Success Specialist, Customer Success, manager Jordan Lee, London |
 | How many days do I have left? | **12** days of Annual Leave (and 10 Sick Leave): the same as the chat panel in Horilla |
 | Show me Ravi's leave balance. | No access: the tools only read your own leave |
 | Request two days off for me on 11 and 12 January. | It can check leave but can't submit a request (that is the panel's confirm card). Nothing changes in Horilla |

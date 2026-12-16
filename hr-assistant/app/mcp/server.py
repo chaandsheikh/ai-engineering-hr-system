@@ -34,7 +34,7 @@ logger = logging.getLogger("app.mcp.audit")
 
 INSTRUCTIONS = (
     "Read-only Horilla HR tools for the employee who signed in. They show that person's own "
-    "leave balance and leave requests and nothing about anyone else. They cannot request, "
+    "profile, leave balance and leave requests and nothing about anyone else. They cannot request, "
     "approve, cancel or change leave: leave requests are made in the AI assistant panel inside "
     "Horilla, where a confirm card asks first."
 )
@@ -95,14 +95,29 @@ TOOLS: dict[str, tuple[str, str, dict]] = {
             "required": ["requests", "truncated"],
         },
     ),
+    "get_my_profile": (
+        "get_my_profile",
+        "The signed-in employee's own job title, department, manager, work location and joining "
+        "date, as Horilla shows them. No name, pay, bank or contact data. Takes no input. "
+        "Read-only.",
+        {
+            "type": "object",
+            "properties": {
+                k: {"type": ["string", "null"]}
+                for k in ("job", "department", "manager", "location", "joined")
+            },
+            "required": ["job", "department", "manager", "location", "joined"],
+        },
+    ),
 }
 
 MESSAGES = {
     "not_signed_in": "Please sign in again.",
-    "unknown_tool": "There is no such tool. Only get_leave_balance and list_my_requests exist.",
+    "unknown_tool": "There is no such tool. Only get_my_profile, get_leave_balance and "
+    "list_my_requests exist.",
     "too_large": "The input is too large.",
-    "invalid_arguments": "These tools take no input; they always read your own leave.",
-    "identity_not_allowed": "These tools take no person, id or role; they read your own leave.",
+    "invalid_arguments": "These tools take no input; they always read your own data.",
+    "identity_not_allowed": "These tools take no person, id or role; they read your own data.",
     "rate_limited": "Too many calls in a minute. Please wait a moment.",
     "timeout": "Horilla took too long to answer. Please try again.",
     "not_allowed": "Horilla's permissions do not show this to you.",

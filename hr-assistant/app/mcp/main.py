@@ -51,7 +51,7 @@ def build_app(settings: Settings, store=None, http: httpx.AsyncClient | None = N
     inner = server.streamable_http_app(
         stateless_http=True,
         json_response=True,
-        # 64 KiB: far above any call to two tools without arguments.
+        # 64 KiB: far above any call to tools without arguments.
         max_request_body_size=65_536,
         transport_security=TransportSecuritySettings(
             enable_dns_rebinding_protection=True, allowed_hosts=hosts, allowed_origins=origins

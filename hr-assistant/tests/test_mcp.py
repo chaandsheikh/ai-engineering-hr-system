@@ -43,6 +43,11 @@ PEOPLE = {
                  "capabilities": {"role": "employee"}},
         "balances": [("Annual Leave", 12.0), ("Sick Leave", 10.0)],
         "requests": [("Annual Leave", "2026-12-21", "2026-12-22", 2.0, "requested")],
+        "work": {"job_position_name": "Customer Success Specialist",
+                 "department_name": "Customer Success", "reporting_manager_first_name": "Jordan",
+                 "reporting_manager_last_name": "Lee", "location": "London",
+                 "date_joining": "2023-04-03", "basic_salary": 3900,
+                 "email": "maya@northwind.example"},
     },
     "jordan-token": {
         "home": {"employee": {"id": 24, "name": "Jordan Lee"},
@@ -55,6 +60,8 @@ PEOPLE = {
                  "capabilities": {"role": "employee"}},
         "balances": [("Annual Leave", 7.5), ("Sick Leave", 4.0)],
         "requests": [("Sick Leave", "2026-11-03", "2026-11-04", 2.0, "approved")],
+        "work": {"job_position_name": "Software Engineer", "department_name": "Engineering",
+                 "location": "Bengaluru", "date_joining": "2022-01-10", "basic_salary": 5100},
     },
 }  # fmt: skip
 
@@ -85,6 +92,14 @@ class FakeHorilla:
                 {"leave_type_id": {"name": n}, "available_days": d} for n, d in person["balances"]
             ]
             return httpx.Response(200, json=page(rows))
+        me = person["home"]["employee"]
+        if path == "/api/v1/employee/employee-work-information/":
+            work = {"employee_id": me["id"], **person.get("work", {})}
+            return httpx.Response(200, json=page([work]))  # an employee sees only their own
+        if path == "/api/v1/employee/list/employees/":
+            first, last = me["name"].split(" ", 1)
+            row = {"id": me["id"], "employee_first_name": first, "employee_last_name": last}
+            return httpx.Response(200, json=page([row]))
         if path == "/api/v1/leave/user-request/":
             rows = [
                 {"leave_type_id": {"name": t}, "start_date": s, "end_date": e,
@@ -223,7 +238,7 @@ async def direct(token: str, tool: str) -> dict:
 
 
 @pytest.mark.parametrize("person", ["maya-token", "jordan-token", "ravi-token"])
-@pytest.mark.parametrize("tool", ["get_leave_balance", "list_my_requests"])
+@pytest.mark.parametrize("tool", ["get_leave_balance", "list_my_requests", "get_my_profile"])
 def test_1_direct_path_and_mcp_server_return_exactly_the_same(person, tool):
     async def go():
         async with Harness() as h:
@@ -339,7 +354,7 @@ def test_5_no_tool_takes_an_id_a_name_a_role_or_a_free_url_sql_or_http_field():
                 return (await mcp.list_tools()).tools
 
     tools = run(go())
-    assert {t.name for t in tools} == {"get_leave_balance", "list_my_requests"}
+    assert {t.name for t in tools} == {"get_leave_balance", "list_my_requests", "get_my_profile"}
     for tool in tools:
         schema = tool.input_schema
         assert schema == {"type": "object", "properties": {}, "additionalProperties": False}
@@ -651,3 +666,21 @@ def test_the_cap_on_results_is_20_requests():
     finally:
         del PEOPLE["busy-token"]
     assert len(result["requests"]) == 20 and result["truncated"] is True
+
+
+def test_my_profile_shows_my_job_and_never_my_name_pay_or_contact_data():
+    async def go():
+        async with Harness() as h:
+            maya = await h.call(await h.sign_in("maya-token"), "get_my_profile")
+            ravi = await h.call(await h.sign_in("ravi-token"), "get_my_profile")
+            return maya.structured_content, ravi.structured_content
+
+    maya, ravi = run(go())
+    assert maya == {"job": "Customer Success Specialist",
+                    "department": "Customer Success", "manager": "Jordan Lee",
+                    "location": "London", "joined": "2023-04-03"}  # fmt: skip
+    assert ravi["job"] == "Software Engineer" and ravi["location"] == "Bengaluru"
+    text = json.dumps([maya, ravi])
+    # Like the panel (Phase 2): no surname reaches a model, and no pay or contact data.
+    for secret in ("Collins", "Patel", "3900", "5100", "salary", "@northwind", "email"):
+        assert secret not in text

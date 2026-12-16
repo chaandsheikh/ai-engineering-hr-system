@@ -1,6 +1,6 @@
 # The Horilla MCP server (Phase 7)
 
-Two read-only HR tools behind one MCP server, so that Claude Code, Claude Desktop, ChatGPT or another agent can read
+Three read-only HR tools behind one MCP server, so that Claude Code, Claude Desktop, ChatGPT or another agent can read
 **the signed-in person's own leave** with that person's own Horilla rights, without copying any HR code.
 
 Versions used (checked 15–16 Dec 2026): MCP specification **2026-07-28** (stateless, OAuth 2.1 authorization),
@@ -22,6 +22,7 @@ app/tools/registry.py   the ONE tool layer: validate(), run(); each HR tool writ
 | MCP tool | Shared tool | Input | Output (structured content, with an output schema) |
 |---|---|---|---|
 | `get_leave_balance` | `get_my_leave_balance` | `{}` | `{"balances": [{"leave_type": str, "available_days": number}]}` |
+| `get_my_profile` | `get_my_profile` | `{}` | `{"job", "department", "manager", "location", "joined"}` (strings or null). No name, pay, bank or contact data: like the panel, a surname never reaches a model |
 | `list_my_requests` | `get_my_leave_requests` | `{}` | `{"requests": [{"leave_type", "start_date", "end_date", "days", "status"}], "truncated": bool}` (newest first, at most 20) |
 
 Input schema of both, exactly: `{"type": "object", "properties": {}, "additionalProperties": false}`.

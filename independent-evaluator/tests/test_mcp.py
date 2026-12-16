@@ -40,9 +40,9 @@ def panel(reply, sources=(), route="claude", status=200) -> Turn:
 # ---- the cards ----------------------------------------------------------------------------------------------------
 
 
-def test_ten_mcp_cards_two_quick_every_tool_and_person_covered():
+def test_eleven_mcp_cards_two_quick_every_tool_and_person_covered():
     cards = mcp.load()
-    assert len(cards) == 10 and len({c.id for c in cards}) == 10
+    assert len(cards) == 11 and len({c.id for c in cards}) == 11
     assert {c.id for c in cards if c.quick} == {"M01", "M06"}
     assert {c.who for c in cards} == {"maya", "jordan", "ravi"}
     assert set(mcp.TOOLS) <= {c.tool for c in cards}

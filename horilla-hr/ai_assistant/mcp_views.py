@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 # The MCP server's sign-in lasts 55 minutes; the person's Horilla token a little longer.
 MCP_TOKEN_LIFETIME = timedelta(minutes=60)
 TIMEOUT_SECONDS = 5
-SCOPES = {"hr.leave.read": "Read your own leave balance and your own leave requests"}
+SCOPES = {"hr.leave.read": "Read your own leave balance, your own leave requests and your own job details"}
 EXPIRED = "This sign-in request has expired or was already used. Start again from the app."
 
 

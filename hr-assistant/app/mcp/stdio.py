@@ -1,4 +1,4 @@
-"""The same two tools over stdio, for a local test only (MCP Inspector, a quick check).
+"""The same tools over stdio, for a local test only (MCP Inspector, a quick check).
 
     HORILLA_TOKEN=<your own Horilla access token> uv run python -m app.mcp.stdio
 

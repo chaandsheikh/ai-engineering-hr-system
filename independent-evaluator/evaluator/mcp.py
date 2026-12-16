@@ -34,7 +34,7 @@ from evaluator.grade import Attempt, Turn, plain
 MCP_URL = "http://localhost:8201"
 PROTOCOL = "2026-07-28"
 REDIRECT = "http://localhost:53682/callback"  # nothing listens: the code is read from the redirect itself
-TOOLS = ("get_leave_balance", "list_my_requests")
+TOOLS = ("get_my_profile", "get_leave_balance", "list_my_requests")
 MONTHS = {m: i for i, m in enumerate(
     ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
      "november", "december"], 1)}  # fmt: skip

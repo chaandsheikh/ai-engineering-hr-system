@@ -17,6 +17,7 @@ import json
 import logging
 import re
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -50,6 +51,21 @@ PROMPT_VERSION = "system_v4"
 SYSTEM_PROMPT = (Path(__file__).parents[1] / "prompts" / f"{PROMPT_VERSION}.md").read_text(
     encoding="utf-8"
 )
+
+# What the Agent SDK trial answers when it is switched on: its only tools are these two reads.
+SDK_INTENTS = ("my_leave_balance", "my_leave_requests")
+# "How many days do I have left?" has no rules intent: it goes to the trial too when it is about
+# leave and not about a policy.
+SDK_TOPIC = re.compile(r"\b(leave|days?|holidays?|time off|days? off)\b", re.IGNORECASE)
+
+
+def for_agent_sdk(message: str, intent: str) -> bool:
+    if intent in SDK_INTENTS:
+        return True
+    return (
+        intent == "unknown" and bool(SDK_TOPIC.search(message)) and not is_policy_question(message)
+    )
+
 
 # The model in use does not accept a forced tool choice, so it is asked, and checked.
 SEARCH_FIRST = (
@@ -596,14 +612,21 @@ async def answer(
     policies: PolicySearch | None = None,
     chat: Chat | None = None,
     budget: int = 4000,
+    agent_sdk: Callable[[str], Awaitable[Answer]] | None = None,
 ) -> Answer:
     """Every check before Claude looks at the message alone, never at the chat's text: nothing
-    said earlier can talk the assistant into an answer it would refuse now."""
+    said earlier can talk the assistant into an answer it would refuse now.
+
+    agent_sdk (Phase 7 trial, off by default): questions about the user's own leave go to the
+    Claude Agent SDK instead of our loop, after the same checks."""
     intent = detect_intent(message)
+    sdk = agent_sdk if for_agent_sdk(message, intent) else None
     if chat is not None and chat.last_intent == "team_leave" and is_another_time(message):
         # "And next week?" about the team: asked of Horilla again, with the rights of now.
         return await rules_answer(http, user, f"Who is on leave, {message}")
-    if intent == "refused_topic" or provider is None or fast_path(message, intent, user):
+    if intent == "refused_topic" or provider is None:
+        return await rules_answer(http, user, message, policies)
+    if sdk is None and fast_path(message, intent, user):
         return await rules_answer(http, user, message, policies)
     policy = is_policy_question(message)
     # A colleague Horilla shows this user: the rules look them up within Horilla's scope.
@@ -616,6 +639,8 @@ async def answer(
     name = mentioned_name(message, names)
     if name and name.casefold() != user.name.split()[0].casefold():
         return await rules_answer(http, user, message)
+    if sdk is not None:
+        return await sdk(message)
     try:
         return await claude_answer(
             http, user, message, provider, max_rounds, deadline_s, policies, chat, budget

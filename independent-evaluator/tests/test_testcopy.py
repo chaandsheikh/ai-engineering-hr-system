@@ -12,6 +12,8 @@ GOOD = {
         "web": {"ports": [{"host_ip": "127.0.0.1", "published": "8001"}],
                 "volumes": [{"type": "volume", "source": "media"}], "networks": {"default": None}},
         "hr-assistant": {"networks": {"assistant": None, "default": None}},
+        "hr-mcp": {"ports": [{"host_ip": "127.0.0.1", "published": "8201"}],
+                   "networks": {"assistant": None, "default": None}},
         "assistant-db": {"networks": {"assistant": None}, "volumes": [
             {"type": "bind", "source": "/x/db/bootstrap.sql", "read_only": True}]},
     },
@@ -64,6 +66,10 @@ def broken(path, value):
     (["networks", "default", "external"], True),
     (["services", "web", "ports"], [{"host_ip": "127.0.0.1", "published": "8000"}]),
     (["services", "web", "ports"], [{"published": "8001"}]),
+    (["services", "web", "ports"], [{"host_ip": "127.0.0.1", "published": "8201"}]),
+    (["services", "hr-mcp", "ports"], [{"host_ip": "127.0.0.1", "published": "8200"}]),
+    (["services", "hr-mcp", "ports"], [{"host_ip": "0.0.0.0", "published": "8201"}]),
+    (["services", "hr-mcp", "networks"], {"horilla": None}),
     (["services", "web", "volumes"], [{"type": "bind", "source": "/x/horilla-hr"}]),
     (["services", "web", "networks"], {"other": None}),
 ])  # fmt: skip

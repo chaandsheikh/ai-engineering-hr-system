@@ -32,8 +32,8 @@ class LogoutTests(TestCase):
     @mock.patch(POST, return_value=mock.Mock(status_code=200))
     def test_logout_forgets_the_chat_of_the_user_who_leaves(self, post):
         self._log_out()
-        (url,), call = post.call_args
-        self.assertEqual(url, "http://assistant.test/v1/conversations/forget")
+        calls = {c.args[0]: c.kwargs for c in post.call_args_list}
+        call = calls["http://assistant.test/v1/conversations/forget"]
         self.assertEqual(call["headers"]["X-Assistant-Secret"], "test-secret")
         token = AccessToken(call["headers"]["X-Horilla-Token"])
         self.assertEqual(str(token["user_id"]), str(self.user.id))

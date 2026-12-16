@@ -301,3 +301,18 @@
     color: #57606a;
     font-style: italic;
 }
+
+/* Phase 7: the MCP server's address, one quiet line at the bottom left of every signed-in page. */
+.ai-mcp-footer {
+    position: fixed;
+    left: 12px;
+    bottom: 6px;
+    z-index: 900;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.ai-mcp-footer a {
+    color: inherit;
+    text-decoration: underline;
+}

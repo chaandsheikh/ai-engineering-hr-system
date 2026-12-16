@@ -9,6 +9,20 @@ services:
       assistant: {}
       default:
         aliases: [hr-assistant]
+  hr-mcp:
+    # Phase 7: the MCP server, always on in the test copy, on its own port so it cannot collide with the normal
+    # stack (8200). The evaluator signs in through it like Claude Code would: OAuth, Horilla's login on 8001.
+    profiles: !reset []
+    ports: !override ["127.0.0.1:8201:8200"]
+    environment:
+      # A ChatGPT demo sets these three in test-copy.env for the length of the demo only (hr-assistant/docs/MCP_DEMO.md).
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-http://localhost:8201}
+      HORILLA_PUBLIC_URL: http://localhost:8001
+    restart: "no"
+    networks: !override
+      assistant: {}
+      default:
+        aliases: [hr-mcp]
 # Never the normal stack's network.
 networks:
   horilla: !reset null

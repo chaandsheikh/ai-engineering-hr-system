@@ -14,6 +14,7 @@ from app.schemas.chat import ChatRequest, ChatResponse
 from app.services import memory
 from app.services import reply_service as replies
 from app.services.assistant import Answer, answer
+from app.services.intent_service import detect_intent
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1", tags=["chat"])
@@ -46,6 +47,7 @@ async def answer_and_save(
                 getattr(request.app.state, "policies", None),
                 remembered,
                 settings.context_token_budget,
+                agent_sdk=_agent_sdk(settings, user, provider),
             )
     except NotSignedIn as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(exc)) from None
@@ -124,3 +126,21 @@ async def chat(
     body: ChatRequest, user: CurrentUserDep, session: SessionDep, request: Request
 ) -> ChatResponse:
     return await answer_and_save(request, user, session, body.message.strip(), "text")
+
+
+def _agent_sdk(settings, user, provider):
+    """The Phase 7 trial, only when it is switched on, a key is set and the package is there."""
+    if not settings.agent_sdk_enabled or provider is None:
+        return None
+    from app.agent_sdk import adapter
+
+    if not adapter.available():
+        logger.warning("AGENT_SDK_ENABLED is on but claude-agent-sdk is not installed")
+        return None
+
+    async def run(message: str) -> Answer:
+        done = await adapter.answer(settings, user.token, message)
+        route = "agent_sdk" if done.ok else f"agent_sdk_{done.stopped}"
+        return Answer(done.reply, detect_intent(message), route, done.tools_called)
+
+    return run

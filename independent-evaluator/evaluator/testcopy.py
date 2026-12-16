@@ -18,6 +18,7 @@ NORMAL = ("horilla-hr", "hr-assistant")
 LABEL = "com.docker.compose.project"
 WEB, DB = f"{PROJECT}-web-1", f"{PROJECT}-db-1"
 STATE, NORMAL_STATE = ROOT / ".test-copy.json", ROOT / ".normal-stack.json"
+MCP_PORT = "8201"
 KEEP = f"{PROJECT}_whisper-models"  # search model files: no data, slow to download
 # Tables that signing in and asking write to by design: sessions, sign-ins, audit log.
 IGNORED = ["auditlog_logentry", "axes_accessattempt", "axes_accessfailurelog", "axes_accesslog", "django_session"]
@@ -51,7 +52,9 @@ def check_isolated(config: dict) -> None:
             need(not item.get("external") and item["name"].startswith(PROJECT + "_"), f"{kind} {key}")
     for name, service in config["services"].items():
         for port in service.get("ports", []):
-            need(port.get("host_ip") == "127.0.0.1" and port.get("published") == "8001", f"port of {name}")
+            # Horilla on 8001, the MCP server (Phase 7) on 8201: never the normal stack's 8000 and 8200.
+            allowed = MCP_PORT if name == "hr-mcp" else "8001"
+            need(port.get("host_ip") == "127.0.0.1" and port.get("published") == allowed, f"port of {name}")
         for volume in service.get("volumes", []):
             if volume["type"] == "bind":
                 need(volume.get("read_only"), f"a folder of {name}")

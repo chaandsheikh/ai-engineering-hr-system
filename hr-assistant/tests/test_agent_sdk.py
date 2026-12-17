@@ -6,6 +6,7 @@ Also: the setting is off by default, and with it off (or without the package) th
 behaves exactly as before."""
 
 import asyncio
+import logging
 from dataclasses import dataclass, field
 
 import pytest
@@ -249,3 +250,18 @@ def test_with_the_setting_off_the_sdk_is_never_called(run, monkeypatch):
 from app.services import assistant  # noqa: E402
 from app.services import reply_service as replies  # noqa: E402
 from app.services.assistant import Answer  # noqa: E402
+
+
+def test_phase_7_2_request_leave_is_denied_by_both_gates_and_logged(caplog):
+    """The SDK trial stays read-only now the MCP server offers request_leave."""
+    caplog.set_level(logging.WARNING, logger="app.agent_sdk.adapter")
+    args = {"start_date": "2026-12-21", "end_date": "2026-12-22"}
+    result = adapter.SdkAnswer(reply="", ok=False)
+    decision = asyncio.run(
+        adapter.Gate(result).can_use_tool("mcp__horilla__request_leave", args, None)
+    )
+    assert isinstance(decision, PermissionResultDeny)
+    answer = ask(Fake(("tool", "mcp__horilla__request_leave", args), turn(1), DONE))
+    assert answer.hook_log == ["mcp__horilla__request_leave"]
+    assert answer.denied == ["mcp__horilla__request_leave"] and answer.tools_called == []
+    assert "tool=mcp__horilla__request_leave" in caplog.text

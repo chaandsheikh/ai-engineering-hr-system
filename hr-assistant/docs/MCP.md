@@ -35,9 +35,10 @@ Descriptions (read by the model, reviewed like code: they say what comes back an
   Takes no input. Read-only.*
 - `list_my_requests`: *The signed-in employee's own leave requests: leave type, start and end date, days and status,
   newest first, at most 20. Takes no input. Read-only: it cannot create, change or cancel a request.*
-- Server instructions: *Read-only Horilla HR tools for the employee who signed in. They show that person's own leave
-  balance and leave requests and nothing about anyone else. They cannot request, approve, cancel or change leave:
-  leave requests are made in the AI assistant panel inside Horilla, where a confirm card asks first.*
+- Server instructions (7.2): *Horilla HR tools for the employee who signed in. They show that person's own profile,
+  leave balance and leave requests and nothing about anyone else. request_leave only prepares a leave request: nothing
+  reaches Horilla until the employee opens the confirm link and clicks Confirm there, signed in to Horilla. No tool
+  can approve, reject, cancel or delete leave.*
 
 **Not "12 of 18".** Horilla does not show the yearly entitlement (18) to Maya: `/leave/available-leave/` returns
 `available_days` and `total_leave_days` = available + carried forward, and `/leave/leave-type/` hides `total_days`
@@ -131,6 +132,71 @@ app.mcp.stdio` (never deployed).
 
 Connect only to servers you reviewed: this one is ours, and its tools and descriptions are pinned in
 `tests/test_mcp.py::test_5_*`.
+
+## request_leave (Phase 7.2)
+
+Versions checked 16 Dec 2026: MCP specification **2026-07-28** (tools: annotations are hints that clients MUST treat as
+untrusted unless the server is trusted; elicitation: form mode and URL mode, both still in 2026-07-28, sent in a
+stateless server as an `input_required` result); ChatGPT developer docs, *Add custom MCP server*: "Write actions by
+default require confirmation", ChatGPT reads `readOnlyHint` only, and says nothing about elicitation. The page that
+lists each annotation with its default could not be reached; ours are set explicitly.
+
+```text
+ChatGPT / Claude ── tools/call request_leave {leave_type, start_date, end_date, reason} ──► hr-mcp :8200
+                                                       │ token checked, hr.leave.request scope, limits
+                                                       ▼
+                          registry.request_leave ─► Actions.propose (Phase 6, in hr-mcp's process)
+                                                       │ same open card for the same details? return it
+                                                       ▼
+                          graph: understand (no Claude: the details are structured) ─► check (dates, type,
+                          working days, balance, overlap, with Maya's own Horilla token) ─► card + hash,
+                          10-minute expiry, pause.                       NOTHING SENT TO HORILLA
+                                                       │
+         ◄── "Annual Leave, Mon 21 Dec to Tue 22 Dec, 2 working days, balance 12 → 10. Open <link> to confirm"
+Maya's browser ── <HORILLA>/ai-assistant/mcp/confirm/<thread>/?card=<card id>  (Horilla login first)
+                                                       │ bridge: GET hr-assistant /v1/actions/<thread> with HER token
+                                                       │   (owner only: anyone else 403 + audit refused_not_yours)
+                                                       ▼ shows the card: Confirm | Cancel   (CSRF, no framing)
+Confirm ── bridge: POST /v1/actions/<thread> {card_id, hash, "yes"} = the panel's own press route
+                                                       ▼ Phase 6: owner, hash, expiry, one claim, request key
+                          send ─► Horilla POST /api/v1/leave/user-request/ with HER token ─► waiting for Jordan
+Jordan approves in the panel (Phase 6). ChatGPT: list_my_requests → requested; get_leave_balance → 10.
+```
+
+**Input** (strict, `additionalProperties: false`): `leave_type` (default Annual Leave, ≤ 40 characters), `start_date`
+(YYYY-MM-DD, required), `end_date` (YYYY-MM-DD, only for more than one day), `reason` (≤ 200 characters). No person,
+id, role, URL, SQL or HTTP field; an identity key, an extra field, a number for a date, an impossible date or a long
+reason is refused with one sentence and nothing is prepared.
+
+**Output**: `{"status": "waiting_for_your_confirmation", "leave_type", "dates", "working_days", "balance": "12 → 10",
+"confirm_url", "expires_at", "message"}` or `{"status": "not_opened", "message": <one question or reason>}`. Never the
+person's name (a surname does not reach a model) and never the hash.
+
+**Annotations**: `readOnlyHint: false` (so ChatGPT asks before running it), `destructiveHint: false`,
+`idempotentHint: true` (the same details return the same card), `openWorldHint: false`.
+
+**Scopes**: `hr.leave.read` (every call) and `hr.leave.request` (this tool). Both are listed in the resource metadata;
+the MCP SDK lists only the required one there, so our own metadata route comes first. A sign-in with only
+`hr.leave.read` gets "Sign in again and allow leave requests". The consent page names leave requests only when they
+are asked for. The Agent SDK trial's internal token has `hr.leave.read` only, and its `can_use_tool` and PreToolUse
+hook deny `request_leave` and log it.
+
+**Without a Claude key** the Phase 6 actions are off (the panel offers none, so nobody could confirm a card), and
+`request_leave` answers "Please use the Leave page in Horilla".
+
+**The confirm design, and what was rejected**
+
+| Option | Why not |
+|---|---|
+| Trust the client's own confirmation (ChatGPT's dialog) | It is the client's word, not Maya's: a client with the token, or a model talked into it, could send |
+| MCP elicitation, form mode (the client shows Confirm) | Same: the "accept" comes back from the client; no proof Maya herself, signed in to Horilla, agreed |
+| MCP elicitation, URL mode | Would carry the same link; ChatGPT does not document it, and Claude clients differ. The link in the answer works in every client; URL mode can be added later without changing the page |
+| A second write tool `confirm_leave(card_id)` | The model could call it: the yes would again be the client's |
+| Copy the Phase 6 checks into the MCP server | Two copies to keep the same; the panel and MCP cards could drift |
+
+What we keep as proof: the click on a Horilla page, behind Horilla's login and CSRF, by the owner of the card, on the
+exact card id and hash, within 10 minutes, claimed once; the audit has `proposed (mcp)`, `card_shown`, `repeated`,
+`refused_not_yours:view`, `confirmed:yes`, `sending`, `sent`, `waiting`, `approved`, `recorded`.
 
 ## Remaining limitations
 

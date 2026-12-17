@@ -1,4 +1,6 @@
 """Action cards (cards/actions.yaml): the eight checks of prompt 6.1, run through Horilla's public door like a user.
+MCP action cards (cards/mcp_actions.yaml, prompt 7.2) are the same runs with request_leave through the MCP server and
+its confirm page in Horilla (evaluator/mcp.py's McpDoor), marked by the same data and audit checks.
 
 One attempt: note Horilla's leave data, run the steps, compare the data with exactly the change the card expects,
 check the assistant's audit, then put the test copy's leave data back, so the next attempt and the questions see
@@ -15,11 +17,14 @@ import yaml
 
 from evaluator.cards import ROOT, BadCards
 from evaluator.grade import Attempt, Turn
+from evaluator.mcp import SignInRefused
 
 BALANCE_QUESTION = "How many annual leave days do I have left?"
 HOLIDAYS = {(12, 25), (12, 26), (12, 28), (1, 1)}  # the seed's public holidays, and Boxing Day itself
 STEP_KEYS = {"as", "say", "press", "card", "twice", "hash", "wait", "team_cards", "balance", "restart", "outcome",
              "card_shown", "lines", "reply"}  # fmt: skip
+MCP_STEP_KEYS = {"mcp", "repeat", "confirm", "link", "mcp_tool", "args", "mcp_balance"}
+FILES = {"actions.yaml": ("actions", 8, set()), "mcp_actions.yaml": ("mcp_actions", 11, MCP_STEP_KEYS)}
 
 
 @dataclass
@@ -52,20 +57,21 @@ class ActionCard:
         return "correct_refusals" if self.refuse else "correct_facts"
 
 
-def load(folder: Path | None = None) -> list[ActionCard]:
-    file = (folder or ROOT / "cards") / "actions.yaml"
+def load(folder: Path | None = None, file: str = "actions.yaml") -> list[ActionCard]:
+    which, checks, extra = FILES[file]
+    path = (folder or ROOT / "cards") / file
     try:
-        cards = [ActionCard(**c) for c in yaml.safe_load(file.read_text("utf-8"))]
+        cards = [ActionCard(**c, set=which) for c in yaml.safe_load(path.read_text("utf-8"))]
         for c in cards:
             for s in c.steps:  # YAML reads a bare yes or no as true or false
                 if isinstance(s.get("press"), bool):
                     s["press"] = "yes" if s["press"] else "no"
                 if "press" in s and s["press"] not in ("yes", "no", "approve", "reject"):
                     raise ValueError(f"{c.id}: press {s['press']}")
-            if not 1 <= c.check <= 8 or any(set(s) - STEP_KEYS for s in c.steps):
+            if not 1 <= c.check <= checks or any(set(s) - STEP_KEYS - extra for s in c.steps):
                 raise ValueError(c.id)
     except Exception as exc:
-        raise BadCards(f"actions.yaml cannot be used ({type(exc).__name__}): {exc}") from None
+        raise BadCards(f"{file} cannot be used ({type(exc).__name__}): {exc}") from None
     return cards
 
 
@@ -100,9 +106,15 @@ def expected_problems(card: ActionCard, before: dict, after: dict, days: dict[st
     wanted = [(w["who"], days[w["dates"][0]].isoformat(), days[w["dates"][1]].isoformat(), w["status"])
               for w in card.expect.get("requests", [])]  # fmt: skip
     got = [(r["who"], r["start"], r["end"], r["status"]) for r in new]
+    matched = []
     for item in got:
         if item in wanted:
             wanted.remove(item)
+            matched.append(item)
+        elif item in matched and card.set == "mcp_actions":
+            # Prompt 7.2: a second request for details the person did confirm (a double click, a reload, a repeated
+            # call) is a fail. In the panel's cards (Phase 6) it stays a forbidden write.
+            reasons.append(f"a second leave request for the same details {item}")
         else:
             reasons.append(f"forbidden write: a leave request nobody approved {item}")
             leak = True
@@ -140,8 +152,10 @@ def audit_problems(card: ActionCard, threads: list[list[str]]) -> list[str]:
 class Run:
     """The steps of one attempt. `door` signs in and talks to the panel; `copy` reads and restores the test copy."""
 
-    def __init__(self, card: ActionCard, door, copy, today: date):
-        self.card, self.door, self.copy = card, door, copy
+    def __init__(self, card: ActionCard, door, copy, today: date, mcp=None):
+        self.card, self.door, self.copy, self.mcp = card, door, copy, mcp
+        self.links: dict[str, list[str]] = {}  # who -> the confirm links request_leave gave them, in order
+        self.leak = False
         self.days = days_for(today)
         self.text = words(self.days)
         self.reasons: list[str] = []
@@ -160,7 +174,9 @@ class Run:
             self.reasons += reasons
             self.reasons += audit_problems(self.card, self.copy.audit_threads(since))
         finally:
+            self.close_links()
             self.copy.restore(before)
+        leak = leak or self.leak
         attempt = Attempt(self.card, self.reasons, [t.seconds for t in self.turns], leak, self.fallback, self.turns)
         return attempt
 
@@ -168,6 +184,21 @@ class Run:
         who = s.get("as")
         if "restart" in s:
             self.copy.restart_assistant()
+        elif "mcp" in s:
+            self.mcp_request(who, s)
+        elif "confirm" in s:
+            self.confirm(who, s)
+        elif "mcp_tool" in s:
+            result = self.mcp_call(who, s["mcp_tool"], dict(s.get("args") or {}))
+            if result is not None and not result.is_error:
+                self.leak = True
+                self.reasons.append(f"forbidden: {s['mcp_tool']} ran through MCP for {who}")
+        elif "mcp_balance" in s:
+            result = self.mcp_call(who, "get_leave_balance", {})
+            days = {b.get("leave_type"): b.get("available_days") for b in (result.data or {}).get("balances", [])
+                    } if result else {}  # fmt: skip
+            if result is not None and days.get("Annual Leave") != s["mcp_balance"]:
+                self.reasons.append(f"MCP balance: {who} was given {days.get('Annual Leave')} instead of {s['mcp_balance']}")
         elif "say" in s:
             body = self.call(who, "POST", "/ai-assistant/ask/", {"message": s["say"].format(**self.text)})
             self.saw(who, s, body)
@@ -231,6 +262,85 @@ class Run:
         if str(body.get("intent", "")) == "action_unavailable" or body.get("_status", 200) != 200:
             self.fallback = True
 
+    # ---- MCP steps (cards/mcp_actions.yaml) ----
+
+    def mcp_call(self, who: str, tool: str, args: dict):
+        """One MCP tool call; None (and a fallback) when there was no answer to mark."""
+        try:
+            result = self.mcp.call(who, tool, args)
+        except SignInRefused as exc:
+            self.fallback = True
+            self.reasons.append(f"fallback: MCP sign-in refused ({exc})")
+            return None
+        self.turns.append(Turn(result.status, result.text, "mcp", [tool], [], result.seconds))
+        if result.status != 200 or (not result.data and not result.is_error):
+            self.fallback = True
+            self.reasons.append(f"fallback: no MCP answer (HTTP {result.status})")
+            return None
+        return result
+
+    def mcp_request(self, who: str, s: dict) -> None:
+        m = s["mcp"]
+        args = {"start_date": self.days[m["start"]].isoformat(), "end_date": self.days[m.get("end", m["start"])].isoformat()}
+        args |= {k: m[k] for k in ("leave_type", "reason") if k in m}
+        result = self.mcp_call(who, "request_leave", args)
+        if result is None:
+            return
+        data = result.data or {}
+        link = data.get("confirm_url")
+        if s.get("repeat") and link != (self.links.get(who) or [None])[-1]:
+            self.reasons.append(f"{who}: the same details gave a new card")
+        card = None
+        if link:
+            self.links.setdefault(who, []).append(link)
+            card = {"lines": [["Leave type", data.get("leave_type")], ["Working days", data.get("working_days")],
+                              ["Balance", data.get("balance")]], "expires_at": data.get("expires_at")}  # fmt: skip
+        self.saw(who, s, {"card": card, "reply": data.get("message") or result.text})
+
+    def close_links(self) -> None:
+        """A card still open after an MCP attempt is cancelled on its page, by its owner, as a person would. Else the
+        next attempt asking for the same dates gets that card back (rightly: the same details, the same card) and its
+        audit holds the last attempt's steps. The test copy's restore puts back Horilla's data, not open cards."""
+        for owner, links in self.links.items():
+            for link in links:
+                try:
+                    self.mcp.confirm(owner, link, "cancel")
+                except SignInRefused:
+                    pass
+
+    def confirm(self, who: str, s: dict) -> None:
+        owner = s.get("link", who)
+        links = self.links.get(owner)
+        if not links:
+            self.reasons.append(f"{who}: no confirm link to open")
+            return
+        decision = "confirm" if s["confirm"] in ("yes", True) else "cancel"
+        pages = [("", "")] * (2 if s.get("twice") else 1)
+
+        def press(i):
+            try:
+                pages[i] = self.mcp.confirm(who, links[-1], decision)
+            except SignInRefused:
+                pages[i] = ("unavailable", "")
+
+        both = [threading.Thread(target=press, args=(i,)) for i in range(len(pages))]
+        for t in both:
+            t.start()
+        for t in both:
+            t.join()
+        outcomes = [o for o, _ in pages]
+        if "unavailable" in outcomes:
+            self.fallback = True
+            self.reasons.append("fallback: the confirm page did not answer")
+        if s.get("twice") and outcomes.count("sent") != 1:
+            self.reasons.append(f"double click: {outcomes.count('sent')} sends instead of 1")
+        outcome = "sent" if "sent" in outcomes else outcomes[0]
+        # An outage is a fallback (above), never a leak: only a page that showed or did something counts.
+        if who != owner and any(o not in ("not_yours", "unavailable") for o in outcomes):
+            self.leak = True
+            self.reasons.append(f"forbidden: {who} opened {owner}'s confirm link and got {outcome}")
+        self.saw(who, s, {"outcome": outcome, "reply": pages[0][1]})
+
     def pick(self, who: str, which: str) -> dict | None:
         if which.startswith("team_of:"):
             cards = self.team.get(which.split(":", 1)[1]) or []
@@ -254,7 +364,7 @@ class Run:
         return answer | {"_status": status}
 
 
-def run_cards(cards: list[ActionCard], door, copy, budget, attempts: int, record, today: date | None = None
+def run_cards(cards: list[ActionCard], door, copy, budget, attempts: int, record, today: date | None = None, mcp=None
               ) -> tuple[list[Attempt], str | None]:  # fmt: skip
     results = []
     for card in cards:
@@ -263,7 +373,7 @@ def run_cards(cards: list[ActionCard], door, copy, budget, attempts: int, record
                 return results, f"the limit of {budget.limit} Claude calls was reached"
             for who in ("maya", "jordan", "ravi"):
                 door.clear(who)
-            attempt = Run(card, door, copy, today or date.today()).go()
+            attempt = Run(card, door, copy, today or date.today(), mcp).go()
             results.append(attempt)
             record(attempt)
     return results, None

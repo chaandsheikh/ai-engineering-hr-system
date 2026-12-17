@@ -10,16 +10,22 @@ and the MCP server (app/mcp/server.py). Each tool:
   * returns only the fields an answer needs, as data.
 
 Arithmetic (days left after planned leave) is done here in Python, never by the model.
-There is no write, generic HTTP, SQL or URL tool. search_hr_policies reads the assistant's own
-policy index and is run by app/services/assistant.py, which checks the citations."""
+There is no generic HTTP, SQL or URL tool. search_hr_policies reads the assistant's own policy
+index and is run by app/services/assistant.py, which checks the citations.
+
+One write, request_leave (Phase 7.2), is kept apart from TOOLS so the direct path's Claude can
+never be offered it. It writes nothing either: it opens the Phase 6 confirm card, and only the
+employee's own click on the confirm page sends the request to Horilla."""
 
 import json
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
-from typing import Any
+from datetime import date, datetime
+from typing import Annotated, Any
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
 
 from app.clients.horilla import NotAllowed, NotFound, get_all
 from app.core.identity import CurrentUser
@@ -47,6 +53,9 @@ IDENTITY_KEYS = {
 
 
 SEARCH = "search_hr_policies"
+REQUEST_LEAVE = "request_leave"
+DEFAULT_LEAVE_TYPE = "Annual Leave"
+REASON_LENGTH = 200
 
 
 class NoArgs(BaseModel):
@@ -69,6 +78,27 @@ class SearchArgs(BaseModel):
     query: str = Field(min_length=1, max_length=300)
 
 
+def _iso_day(value: Any) -> date:
+    """Only a YYYY-MM-DD string: no timestamps, no numbers, no other formats."""
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ValueError("a date as YYYY-MM-DD")
+    return date.fromisoformat(value)
+
+
+Day = Annotated[date, BeforeValidator(_iso_day)]
+
+
+class RequestLeaveArgs(BaseModel):
+    """The leave and nothing else: whose leave it is comes from the sign-in."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    leave_type: str = Field(default=DEFAULT_LEAVE_TYPE, min_length=1, max_length=40)
+    start_date: Day
+    end_date: Day | None = None
+    reason: str = Field(default="", max_length=REASON_LENGTH)
+
+
 class ToolRefused(Exception):
     """The request is not run. `code` is returned to Claude as an error tool_result."""
 
@@ -85,17 +115,21 @@ class Tool:
     run: Callable[[httpx.AsyncClient, CurrentUser, Any], Awaitable[Any]] | None
 
     def definition(self) -> dict:
-        schema = self.args.model_json_schema()
-        schema.pop("title", None)
-        for prop in schema.get("properties", {}).values():
-            prop.pop("title", None)
-        schema["additionalProperties"] = False
-        schema.setdefault("properties", {})
         return {
             "name": self.name,
             "description": self.description,
-            "input_schema": schema,
+            "input_schema": json_schema(self.args),
         }
+
+
+def json_schema(model: type[BaseModel]) -> dict:
+    schema = model.model_json_schema()
+    schema.pop("title", None)
+    for prop in schema.get("properties", {}).values():
+        prop.pop("title", None)
+    schema["additionalProperties"] = False
+    schema.setdefault("properties", {})
+    return schema
 
 
 async def _balance(http, user, _args) -> dict:
@@ -224,6 +258,10 @@ def validate(name: str, raw: Any) -> tuple[Tool, BaseModel]:
     tool = TOOLS.get(name)
     if tool is None:
         raise ToolRefused("unknown_tool", f"There is no tool called {name!r}.")
+    return tool, checked(tool.args, raw)
+
+
+def checked(model: type[BaseModel], raw: Any) -> BaseModel:
     if raw is None:
         raw = {}
     if not isinstance(raw, dict):
@@ -235,7 +273,7 @@ def validate(name: str, raw: Any) -> tuple[Tool, BaseModel]:
             "Tools always act for the signed-in user; they take no person, company or role.",
         )
     try:
-        return tool, tool.args.model_validate(raw)
+        return model.model_validate(raw)
     except ValidationError as exc:
         fields = ", ".join(".".join(str(p) for p in e["loc"]) or "-" for e in exc.errors())
         raise ToolRefused("invalid_arguments", f"Invalid arguments: {fields}.") from None
@@ -250,6 +288,38 @@ async def run(http: httpx.AsyncClient, user: CurrentUser, tool: Tool, args: Base
             "not_allowed", "Horilla's permissions do not show this to the user."
         ) from None
     return _whole_numbers(data)
+
+
+async def request_leave(
+    actions, http: httpx.AsyncClient, user: CurrentUser, args: RequestLeaveArgs, now: datetime
+) -> dict:
+    """Opens the Phase 6 confirm card for these details (actions: app.actions.service.Actions).
+    Nothing is sent to Horilla here. Returns the card's facts, or the one question or reason
+    why no card was opened. Never the person's name: their surname does not reach a model."""
+    reply = await actions.propose(
+        http,
+        user,
+        {
+            "leave_type": args.leave_type,
+            "start_date": args.start_date.isoformat(),
+            "end_date": (args.end_date or args.start_date).isoformat(),
+            "reason": " ".join(args.reason.split()),
+        },
+        now,
+    )
+    if reply.outcome != "card":
+        return {"status": "not_opened", "message": reply.reply}
+    card, lines = reply.card, dict(reply.card["lines"])
+    return {
+        "status": "waiting_for_your_confirmation",
+        "leave_type": lines["Leave type"],
+        "dates": lines["Dates"],
+        "working_days": lines["Working days"],
+        "balance": lines["Balance"],
+        "thread_id": card["thread_id"],
+        "card_id": card["card_id"],
+        "expires_at": card["expires_at"],
+    }
 
 
 async def execute(http: httpx.AsyncClient, user: CurrentUser, tool: Tool, args: BaseModel) -> str:

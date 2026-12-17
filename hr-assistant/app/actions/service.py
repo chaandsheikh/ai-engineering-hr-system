@@ -2,6 +2,7 @@
 list of open cards. A yes is accepted here only if it wins one UPDATE in the database: this
 card, these details, still open, not expired, by the person the card belongs to."""
 
+import asyncio
 import logging
 import uuid
 from dataclasses import dataclass
@@ -42,12 +43,16 @@ class Actions:
         self.settings, self.maker = settings, maker
         self.pool = None
         self.graph = None
+        self.opening = asyncio.Lock()
 
     async def ready(self):
-        if self.graph is None:
-            pool = make_pool(self.settings)
-            await pool.open(wait=True, timeout=5)
-            self.pool, self.graph = pool, g.build(AsyncPostgresSaver(pool))
+        # One pool per process, even when the first calls come together (review, 7.2): a second
+        # pool would hold connections the role's limit of 10 has no room for.
+        async with self.opening:
+            if self.graph is None:
+                pool = make_pool(self.settings)
+                await pool.open(wait=True, timeout=5)
+                self.pool, self.graph = pool, g.build(AsyncPostgresSaver(pool))
         return self.graph
 
     async def close(self) -> None:
@@ -69,7 +74,25 @@ class Actions:
             return None
         return await self.start(http, user, provider, message, kind, now)
 
-    async def start(self, http, user, provider, message, kind, now) -> Reply:
+    async def propose(self, http, user: CurrentUser, args: dict, now: datetime) -> Reply:
+        """request_leave over MCP: the details came structured, so Claude is not asked; the same
+        checks and the same card follow. The same details again return the card already open."""
+        for row in await store.rows(self.maker, user.employee_id, ("request",), ("open",)):
+            if row.card is None and row.lease_until and row.lease_until > now:
+                raise Busy()  # a card still being made (a call the time limit gave up on)
+            if row.card and row.card_expires_at > now and _same(row.args, args):
+                await store.audit(
+                    self.maker,
+                    row,
+                    "repeated",
+                    card_id=row.card_id,
+                    args_hash=row.args_hash,
+                    detail="mcp",
+                )
+                return Reply(card_text(row.card), "card", row.card)
+        return await self.start(http, user, None, "", "request", now, args=args)
+
+    async def start(self, http, user, provider, message, kind, now, args=None) -> Reply:
         for old in await store.rows(self.maker, user.employee_id, ("request", "cancel"), ("open",)):
             await self._finish(http, user, old, "superseded", now)
         row = ActionRequest(kind=kind, actor_employee_id=user.employee_id, status="open")
@@ -80,6 +103,8 @@ class Actions:
             "actor": user.employee_id,
             "actor_name": user.name,
         }
+        if args:
+            state["args"] = args
         ctx = self._ctx(http, user, now, provider, message)
         reply = await self._run(row.thread_id, state, ctx, now)
         if reply.outcome in ("question", "refused"):
@@ -223,6 +248,22 @@ class Actions:
             return await self._run(thread_id, None, ctx, now, leased=True)
         await store.audit(self.maker, row, "refused_used", answer=answer, card_id=card_id)
         return await self._refused(user, "That card was already used, so nothing more was sent.")
+
+    async def card_for(self, user: CurrentUser, thread_id: uuid.UUID, now: datetime) -> dict:
+        """One card, for the MCP confirm page: its owner only. Anyone else is refused and that is
+        audited. `open` is whether a Confirm on it could still count; `retry`, whether a Confirm
+        was given but Horilla's answer was lost, so a Confirm again checks (never sends twice)."""
+        row = await store.get(self.maker, thread_id)
+        if row is None or row.card is None:
+            raise NotFound("no such card")
+        if row.actor_employee_id != user.employee_id:
+            await store.audit(
+                self.maker, row, "refused_not_yours", actor=user.employee_id, answer="view"
+            )
+            raise NotAllowed("not your card")
+        live = row.status == "open" and row.card_expires_at > now
+        retry = row.status in ("confirmed", "sending")
+        return {"card": row.card, "status": row.status, "open": live, "retry": retry}
 
     # ---- the cards a person has open ----------------------------------------------------------
 
@@ -386,6 +427,21 @@ class Actions:
             message=message,
             deadline_s=self.settings.claude_deadline_seconds,
         )
+
+
+def _same(open_args: dict, wanted: dict) -> bool:
+    """An open card's checked details against a new request_leave call's details."""
+    return (
+        open_args.get("leave_type", "").casefold(),
+        open_args.get("start_date"),
+        open_args.get("end_date"),
+        open_args.get("reason") or "",
+    ) == (
+        (wanted.get("leave_type") or rules.DEFAULT_LEAVE_TYPE).strip().casefold(),
+        wanted["start_date"],
+        wanted["end_date"],
+        wanted.get("reason") or "",
+    )
 
 
 NOT_OFFERED = "I can't submit, approve or change anything. Please use the Leave page in Horilla."

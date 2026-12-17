@@ -50,6 +50,9 @@ services:
         AGENT_SDK: ${AGENT_SDK_IMAGE:-0}
     environment:
       <<: *db_env
+      # The database role allows 10 connections: here 4 + 2 for the action checkpoints, and
+      # hr-mcp 2 + 2 (Phase 7.2).
+      DB_POOL_SIZE: 4
       HORILLA_BASE_URL: ${HORILLA_BASE_URL:-http://web:8000}
       HORILLA_HOST_HEADER: ${HORILLA_HOST_HEADER:-localhost:8000}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
@@ -119,6 +122,8 @@ services:
     command: ["uvicorn", "app.mcp.main:app", "--host", "0.0.0.0", "--port", "8200", "--proxy-headers"]
     environment:
       <<: *db_env
+      # Its share of the role's 10 connections: 2 + 2 for request_leave's checkpoints.
+      DB_POOL_SIZE: 2
       HORILLA_BASE_URL: ${HORILLA_BASE_URL:-http://web:8000}
       HORILLA_HOST_HEADER: ${HORILLA_HOST_HEADER:-localhost:8000}
       # The OAuth issuer and resource: what a client like Claude Code uses to reach this server.
@@ -130,6 +135,10 @@ services:
       MCP_SESSION_MINUTES: ${MCP_SESSION_MINUTES:-55}
       MCP_TOOL_TIMEOUT_SECONDS: ${MCP_TOOL_TIMEOUT_SECONDS:-5}
       MCP_CALLS_PER_MINUTE: ${MCP_CALLS_PER_MINUTE:-30}
+      # request_leave (7.2): on when hr-assistant has a Claude key. The key itself stays out of
+      # this process, which a ChatGPT tunnel can expose. Cards last as long as the panel's.
+      MCP_REQUEST_LEAVE: ${ANTHROPIC_API_KEY:+true}
+      ACTION_CARD_MINUTES: ${ACTION_CARD_MINUTES:-10}
       LANGSMITH_TRACING: "false"
     ports:
       # Loopback only. A temporary tunnel for ChatGPT goes to the test copy, never to this.

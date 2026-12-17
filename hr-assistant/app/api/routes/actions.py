@@ -1,5 +1,6 @@
-"""The panel's cards: list the open ones, and answer one. Who answers is the verified login;
-the body names only the card, its hash and the answer."""
+"""The panel's cards: list the open ones, show one to its owner (the MCP confirm page in Horilla),
+and answer one. Who answers is the verified login; the body names only the card, its hash and
+the answer."""
 
 import uuid
 from typing import Literal
@@ -9,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.actions.service import Busy
-from app.clients.horilla import NotSignedIn, Unavailable
+from app.clients.horilla import NotAllowed, NotFound, NotSignedIn, Unavailable
 from app.core.identity import CurrentUserDep
 
 router = APIRouter(prefix="/v1/actions", tags=["actions"])
@@ -49,6 +50,17 @@ async def cards(user: CurrentUserDep, request: Request) -> Cards:
     except NotSignedIn as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(exc)) from None
     return Cards(cards=found)
+
+
+@router.get("/{thread_id}")
+async def one(thread_id: uuid.UUID, user: CurrentUserDep, request: Request) -> dict:
+    actions, _ = _actions(request)
+    try:
+        return await actions.card_for(user, thread_id, request.app.state.clock())
+    except NotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such card.") from None
+    except NotAllowed:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "That card is not yours.") from None
 
 
 @router.post("/{thread_id}")

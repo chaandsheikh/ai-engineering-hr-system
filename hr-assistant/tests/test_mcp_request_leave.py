@@ -299,3 +299,28 @@ def test_two_first_calls_at_once_open_one_connection_pool(monkeypatch):
 
     graphs = asyncio.run(go())
     assert len(made) == 1 and graphs[0] is graphs[1] is graphs[2]
+
+
+def test_a_sign_in_lasts_a_working_day_not_an_hour():
+    """17 Dec 2026: with 55 minutes Codex kept an expired sign-in and never asked again. One sign-in
+    now lasts 11 h 55 min; the bridge's Horilla token, 12 hours (horilla-hr/ai_assistant)."""
+
+    async def go():
+        h = await harness()
+        try:
+            client_id = await h.register()
+            response, verifier = await h.authorize(client_id, scope=BOTH)
+            back = await h.consent(response.headers["location"], "maya-token")
+            code = parse_qs(urlparse(back.json()["redirect"]).query)["code"][0]
+            token = await h.swap(client_id, code, verifier)
+            first = token.json()["access_token"]
+            h.clock.now += 11 * 3600
+            still = await h.status(first)
+            h.clock.now += 3600
+            return token.json()["expires_in"], still, await h.status(first)
+        finally:
+            await h.__aexit__(None, None, None)
+
+    expires_in, after_11_hours, after_12_hours = run(go())
+    assert expires_in == 715 * 60
+    assert after_11_hours == 200 and after_12_hours == 401

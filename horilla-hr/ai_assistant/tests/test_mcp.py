@@ -85,7 +85,7 @@ class ConsentTests(TestCase):
         self.assertEqual(call["json"]["decision"], "allow")
         token = AccessToken(call["json"]["horilla_token"])
         self.assertEqual(str(token["user_id"]), str(self.user.pk))
-        self.assertLessEqual(token["exp"] - token["iat"], 60 * 60)
+        self.assertLessEqual(token["exp"] - token["iat"], 12 * 60 * 60)
 
     @mock.patch(POST, return_value=ok({"redirect": "http://localhost:33418/callback?error=access_denied"}))
     def test_deny_sends_no_token(self, post):

@@ -86,8 +86,9 @@ class Settings(BaseSettings):
     mcp_allowed_hosts: list[str] = []
     # Redirect addresses a client may register besides http://localhost and http://127.0.0.1.
     mcp_allowed_redirects: list[str] = []
-    # One sign-in lasts this long; the bridge mints Maya's Horilla token for 5 minutes more.
-    mcp_session_minutes: int = Field(default=55, ge=5, le=55)
+    # One sign-in lasts this long (12 hours less 5 minutes: a working day without signing in
+    # again); the bridge mints the person's Horilla token for 12 hours. Logout ends it at once.
+    mcp_session_minutes: int = Field(default=715, ge=5, le=715)
     mcp_tool_timeout_seconds: float = Field(default=5, gt=0, le=30)
     mcp_calls_per_minute: int = Field(default=30, ge=1, le=600)
     mcp_max_input_bytes: int = Field(default=1024, ge=2, le=16_384)

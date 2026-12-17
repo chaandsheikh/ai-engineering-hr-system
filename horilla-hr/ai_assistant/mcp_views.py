@@ -36,8 +36,9 @@ from ai_assistant import views
 
 logger = logging.getLogger(__name__)
 
-# The MCP server's sign-in lasts 55 minutes; the person's Horilla token a little longer.
-MCP_TOKEN_LIFETIME = timedelta(minutes=60)
+# The MCP server's sign-in lasts 11 h 55 min; the person's Horilla token a little longer, 12 hours,
+# so a working day needs one sign-in. Horilla logout ends the MCP sign-in at once (signals.py).
+MCP_TOKEN_LIFETIME = timedelta(hours=12)
 TIMEOUT_SECONDS = 5
 SCOPES = {
     "hr.leave.read": "Read your own leave balance, your own leave requests and your own job details",

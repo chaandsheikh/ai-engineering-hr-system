@@ -23,7 +23,7 @@ database**, and the consent step in **our existing bridge** after Horilla's norm
 3. The bridge mints a 60-minute Horilla access token **for `request.user` only** (exactly what it already does for
    the chat panel, with 5 minutes) and posts it server-to-server, with the shared secret, to `hr-mcp`. `hr-mcp`
    asks Horilla who it is (`/api/v1/mobile/home/`), and issues a one-time code.
-4. `/token` swaps code + PKCE verifier for **our** token: random, 55 minutes, bound to `hr-mcp`'s `/mcp`, stored as
+4. `/token` swaps code + PKCE verifier for **our** token: random, 11 h 55 min (55 minutes before 17 Dec 2026), bound to `hr-mcp`'s `/mcp`, stored as
    a hash. Maya's Horilla token is stored encrypted next to it and used only by `hr-mcp` to call Horilla as her.
 5. Revoke, Horilla logout (bridge signal) or expiry end access. No refresh token: after an hour she signs in again.
 
@@ -41,7 +41,7 @@ database**, and the consent step in **our existing bridge** after Horilla's norm
 
 ## Consequences
 
-- `ai_assistant_db` holds Horilla access tokens of people who clicked Authorise, encrypted, for at most 60 minutes.
+- `ai_assistant_db` holds Horilla access tokens of people who clicked Authorise, encrypted, for at most 12 hours.
   A leak of the database **and** the shared secret could read their leave until those tokens expire.
 - The shared secret now also lets the bridge hand over a token at a click, and lets hr-assistant swap the token of
   the person it is answering for a 5-minute MCP token (the Agent SDK trial). It still gives no way to act as

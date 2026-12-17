@@ -132,7 +132,7 @@ services:
       HORILLA_PUBLIC_URL: ${HORILLA_PUBLIC_URL:-http://localhost:8000}
       MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-[]}
       MCP_ALLOWED_REDIRECTS: ${MCP_ALLOWED_REDIRECTS:-[]}
-      MCP_SESSION_MINUTES: ${MCP_SESSION_MINUTES:-55}
+      MCP_SESSION_MINUTES: ${MCP_SESSION_MINUTES:-715}
       MCP_TOOL_TIMEOUT_SECONDS: ${MCP_TOOL_TIMEOUT_SECONDS:-5}
       MCP_CALLS_PER_MINUTE: ${MCP_CALLS_PER_MINUTE:-30}
       # request_leave (7.2): on when hr-assistant has a Claude key. The key itself stays out of

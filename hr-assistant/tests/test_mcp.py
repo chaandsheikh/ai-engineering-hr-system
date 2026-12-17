@@ -421,7 +421,7 @@ def test_7_an_expired_token_is_refused():
         async with Harness() as h:
             token = await h.sign_in("maya-token")
             ok = await h.call(token, "get_leave_balance")
-            h.clock.now += 56 * 60
+            h.clock.now += 12 * 3600  # past the sign-in (11 h 55 min since 17 Dec 2026)
             return ok, await h.status(token)
 
     ok, status = run(go())

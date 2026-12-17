@@ -70,7 +70,7 @@ sequenceDiagram
     H-->>S: employee 25, Maya Collins
     S-->>M: browser back to the client: ?code=...&state=...&iss=http://localhost:8200
     C->>S: POST /token (code + PKCE verifier)
-    S-->>C: OUR token: random, 55 min, for this server only (stored as a SHA-256 hash). No refresh token
+    S-->>C: OUR token: random, 11 h 55 min, for this server only (stored as a SHA-256 hash). No refresh token
     C->>S: tools/call get_leave_balance {} + Bearer our token
     S->>S: check token (hash, expiry, resource, not revoked), rate limit, input = {}
     S->>H: GET /api/v1/leave/available-leave/ (Maya's own Horilla token)
@@ -97,7 +97,7 @@ See [ADR-010](ADR-010-mcp-sign-in.md) for the decision and what was rejected. In
   token, minted for them by the bridge at their click and kept encrypted (Fernet, key derived from the shared
   secret with its own label) next to our token's hash.
 - **Ending access:** `/revoke` (the app signs out), Horilla logout (the bridge's logout signal calls
-  `/oauth/bridge/logout`, which ends every sign-in of that person), or 55 minutes.
+  `/oauth/bridge/logout`, which ends every sign-in of that person), or 11 h 55 min.
 - **Registration:** Dynamic Client Registration (deprecated in 2026-07-28 but supported for at least 12 months;
   Claude Code uses it). Redirects only to `http://localhost`/`127.0.0.1`, or an address in `MCP_ALLOWED_REDIRECTS`
   (for ChatGPT: `https://chatgpt.com/connector_platform_oauth_redirect`). Client ID Metadata Documents are not
@@ -112,7 +112,7 @@ See [ADR-010](ADR-010-mcp-sign-in.md) for the decision and what was rejected. In
 | Timeout | 5 s for the Horilla calls of one tool | `MCP_TOOL_TIMEOUT_SECONDS` |
 | Results | at most 20 requests, `truncated: true` when cut | (code) |
 | Rate | 30 calls per person per minute (per process) | `MCP_CALLS_PER_MINUTE` |
-| Sign-in | 55 minutes, no refresh | `MCP_SESSION_MINUTES` |
+| Sign-in | 11 h 55 min (Horilla token 12 h), no refresh | `MCP_SESSION_MINUTES` |
 
 Errors are one short sentence (`MESSAGES` in `app/mcp/server.py`): never a token, a stack trace or another person's
 data. Every call writes one audit line (table `mcp_audit` and the log): who, which tool, when, the outcome, the
@@ -206,9 +206,10 @@ exact card id and hash, within 10 minutes, claimed once; the audit has `proposed
 - **The MCP SDK's `/revoke` wants a `client_secret` field** even from a public client (an empty one is accepted).
 - **The rate limit is per process.** One `hr-mcp` process today; several would need a shared counter.
 - **Horilla tokens at rest.** `ai_assistant_db` holds, encrypted, the Horilla access tokens of people who clicked
-  Authorise, for at most 60 minutes. A Horilla access token stays valid in Horilla after logout until it expires
+  Authorise, for at most 12 hours. A Horilla access token stays valid in Horilla after logout until it expires
   (Horilla's own limitation); `hr-mcp` forgets it at once.
-- **No refresh token:** a client signs in again after 55 minutes.
+- **No refresh token:** a client signs in again after 12 hours (55 minutes until 17 Dec 2026: Codex kept an
+  expired sign-in and never asked again, so a demo broke every hour).
 - **A model can still word an answer badly.** Asked for Ravi's leave, Claude Code said it had no access but also
   showed Maya's own balance (no other person's data can come back; the wording is the model's). A line in the server
   instructions could steer it; not changed yet.

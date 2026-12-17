@@ -29,14 +29,8 @@
     <p class="who">Signed in as {{ user_name }}. The answer goes back to <strong>{{ redirect_host }}</strong>.</p>
     <p>It will be able to:</p>
     <ul>{% for scope in scopes %}<li>{{ scope }}</li>{% endfor %}</ul>
-    {% if can_request %}
-    <p class="who">It cannot approve, cancel or change leave, and nothing is sent until you
-      click Confirm on a Horilla page. Access ends within an hour, when you log out of Horilla,
-      or when the app signs out.</p>
-    {% else %}
     <p class="who">Read-only: it cannot request, approve, cancel or change leave. Access ends
       within an hour, when you log out of Horilla, or when the app signs out.</p>
-    {% endif %}
     <form method="post">
       {% csrf_token %}
       <input type="hidden" name="request" value="{{ request_id }}">

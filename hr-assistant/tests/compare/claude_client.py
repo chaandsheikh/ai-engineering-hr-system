@@ -51,7 +51,7 @@ def horilla_session(email: str, password: str) -> httpx.Client:
     return client
 
 
-def oauth_sign_in(horilla: httpx.Client, scope: str = "hr.leave.read") -> str:
+def oauth_sign_in(horilla: httpx.Client) -> str:
     """Exactly the flow a client follows; "Authorise access" is a form post on Horilla's page."""
     web = httpx.Client(timeout=30)
     meta = web.get(f"{MCP}/.well-known/oauth-authorization-server").json()
@@ -65,7 +65,7 @@ def oauth_sign_in(horilla: httpx.Client, scope: str = "hr.leave.read") -> str:
     start = web.get(meta["authorization_endpoint"], params={
         "response_type": "code", "client_id": client["client_id"], "redirect_uri": REDIRECT, "state": "s1",
         "code_challenge": challenge, "code_challenge_method": "S256", "resource": resource["resource"],
-        "scope": scope})  # fmt: skip
+        "scope": "hr.leave.read"})  # fmt: skip
     consent = start.headers["location"]
     page = horilla.get(consent)
     assert "Authorise access" in page.text, "no consent page"
@@ -84,16 +84,13 @@ def oauth_sign_in(horilla: httpx.Client, scope: str = "hr.leave.read") -> str:
     return token["access_token"]
 
 
-READ_TOOLS = "mcp__horilla__get_leave_balance,mcp__horilla__list_my_requests"
-
-
-def ask(question: str, token: str, folder: str, allowed: str = READ_TOOLS) -> dict:
+def ask(question: str, token: str, folder: str) -> dict:
     config = Path(folder) / "mcp.json"
     config.write_text(json.dumps({"mcpServers": {"horilla": {
         "type": "http", "url": f"{MCP}/mcp", "headers": {"Authorization": f"Bearer {token}"}}}}), "utf-8")  # fmt: skip
     command = [str(CLI), "-p", question, "--output-format", "json", "--mcp-config", str(config),
                "--strict-mcp-config", "--tools", "", "--setting-sources", "", "--model", "claude-sonnet-5-5",
-               "--allowedTools", allowed]  # fmt: skip
+               "--allowedTools", "mcp__horilla__get_leave_balance,mcp__horilla__list_my_requests"]  # fmt: skip
     env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC", "CLAUDE"))}
     env |= {"ANTHROPIC_API_KEY": key(), "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
     started = time.perf_counter()

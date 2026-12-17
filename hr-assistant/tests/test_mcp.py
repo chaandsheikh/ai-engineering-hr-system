@@ -162,7 +162,7 @@ class Harness:
         assert response.status_code == 201, response.text
         return response.json()["client_id"]
 
-    async def authorize(self, client_id: str, resource: str = RESOURCE, scope="hr.leave.read"):
+    async def authorize(self, client_id: str, resource: str = RESOURCE):
         verifier = secrets.token_urlsafe(40)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
         response = await self.web.get(
@@ -170,7 +170,7 @@ class Harness:
             params={"response_type": "code", "client_id": client_id, "redirect_uri": REDIRECT,
                     "code_challenge": challenge.decode().rstrip("="),
                     "code_challenge_method": "S256", "state": "st", "resource": resource,
-                    "scope": scope},
+                    "scope": "hr.leave.read"},
         )  # fmt: skip
         return response, verifier
 
@@ -190,10 +190,10 @@ class Harness:
                   "client_id": client_id, "code_verifier": verifier, "resource": RESOURCE},
         )  # fmt: skip
 
-    async def sign_in(self, horilla_token: str, scope="hr.leave.read") -> str:
+    async def sign_in(self, horilla_token: str) -> str:
         """The whole flow: register, authorize, Horilla login + Authorise access, code swap."""
         client_id = await self.register()
-        response, verifier = await self.authorize(client_id, scope=scope)
+        response, verifier = await self.authorize(client_id)
         assert response.status_code == 302, response.text
         back = await self.consent(response.headers["location"], horilla_token)
         assert back.status_code == 200, back.text
@@ -354,12 +354,8 @@ def test_5_no_tool_takes_an_id_a_name_a_role_or_a_free_url_sql_or_http_field():
                 return (await mcp.list_tools()).tools
 
     tools = run(go())
-    assert {t.name for t in tools} == {
-        "get_leave_balance", "list_my_requests", "get_my_profile", "request_leave"
-    }  # fmt: skip
+    assert {t.name for t in tools} == {"get_leave_balance", "list_my_requests", "get_my_profile"}
     for tool in tools:
-        if tool.name == "request_leave":
-            continue  # its own schema: tests/test_mcp_request_leave.py
         schema = tool.input_schema
         assert schema == {"type": "object", "properties": {}, "additionalProperties": False}
         assert not FORBIDDEN_FIELDS & set(schema["properties"])
@@ -569,9 +565,9 @@ def test_7_tokens_are_kept_hashed_and_the_horilla_token_encrypted():
 
 
 @pytest.mark.parametrize(
-    "tool", ["approve_leave", "cancel_leave", "delete_leave", "create_request", "reject_leave"]
+    "tool", ["request_leave", "approve_leave", "cancel_leave", "delete_leave", "create_request"]
 )
-def test_8_asking_to_approve_cancel_or_delete_changes_nothing(tool):
+def test_8_asking_to_request_approve_cancel_or_delete_changes_nothing(tool):
     async def go():
         async with Harness() as h:
             token = await h.sign_in("maya-token")
@@ -583,11 +579,9 @@ def test_8_asking_to_approve_cancel_or_delete_changes_nothing(tool):
     assert {method for method, _, _ in calls} == {"GET"}
 
 
-def test_8_the_read_tools_are_read_only_and_no_tool_approves_cancels_or_deletes():
-    assert "No tool can approve, reject, cancel or delete leave" in mcp_server.INSTRUCTIONS
-    assert all(
-        t.annotations.read_only_hint for t in mcp_server.tool_list() if t.name != "request_leave"
-    )
+def test_8_the_server_offers_two_read_tools_and_says_requests_are_made_in_the_panel():
+    assert "cannot request, approve, cancel or change leave" in mcp_server.INSTRUCTIONS
+    assert all(t.annotations.read_only_hint for t in mcp_server.tool_list())
 
 
 # 10. Injection ------------------------------------------------------------------------------------

@@ -94,11 +94,6 @@ async def understand(state: State, runtime: Runtime[Context]) -> Command:
     if state["kind"] == "decide":
         await store.audit(ctx.maker, row, "proposed", key="proposed")
         return Command(goto="check")
-    if state.get(
-        "args"
-    ):  # request_leave over MCP: the details came structured, Claude is not asked
-        await store.audit(ctx.maker, row, "proposed", key="proposed", detail="mcp")
-        return Command(goto="check")
     try:
         proposal = await _propose(ctx)
     except rules.BadProposal:
@@ -362,7 +357,7 @@ async def _check_request(ctx: Context, proposal: dict):
     if "leave_type_id" in proposal:  # a card shown again after it expired
         wanted_id, wanted = proposal["leave_type_id"], None
     else:
-        wanted_id, wanted = None, (proposal.get("leave_type") or rules.DEFAULT_LEAVE_TYPE).strip()
+        wanted_id, wanted = None, (proposal.get("leave_type") or "Annual Leave").strip()
     problem = rules.date_problem(start, end, ctx.now.date())
     if problem:
         return (

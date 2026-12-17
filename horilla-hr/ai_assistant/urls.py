@@ -9,7 +9,6 @@ urlpatterns = [
     path("actions/", views.actions, name="ai-assistant-actions"),
     path("actions/<uuid:thread>/", views.action_answer, name="ai-assistant-action-answer"),
     path("mcp/authorize/", mcp_views.authorize, name="ai-assistant-mcp-authorize"),
-    path("mcp/confirm/<uuid:thread>/", mcp_views.confirm, name="ai-assistant-mcp-confirm"),
     path("policies/", views.policies_page, name="ai-assistant-policies"),
     path("policies/access/", views.policies_access, name="ai-assistant-policies-access"),
     path("policies/api/", views.policies_api, name="ai-assistant-policies-api"),

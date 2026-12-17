@@ -15,33 +15,44 @@ from urllib.parse import urlparse
 
 import httpx
 from mcp.server.auth.provider import ProviderTokenVerifier
+from mcp.server.auth.routes import create_protected_resource_routes
 from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, RevocationOptions
 from mcp.server.transport_security import TransportSecuritySettings
+from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 
+from app.actions.service import Actions
 from app.clients.horilla import make_http_client
 from app.core.config import Settings, get_settings
 from app.core.logging import setup_logging
 from app.db.session import make_engine
-from app.mcp.auth import SCOPE, HorillaOAuth
+from app.mcp.auth import SCOPE, SCOPES, HorillaOAuth
 from app.mcp.server import HorillaTools
 from app.mcp.store import Sealer, SqlStore
 
 logger = logging.getLogger(__name__)
 
 
-def build_app(settings: Settings, store=None, http: httpx.AsyncClient | None = None) -> Starlette:
-    """store and http are given in tests (MemoryStore, a mocked Horilla); otherwise made here.
-    Neither connects before first use, so both can be made before the app starts."""
+def build_app(
+    settings: Settings, store=None, http: httpx.AsyncClient | None = None, actions=None
+) -> Starlette:
+    """store, http and actions are given in tests (MemoryStore, a mocked Horilla, the Phase 6
+    actions on a test database); otherwise made here. None connects before first use.
+
+    request_leave needs the Phase 6 actions, which are on only when hr-assistant has a Claude key
+    (the Phase 6 rule: without one the panel offers no action, and nobody could confirm a card).
+    MCP_REQUEST_LEAVE says so; compose sets it from the key without handing the key over."""
     engine = None if store is not None else make_engine(settings)
     if store is None:
         store = SqlStore(engine, Sealer(settings.assistant_shared_secret.get_secret_value()))
+    if actions is None and engine is not None and settings.mcp_request_leave:
+        actions = Actions(settings, async_sessionmaker(engine, expire_on_commit=False))
     own_http = http is None
     http = http or make_http_client(settings)
     oauth = HorillaOAuth(settings, store, http)
-    tools = HorillaTools(settings, store, http)
+    tools = HorillaTools(settings, store, http, actions)
     server = tools.server()
 
     public = urlparse(settings.mcp_public_url)
@@ -62,7 +73,7 @@ def build_app(settings: Settings, store=None, http: httpx.AsyncClient | None = N
             required_scopes=[SCOPE],
             validate_token_resource=True,
             client_registration_options=ClientRegistrationOptions(
-                enabled=True, valid_scopes=[SCOPE], default_scopes=[SCOPE]
+                enabled=True, valid_scopes=SCOPES, default_scopes=SCOPES
             ),
             revocation_options=RevocationOptions(enabled=True),
         ),
@@ -78,12 +89,19 @@ def build_app(settings: Settings, store=None, http: httpx.AsyncClient | None = N
         async with inner.router.lifespan_context(inner):
             yield
         cleaning.cancel()
+        if actions is not None:
+            await actions.close()
         if own_http:
             await http.aclose()
         if engine is not None:
             await engine.dispose()
 
-    app = Starlette(routes=[Mount("/", app=inner)], lifespan=lifespan)
+    # The SDK lists only the scopes every call needs (hr.leave.read) in the resource metadata, and
+    # clients ask for what is listed there: so list both, before the SDK's own route.
+    metadata = create_protected_resource_routes(
+        resource_url=oauth.resource, authorization_servers=[oauth.issuer], scopes_supported=SCOPES
+    )
+    app = Starlette(routes=[*metadata, Mount("/", app=inner)], lifespan=lifespan)
     app.state.store, app.state.oauth, app.state.tools = store, oauth, tools
     return app
 

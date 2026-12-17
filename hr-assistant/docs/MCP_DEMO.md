@@ -75,3 +75,24 @@ mentioned. If your plan has it, the safe way is a temporary tunnel **to the test
 4. Stop the tunnel and remove the three lines straight after the demo. Only made-up people live in the test copy.
 
 Not done in this phase: it needs your plan and the tunnel download, so it is listed as *not run* in the test report.
+
+## 5. Requesting leave from ChatGPT (Phase 7.2)
+
+Needs what section 4 needs (a plan with custom MCP servers, the tunnel to `localhost:8201` only) and a new sign-in,
+because the server now offers a second scope. Not run in this phase: see the test report.
+
+1. In ChatGPT, reconnect the Horilla server and sign in as Maya. The consent page lists "Prepare leave requests for
+   you". Click Authorise access.
+2. Type **"I need 21 and 22 December off"**. ChatGPT asks before running `request_leave` (it is not read-only). The
+   answer shows Annual Leave, 2 working days, 12 → 10 and a link. Horilla has nothing new yet.
+3. Open the link in your browser (Horilla at `localhost:8001`, signed in as Maya): the same card, Confirm and Cancel.
+   Click **Confirm**: "waiting for Jordan". Reload or click again: nothing more is sent.
+4. Open the same link signed in as Jordan: **"This confirm link belongs to someone else"**.
+5. As Jordan, approve it in the panel. Back in ChatGPT: "How many days do I have left?" → **10**.
+6. Ask ChatGPT to approve or cancel a request: there is no tool for it.
+7. The audit: `docker exec horilla-eval-assistant-db-1 psql -U assistant_admin -d ai_assistant_db -c "select step,
+   answer, detail from action_audit order by id"` shows `proposed (mcp)`, `card_shown`, `confirmed:yes`, `sent`,
+   `approved`; `mcp_audit` shows `Maya Collins / request_leave / card`.
+
+Without ChatGPT the same story runs with Claude Code as the client: `uv run --group agent-sdk python -m
+tests.compare.claude_request_leave` (writes `docs/evidence/mcp_request_leave_claude.md`).

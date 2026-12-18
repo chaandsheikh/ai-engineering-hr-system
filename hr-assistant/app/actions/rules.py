@@ -12,11 +12,12 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app.tools.registry import DEFAULT_LEAVE_TYPE, IDENTITY_KEYS, REASON_LENGTH  # noqa: F401
+from app.tools.registry import IDENTITY_KEYS
 
 # Leave can be asked for up to this far ahead, and this many working days at once.
 MAX_DAYS_AHEAD = 366
 MAX_WORKING_DAYS = 30
+REASON_LENGTH = 200
 
 # A request to act, said as a request: "I need ... off", "book me ...", "cancel my request".
 # Questions ("Should I take...?", "If I take...", "How do I request...?") are never actions.

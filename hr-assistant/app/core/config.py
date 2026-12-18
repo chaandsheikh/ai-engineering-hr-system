@@ -76,9 +76,6 @@ class Settings(BaseSettings):
     # MCP server (Phase 7, docs/MCP.md). Its public address is the OAuth issuer and, with /mcp,
     # the resource every token is bound to. The consent page lives in Horilla's bridge.
     mcp_public_url: str = "http://localhost:8200"
-    # request_leave (7.2) opens Phase 6 cards, which only an assistant with a Claude key confirms.
-    # hr-mcp is told so by compose without being given the key: it never calls Claude.
-    mcp_request_leave: bool = False
     horilla_public_url: str = "http://localhost:8000"
     # How hr-assistant itself reaches the MCP server (Agent SDK trial), inside Docker.
     mcp_internal_url: str = "http://hr-mcp:8200"
@@ -100,11 +97,6 @@ class Settings(BaseSettings):
     agent_sdk_timeout_seconds: float = Field(default=9, gt=0, le=300)
     agent_sdk_max_tokens: int = Field(default=60_000, ge=1000)
     agent_sdk_max_budget_usd: float = Field(default=0.25, gt=0, le=5)
-
-    @field_validator("mcp_request_leave", mode="before")
-    @classmethod
-    def _empty_is_off(cls, value):
-        return value or False  # compose's ${ANTHROPIC_API_KEY:+true} is "" without a key
 
     @field_validator("whisper_initial_prompt", mode="before")
     @classmethod

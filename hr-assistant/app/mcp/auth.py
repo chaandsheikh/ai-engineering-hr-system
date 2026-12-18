@@ -45,9 +45,7 @@ from app.mcp.store import Session, digest
 
 logger = logging.getLogger(__name__)
 
-SCOPE = "hr.leave.read"  # every tool call needs it
-REQUEST_SCOPE = "hr.leave.request"  # request_leave also needs this one (Phase 7.2)
-SCOPES = [SCOPE, REQUEST_SCOPE]
+SCOPE = "hr.leave.read"
 PENDING_SECONDS = 600
 CODE_SECONDS = 300
 INTERNAL_CLIENT = "hr-assistant-agent-sdk"
@@ -68,14 +66,7 @@ class HorillaOAuth:
 
     async def get_client(self, client_id: str) -> OAuthClientInformationFull | None:
         info = await self.store.get_client(client_id)
-        if not info:
-            return None
-        client = OAuthClientInformationFull.model_validate_json(info)
-        # What a client may ask for is this server's offer today, not the offer on the day it
-        # registered: a client from before hr.leave.request (7.2) can now ask for it. The
-        # consent page, where the person sees each scope, stays the gate.
-        client.scope = " ".join(SCOPES)
-        return client
+        return OAuthClientInformationFull.model_validate_json(info) if info else None
 
     async def register_client(self, client_info: OAuthClientInformationFull) -> None:
         for uri in client_info.redirect_uris or []:
@@ -98,11 +89,9 @@ class HorillaOAuth:
         if params.resource != self.resource:
             # RFC 8707: a token is only ever made for this server.
             raise AuthorizeError("invalid_target", "resource must be this server's /mcp address.")
-        scopes = params.scopes or SCOPES
-        if SCOPE not in scopes or not set(scopes) <= set(SCOPES):
-            raise AuthorizeError(
-                "invalid_scope", f"Ask for {SCOPE}, and {REQUEST_SCOPE} if needed."
-            )
+        scopes = params.scopes or [SCOPE]
+        if set(scopes) != {SCOPE}:
+            raise AuthorizeError("invalid_scope", f"Only {SCOPE} is offered.")
         request_id = secrets.token_urlsafe(24)
         await self.store.save_pending(
             request_id,

@@ -50,15 +50,3 @@ database**, and the consent step in **our existing bridge** after Horilla's norm
   in Horilla itself until it expires (Horilla limitation RC-7d), but `hr-mcp` forgets it at once.
 - Dynamic Client Registration is deprecated in the 2026-07-28 spec (supported ≥ 12 months). Client ID Metadata
   Documents need SDK support that `mcp` 2.3.0 does not have yet.
-
-## Update for Phase 7.2 (request_leave), 16 Dec 2026
-
-- A second scope, `hr.leave.request`, for the one write tool. `hr.leave.read` stays required for every call, so a
-  token is never write-only; a read-only sign-in cannot prepare a request and is told to sign in again. Both scopes
-  are in the protected resource metadata (our route before the SDK's, which lists only the required scope) and in
-  the authorization server metadata. Unknown scopes (`hr.leave.approve`) are refused at `/authorize`.
-- The consent page says "Prepare leave requests for you: nothing is sent until you click Confirm on a Horilla page"
-  only when that scope is asked for.
-- The MCP token is still never the proof of consent for a write. The confirm page in Horilla is: Horilla's login,
-  CSRF, the card's owner, its id and hash, its expiry, one claim (docs/MCP.md, *request_leave*).
-- The Agent SDK's internal token keeps `hr.leave.read` only.

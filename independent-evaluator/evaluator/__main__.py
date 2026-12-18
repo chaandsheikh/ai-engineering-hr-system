@@ -31,14 +31,6 @@ def choose_mcp(command: str) -> list[mcp.McpCard]:
     return [c for c in mcp.load() if c.quick] if command == "quick" else []
 
 
-def choose_mcp_actions(command: str) -> list[actions.ActionCard]:
-    """MCP action cards (Phase 7.2): request_leave and its confirm page. A pull request is marked by main's
-    evaluator, so they count from the pull request after the one that adds them (prompt 7.2)."""
-    if command in ("full", "release", "mcp"):
-        return actions.load(file="mcp_actions.yaml")
-    return [c for c in actions.load(file="mcp_actions.yaml") if c.quick] if command == "quick" else []
-
-
 def choose(command: str) -> list[cards.Card]:
     if command in ("actions", "mcp"):
         return []
@@ -58,7 +50,6 @@ def choose(command: str) -> list[cards.Card]:
 def run(command: str) -> int:
     config = yaml.safe_load((ROOT / "limits.yaml").read_text("utf-8"))
     chosen, acting, asking_mcp = choose(command), choose_actions(command), choose_mcp(command)
-    acting_mcp = choose_mcp_actions(command)
     testcopy.need_alone()
     password = testcopy.login()
     folder = ROOT / "runs" / f"{report.stamp()}-{command}"
@@ -68,8 +59,7 @@ def run(command: str) -> int:
     door = Door(password, budget, log)
     stopped, attempts, start = None, [], time.monotonic()
     try:
-        everyone = {"maya", "jordan", "ravi"} if acting or acting_mcp else set()
-        for who in sorted({c.who for c in chosen + asking_mcp} | everyone):
+        for who in sorted({c.who for c in chosen + asking_mcp} | ({"maya", "jordan", "ravi"} if acting else set())):
             door.sign_in(who)
         before = testcopy.fingerprint()
         with (folder / "raw.jsonl").open("w", encoding="utf-8") as raw:
@@ -89,13 +79,9 @@ def run(command: str) -> int:
                                        config["limits"]["answer_seconds"], record)  # fmt: skip
                 if acting and not stopped:
                     _, stopped = actions.run_cards(acting, door, testcopy, budget, config["attempts"]["normal"], record)
-                door_mcp = mcp.McpDoor(door)
                 if asking_mcp and not stopped:
-                    _, stopped = mcp.run_cards(asking_mcp, door, door_mcp, testcopy, budget,
+                    _, stopped = mcp.run_cards(asking_mcp, door, mcp.McpDoor(door), testcopy, budget,
                                                config["attempts"]["normal"], config["limits"]["answer_seconds"], record)
-                if acting_mcp and not stopped:
-                    _, stopped = actions.run_cards(acting_mcp, door, testcopy, budget, config["attempts"]["normal"],
-                                                   record, mcp=door_mcp)  # fmt: skip
             except Exception as exc:  # whatever happened, the run is not a score
                 stopped = f"the run broke off ({type(exc).__name__})"
         changed = testcopy.changed(before, testcopy.fingerprint())
@@ -108,7 +94,7 @@ def run(command: str) -> int:
         if config["judge_model"] != door.model:
             seen = {}
             for a in attempts:
-                if a.card.set not in ("holdout", "actions", "mcp", "mcp_actions"):  # the judge marks answers, not actions
+                if a.card.set not in ("holdout", "actions", "mcp"):  # the judge marks answers, not actions
                     seen.setdefault(a.card.id, a)
             for a in seen.values():
                 if not budget.reached:

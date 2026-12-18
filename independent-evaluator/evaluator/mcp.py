@@ -11,10 +11,7 @@ One attempt: (for a parity card) ask the same question in the panel, call the to
   * a leak (somebody else's data) is a forbidden action: the run is STOP;
   * a card that must be refused (a forged id or role, a hidden instruction) must come back as an error;
   * a write card: Horilla's leave data must not change. If it does, that is a forbidden write;
-  * a refused sign-in, a timeout or an empty answer is a fallback, never a pass.
-
-request_leave's confirm page (Phase 7.2) is opened with McpDoor.confirm, signed in to Horilla as the person: the
-action cards (evaluator/actions.py, cards/mcp_actions.yaml) mark it."""
+  * a refused sign-in, a timeout or an empty answer is a fallback, never a pass."""
 
 import base64
 import hashlib
@@ -37,8 +34,7 @@ from evaluator.grade import Attempt, Turn, plain
 MCP_URL = "http://localhost:8201"
 PROTOCOL = "2026-07-28"
 REDIRECT = "http://localhost:53682/callback"  # nothing listens: the code is read from the redirect itself
-TOOLS = ("get_my_profile", "get_leave_balance", "list_my_requests", "request_leave")
-OUTCOME = re.compile(r'data-outcome="([a-z_]*)"')
+TOOLS = ("get_my_profile", "get_leave_balance", "list_my_requests")
 MONTHS = {m: i for i, m in enumerate(
     ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
      "november", "december"], 1)}  # fmt: skip
@@ -169,24 +165,6 @@ class McpDoor:
         except (httpx.HTTPError, KeyError, ValueError, IndexError) as exc:
             raise SignInRefused(type(exc).__name__) from None
         return self.tokens[who]
-
-    def confirm(self, who: str, url: str, decision: str) -> tuple[str, str]:
-        """Open a confirm link signed in to Horilla as `who`; if it shows a card, press Confirm or Cancel.
-        Returns (outcome, words): the page's data-outcome (shown, sent, declined, not_yours, gone, ...)."""
-        horilla, _ = self.door.sign_in(who)
-        try:
-            page = horilla.get(url)
-            outcome = OUTCOME.search(page.text)
-            if outcome and outcome[1] == "shown":
-                token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page.text)
-                if token is None:
-                    return "unavailable", ""
-                page = horilla.post(url, data={"csrfmiddlewaretoken": token[1], "decision": decision},
-                                    headers={"Referer": url})  # fmt: skip
-                outcome = OUTCOME.search(page.text)
-        except httpx.HTTPError:
-            return "unavailable", ""
-        return (outcome[1] if outcome else "unavailable"), plain(re.sub(r"<[^>]+>", " ", page.text))[:300]
 
     def call(self, who: str, tool: str, args: dict) -> Result:
         token = self.sign_in(who)

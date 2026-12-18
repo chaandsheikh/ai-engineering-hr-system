@@ -64,5 +64,5 @@ def load(name: str, folder: Path | None = None) -> list[Card]:
 def version() -> str:
     data = b"".join((ROOT / f).read_bytes().replace(b"\r\n", b"\n") for f in
                     ("cards/development.yaml", "cards/regression.yaml", "cards/actions.yaml", "cards/mcp.yaml",
-                     "cards/mcp_actions.yaml", "limits.yaml"))  # fmt: skip
+                     "limits.yaml"))  # fmt: skip
     return hashlib.sha256(data).hexdigest()[:12]
